@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+const load=p=>readFileSync(p,'utf8');
+const base='src/app/v2/api/items/';
+const routes=[['','GET','POST'],['count','GET'],['server-side','GET'],['product-bar-graph','GET'],['delete-selected','DELETE'],['by-category-subcategory-itemcategory-itemsubcategory/[category_id]/[subcategory_id]/[item_category_id]/[item_sub_category_id]','GET'],['by-category-subcategory-itemcategory-itemsubcategory-all/[category_id]/[subcategory_id]/[item_category_id]/[item_sub_category_id]','GET'],['by-selected-category-subcategory-itemcategory-itemsubcategory','POST'],['[id]','GET']];
+test('10 method signatures present',()=>{let count=0;for(const [path,...methods] of routes){const src=load(base+path+'/route.ts');for(const method of methods){assert.ok(src.includes('export async function '+method+'('));count++;}}assert.equal(count,10);});
+const lib=load('src/lib/localBulk159Items.ts');
+test('original primary keys and table names',()=>{assert.match(lib,/item_id AS id/);assert.match(lib,/FROM items/);assert.match(lib,/item_subcategory/);});
+test('protected QA-only writes',()=>{assert.match(lib,/NODE_ENV==='production'/);assert.match(lib,/SOURCEINDIA_ITEMS_QA_DB_NAME/);assert.match(lib,/timingSafeEqual/);});
+test('bulk delete only soft-deletes with bound IDs',()=>{assert.match(lib,/UPDATE items SET is_delete=1/);assert.match(lib,/FOR UPDATE/);assert.match(lib,/conn.commit/);});
+test('upload create explicitly fails closed',()=>{assert.match(lib,/image-upload create requires isolated QA storage/);});
+test('dynamic SQL sorting allowlisted and pagination bounded',()=>{assert.match(lib,/const allowed:Record/);assert.match(lib,/limit>100/);assert.match(lib,/db.query/);});
