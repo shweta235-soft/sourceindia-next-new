@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+const path='src/app/v2/api/category_conflict_logs/server-side/route.ts';
+const src=readFileSync(path,'utf8');
+test('one native GET endpoint, no write method',()=>{assert.match(src,/export async function GET\(/);assert.doesNotMatch(src,/export (?:async function|const) (?:POST|PUT|PATCH|DELETE)\b/);});
+test('admin diagnostics require admin session',()=>{assert.match(src,/authorizedAdminFaq\(req\)/);assert.match(src,/status.*401|,401\)/);});
+test('Express response shape and correct primary key',()=>{assert.match(src,/category_conflict_log_id AS id/);assert.match(src,/totalRecords:/);assert.match(src,/filteredRecords:/);assert.match(src,/data:rows/);});
+test('search SQL parameterized and bounded',()=>{assert.match(src,/source_module LIKE \?/);assert.match(src,/db\.execute/);assert.match(src,/limit>100/);assert.match(src,/ORDER BY category_conflict_log_id DESC/);});
+test('read-only and fail-closed',()=>{assert.doesNotMatch(src,/\b(?:INSERT INTO|UPDATE category_conflict_logs|DELETE FROM|TRUNCATE TABLE)\b/i);assert.match(src,/Local database unavailable/);assert.match(src,/no-store/);});
+test('verification files and installer provided',()=>{for(const f of ['scripts/check-bulk166-category-conflict-logs-http.mjs','scripts/compare-bulk166-category-conflict-logs.mjs','apply-bulk166-category-conflict-logs.ps1'])assert.ok(existsSync(f));const install=readFileSync('apply-bulk166-category-conflict-logs.ps1','utf8');assert.match(install,/Refusing to overwrite existing file/);assert.doesNotMatch(install,/src\/app\/v2\/api\/(home_banners|tickets|item_category)\//);});
