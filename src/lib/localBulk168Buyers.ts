@@ -51,7 +51,7 @@ const base=` FROM users u LEFT JOIN company_info c ON c.company_id=u.company_id
  LEFT JOIN upload_images f ON f.upload_image_id=u.file_id
  LEFT JOIN upload_images cf ON cf.upload_image_id=u.company_file_id`;
 // IMPORTANT: original UploadImage uses id mapped to upload_images.upload_image_id.
-const values=(r:RowDataPacket)=>({
+const values=(r:RowDataPacket):RowDataPacket=>({
  ...r,full_name:`${r.fname??''} ${r.lname??''}`.trim(),
  country_name:r.country_name??'NA',state_name:r.state_name??'NA',city_name:r.city_name??'NA',
  user_company:r.organization_name??r.user_company??null,company_slug:r.organization_slug??null,
