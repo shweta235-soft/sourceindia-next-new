@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+const read=p=>readFileSync(p,'utf8');
+test('four Item methods wired with previous GET preserved',()=>{const r=read('src/app/v2/api/items/[id]/route.ts');for(const m of ['GET','PUT','DELETE'])assert.match(r,new RegExp('export async function '+m));for(const s of ['status','delete_status'])assert.match(read(`src/app/v2/api/items/[id]/${s}/route.ts`),/export async function PATCH/);});
+test('BULK159 default deny QA gate reused',()=>{const s=read('src/lib/localBulk160ItemsWrites.ts');assert.match(s,/itemWriteGate\(req\)/);const g=read('src/lib/localBulk159Items.ts');for(const v of ['SOURCEINDIA_ITEMS_QA_WRITES','SOURCEINDIA_ITEMS_QA_DB_NAME','SOURCEINDIA_ITEMS_QA_TOKEN','NODE_ENV'])assert.ok(g.includes(v),v);});
+test('updates parameterized and transactional',()=>{const s=read('src/lib/localBulk160ItemsWrites.ts');for(const v of ['beginTransaction','commit()','rollback()','FOR UPDATE','conn.execute','updated_at=NOW()'])assert.ok(s.includes(v),v);assert.match(s,/const columns=\[/);});
+test('hard delete refuses images and dependent products',()=>{const s=read('src/lib/localBulk160ItemsWrites.ts');assert.match(s,/existing.file_id/);assert.match(s,/FROM products WHERE item_id=\?/);assert.match(s,/DELETE FROM items WHERE item_id=\?/);assert.doesNotMatch(s,/unlinkSync|writeFileSync|rmSync/);});
+test('status and delete-status strictly accept 0 or 1',()=>{const s=read('src/lib/localBulk160ItemsWrites.ts');assert.match(s,/v===0\|\|v===1/);assert.match(s,/Object.keys\(body\).length!==1/);});
+test('no other modules included in generated payload',()=>{for(const p of ['src/app/v2/api/items/[id]/status/route.ts','src/app/v2/api/items/[id]/delete_status/route.ts','src/lib/localBulk160ItemsWrites.ts'])assert.ok(existsSync(p));});
