@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync,existsSync} from 'node:fs';
+const root='src/app/v2/api/categories/';const endpoints=['master','product-categories','category-item','sub-category-item','item-category','sub-items','items','product-bar-graph','seller-bar-graph'];
+test('all 9 native GET routes are installed',()=>{for(const e of endpoints){const f=root+e+'/route.ts';assert.ok(existsSync(f),f);assert.match(readFileSync(f,'utf8'),/export async function GET\(/);}});
+test('POST is added to existing BULK174 route without deleting GET',()=>{const s=readFileSync(root+'route.ts','utf8');assert.match(s,/export async function GET\(/);assert.match(s,/export async function POST\(/);});
+test('SQL read queries are parameterized and bound',()=>{const s=readFileSync('src/lib/localBulk175Categories.ts','utf8');assert.match(s,/db\.execute<R\[]>/);assert.match(s,/LIMIT \? OFFSET \?/);});
+test('mutating create endpoint fails closed',()=>{const s=readFileSync('src/lib/localBulk175Categories.ts','utf8');assert.match(s,/function categoryCreate/);assert.match(s,/no changes made/);assert.match(s,/501/);});
+test('scripts never issue writing requests',()=>{for(const f of ['scripts/check-bulk175-categories-http.mjs','scripts/compare-bulk175-categories.mjs']){const s=readFileSync(f,'utf8');assert.doesNotMatch(s,/method:\s*['"](?:POST|PUT|PATCH|DELETE)/);}});
+test('legacy exact route signatures',()=>{const s=readFileSync('legacy/sourceindia-express/routes/categoriesRoutes.js','utf8');for(const e of endpoints)assert.ok(s.includes("router.get('/"+e+"'"),e);assert.ok(s.includes("router.post('/'"));});
