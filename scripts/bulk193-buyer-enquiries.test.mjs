@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const read=p=>fs.readFileSync(p,'utf8');
+const root='src/app/v2/api/';
+const expected=[['buyerenquiry/admin-list/route.ts','buyerEnquiryList'],['buyerenquiry/admin/route.ts','buyerEnquiryList'],['buyerenquiry/user/route.ts','buyerEnquiryList'],['admin/open-enquiries/[id]/route.ts','adminOpenEnquiryDetail']];
+test('all four exact Express route paths use native GET',()=>{for(const [p,fn] of expected){const s=read(root+p);assert.match(s,/export async function GET/);}});
+test('no write methods or 501 response',()=>{assert.doesNotMatch(read('src/lib/localBulk193BuyerEnquiries.ts'),/501|INSERT INTO|UPDATE |DELETE FROM/);});
+test('admin read requires separate non-guessable credential',()=>{const s=read('src/lib/localBulk193BuyerEnquiries.ts');assert.match(s,/SOURCEINDIA_ADMIN_READ_API_TOKEN/);assert.match(s,/timingSafeEqual/);assert.match(s,/adminAllowed\(req\)/);});
+test('user enquiry identity is constrained independently from search',()=>{const s=read('src/lib/localBulk193BuyerEnquiries.ts');assert.match(s,/b\.user_id=\? OR b\.reciever_id=\?/);assert.match(s,/userAllowed\(req,requested!\)/);});
+test('primary keys use original tables',()=>{const s=read('src/lib/localBulk193BuyerEnquiries.ts');for(const x of ['buyerenquiry_id','open_enquriy_id','open_enquriys','upload_image_id'])assert.ok(s.includes(x));});
+test('never select passwords or private tokens',()=>{const s=read('src/lib/localBulk193BuyerEnquiries.ts');assert.doesNotMatch(s,/SELECT\s+u\.\*/i);assert.doesNotMatch(s,/real_password|remember_token|u\.password/);});
