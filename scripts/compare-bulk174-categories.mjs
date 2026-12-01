@@ -1,0 +1,6 @@
+const next=(process.env.BULK174_NEXT_URL??'http://127.0.0.1:3000').replace(/\/$/,'');const express=process.env.BULK174_EXPRESS_URL?.replace(/\/$/,'');
+if(!express){console.log('SKIP parity: configure BULK174_EXPRESS_URL.');process.exit(0);}
+const cases=['/v2/api/categories/count','/v2/api/categories/999999999999999'];
+function canonical(x){if(Array.isArray(x))return x.map(canonical);if(x&&typeof x==='object')return Object.fromEntries(Object.entries(x).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,canonical(v)]));return x;}
+let match=0,diff=0,errors=0;for(const path of cases){try{const [a,b]=await Promise.all([fetch(express+path,{method:'GET',signal:AbortSignal.timeout(12000)}),fetch(next+path,{method:'GET',signal:AbortSignal.timeout(12000)})]);const [x,y]=await Promise.all([a.text(),b.text()]);let av=x,bv=y;try{av=canonical(JSON.parse(x));}catch{}try{bv=canonical(JSON.parse(y));}catch{}if(a.status===b.status&&JSON.stringify(av)===JSON.stringify(bv)){console.log(`MATCH ${path}`);match++;}else{console.log(`DIFF ${path}: Express ${a.status} Next ${b.status}`,String(x).slice(0,200),String(y).slice(0,200));diff++;}}catch(e){console.log(`ERROR ${path}: ${e.message}`);errors++;}}
+console.log(`BULK174 PARITY MATCH=${match} DIFF=${diff} ERROR=${errors}`);if(diff||errors)process.exitCode=1;
