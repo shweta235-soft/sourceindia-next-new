@@ -1,0 +1,259 @@
+{
+  "batch": "BULK208",
+  "source": "migration/reports/bulk203-master-cutover-audit.json",
+  "original_registration_count": 516,
+  "operations": 12,
+  "read_count": 6,
+  "write_count": 6,
+  "read_http_approved": 6,
+  "native_exports": "PRESENT",
+  "behavioral_parity": "UNVERIFIED",
+  "write_parity": "DEFERRED_ISOLATED_QA",
+  "changes_to_original_react": 0,
+  "changes_to_database": 0,
+  "source_helpers_heuristics_not_proof": {
+    "src/lib/localBulk163Keywords.ts": {
+      "has401Hint": false,
+      "hasQAdenyHint": true
+    },
+    "src/lib/localBulk164Keywords.ts": {
+      "has401Hint": false,
+      "hasQAdenyHint": true
+    },
+    "src/lib/localBulk170Sellers.ts": {
+      "has401Hint": true,
+      "hasQAdenyHint": true
+    },
+    "src/lib/localBulk171Sellers.ts": {
+      "has401Hint": true,
+      "hasQAdenyHint": true
+    },
+    "src/lib/localBulk172SellerMail.ts": {
+      "has401Hint": true,
+      "hasQAdenyHint": true
+    }
+  },
+  "rows": [
+    {
+      "method": "GET",
+      "path": "/v2/api/keywords/server-side",
+      "module": "keywords",
+      "route_file": "src/app/v2/api/keywords/server-side/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_EXECUTED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/keywords/sourcing-interest-bar-graph",
+      "module": "keywords",
+      "route_file": "src/app/v2/api/keywords/sourcing-interest-bar-graph/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_EXECUTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v2/api/sellers/",
+      "module": "sellers",
+      "route_file": "src/app/v2/api/sellers/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_EXECUTED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/sellers/",
+      "module": "sellers",
+      "route_file": "src/app/v2/api/sellers/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_EXECUTED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/sellers/:id",
+      "module": "sellers",
+      "route_file": "src/app/v2/api/sellers/[id]/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_EXECUTED"
+    },
+    {
+      "method": "PUT",
+      "path": "/v2/api/sellers/:id",
+      "module": "sellers",
+      "route_file": "src/app/v2/api/sellers/[id]/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_EXECUTED"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v2/api/sellers/:id",
+      "module": "sellers",
+      "route_file": "src/app/v2/api/sellers/[id]/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_EXECUTED"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v2/api/sellers/:id/account_status",
+      "module": "sellers",
+      "route_file": "src/app/v2/api/sellers/[id]/account_status/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_EXECUTED"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v2/api/sellers/:id/delete_status",
+      "module": "sellers",
+      "route_file": "src/app/v2/api/sellers/[id]/delete_status/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_EXECUTED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/sellers/chart",
+      "module": "sellers",
+      "route_file": "src/app/v2/api/sellers/chart/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_EXECUTED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/sellers/get-email-template",
+      "module": "sellers",
+      "route_file": "src/app/v2/api/sellers/get-email-template/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_EXECUTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v2/api/sellers/messages",
+      "module": "sellers",
+      "route_file": "src/app/v2/api/sellers/messages/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_EXECUTED"
+    }
+  ],
+  "next_batch": {
+    "id": "BULK209",
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/v2/api/sellers/seller-categories",
+        "module": "sellers"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/sellers/seller-message/:user_id",
+        "module": "sellers"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/sellers/seller-subcategories",
+        "module": "sellers"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/sellers/seller-subcategories-by-user",
+        "module": "sellers"
+      },
+      {
+        "method": "POST",
+        "path": "/v2/api/sellers/send-mail",
+        "module": "sellers"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/sellers/trends",
+        "module": "sellers"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/location/cities",
+        "module": "location"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/location/cities/:state_id",
+        "module": "location"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/location/countries",
+        "module": "location"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/location/pincode/:pin",
+        "module": "location"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/location/states",
+        "module": "location"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/location/states/:country_id",
+        "module": "location"
+      }
+    ]
+  }
+}
