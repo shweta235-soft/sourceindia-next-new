@@ -1,0 +1,119 @@
+{
+  "bulk": "BULK205",
+  "routes_reviewed": 12,
+  "read_routes": 9,
+  "write_routes": 3,
+  "summary": "Static native route exports checked, authenticated/DB parity not established.",
+  "write_policy": "No mutating HTTP; original QA-only gates unchanged.",
+  "source": "bulk203-master-cutover-audit.json",
+  "rows": [
+    {
+      "method": "GET",
+      "path": "/v2/api/categories/items",
+      "module": "categories",
+      "source": "src/app/v2/api/categories/items/route.ts",
+      "static_export": "PRESENT",
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_execution": "NONE"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/categories/master",
+      "module": "categories",
+      "source": "src/app/v2/api/categories/master/route.ts",
+      "static_export": "PRESENT",
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_execution": "NONE"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/categories/product-bar-graph",
+      "module": "categories",
+      "source": "src/app/v2/api/categories/product-bar-graph/route.ts",
+      "static_export": "PRESENT",
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_execution": "NONE"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/categories/product-categories",
+      "module": "categories",
+      "source": "src/app/v2/api/categories/product-categories/route.ts",
+      "static_export": "PRESENT",
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_execution": "NONE"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/categories/seller-bar-graph",
+      "module": "categories",
+      "source": "src/app/v2/api/categories/seller-bar-graph/route.ts",
+      "static_export": "PRESENT",
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_execution": "NONE"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/categories/sub-category-item",
+      "module": "categories",
+      "source": "src/app/v2/api/categories/sub-category-item/route.ts",
+      "static_export": "PRESENT",
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_execution": "NONE"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/categories/sub-items",
+      "module": "categories",
+      "source": "src/app/v2/api/categories/sub-items/route.ts",
+      "static_export": "PRESENT",
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_execution": "NONE"
+    },
+    {
+      "method": "POST",
+      "path": "/v2/api/item_sub_category/",
+      "module": "item_sub_category",
+      "source": "src/app/v2/api/item_sub_category/route.ts",
+      "static_export": "PRESENT",
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_execution": "NONE"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/item_sub_category/",
+      "module": "item_sub_category",
+      "source": "src/app/v2/api/item_sub_category/route.ts",
+      "static_export": "PRESENT",
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_execution": "NONE"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/item_sub_category/:id",
+      "module": "item_sub_category",
+      "source": "src/app/v2/api/item_sub_category/[id]/route.ts",
+      "static_export": "PRESENT",
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_execution": "NONE"
+    },
+    {
+      "method": "PUT",
+      "path": "/v2/api/item_sub_category/:id",
+      "module": "item_sub_category",
+      "source": "src/app/v2/api/item_sub_category/[id]/route.ts",
+      "static_export": "PRESENT",
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_execution": "NONE"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v2/api/item_sub_category/:id",
+      "module": "item_sub_category",
+      "source": "src/app/v2/api/item_sub_category/[id]/route.ts",
+      "static_export": "PRESENT",
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_execution": "NONE"
+    }
+  ]
+}
