@@ -1,0 +1,22 @@
+{
+  "bulk": "BULK219",
+  "scope": "8 pending Admin GET action contracts",
+  "native_reads": [
+    "contacts list",
+    "contacts export",
+    "emails list",
+    "emails detail",
+    "membership_plan list",
+    "membership_plan detail",
+    "membership_plan export"
+  ],
+  "preserved_fallback": [
+    "user-history-data?action=list"
+  ],
+  "safety": {
+    "writes": false,
+    "uses_existing_admin_session": true,
+    "rollback_flag": "SOURCEINDIA_BULK219_LEGACY_READS=1",
+    "authenticated_parity": "PENDING"
+  }
+}

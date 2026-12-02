@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
 import { registrationCategories } from "@/lib/adminSubmissions";
+import { bulk219Supports, bulk219SubmissionRead } from "@/lib/localBulk219AdminReads";
 import { bulk115AllLocations, bulk115ByState } from "@/lib/localBulk115Location";
 import { registrationsServerSide } from "@/lib/localBulk147Registrations";
 import { bulk218RegistrationExport } from "@/lib/localBulk218AdminReads";
@@ -29,6 +30,13 @@ export async function GET(request: NextRequest) {
   const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
   // BULK211: native admin location reads; other submission actions remain on compatibility backend.
   async function read(path: string): Promise<unknown> {
+    const candidate219 = await bulk219SubmissionRead(request, path);
+    if (candidate219) {
+      if (candidate219.ok) return candidate219.json();
+      // An unavailable native database may use the existing backend only when configured.
+      // Never bypass native authorization or invalid-input errors.
+      if (candidate219.status < 500 || !base) throw new Error(`Native ${candidate219.status}`);
+    }
     let response: Response;
     if (path === "location/states") response = await bulk115AllLocations("states");
     else if (/^location\/cities\/\d{1,12}$/.test(path)) response = await bulk115ByState(path.slice("location/cities/".length));
@@ -49,11 +57,12 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const kind = params.get("kind");
   const action = params.get("action");
+  const native219 = bulk219Supports(kind, action);
   const nativeRegistrationGrid = process.env.SOURCEINDIA_BULK217_LEGACY_READS !== "1" &&
     kind === "registrations" && (action === null || action === "list");
   const nativeRegistrationExport = process.env.SOURCEINDIA_BULK218_LEGACY_READS !== "1" &&
     kind === "registrations" && action === "export";
-  if (!base && action !== "states" && action !== "cities" && !nativeRegistrationGrid && !nativeRegistrationExport) {
+  if (!base && !native219 && action !== "states" && action !== "cities" && !nativeRegistrationGrid && !nativeRegistrationExport) {
     return json({ message: "The records API is not configured." }, 503);
   }
   const deleted = params.get("deleted") === "true";
