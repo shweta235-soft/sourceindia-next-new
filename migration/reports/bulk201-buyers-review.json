@@ -1,0 +1,92 @@
+{
+  "batch": "BULK201",
+  "generated_at": "2026-12-02T07:57:31.741Z",
+  "summary": {
+    "routes": 6,
+    "wrappers_present": 6,
+    "express_source_available": true,
+    "possible_prior_report": true,
+    "behavioral_parity_verified": 0,
+    "blocking_missing_exports": 0
+  },
+  "entries": [
+    {
+      "method": "POST",
+      "route": "/v2/api/buyers/",
+      "file": "src/app/v2/api/buyers/route.ts",
+      "express": "createBuyer",
+      "native": "bulk169CreateBuyer",
+      "focus": "QA-gated create and two image uploads",
+      "wrapper": true,
+      "sourceMethod": "PRESENT",
+      "helperMethod": true,
+      "verification": "NOT_BEHAVIORALLY_VERIFIED"
+    },
+    {
+      "method": "GET",
+      "route": "/v2/api/buyers/",
+      "file": "src/app/v2/api/buyers/route.ts",
+      "express": "getAllBuyer",
+      "native": "bulk168Read",
+      "focus": "Result limit 2000 and sensitive-field redaction differ intentionally",
+      "wrapper": true,
+      "sourceMethod": "PRESENT",
+      "helperMethod": true,
+      "verification": "NOT_BEHAVIORALLY_VERIFIED"
+    },
+    {
+      "method": "GET",
+      "route": "/v2/api/buyers/:id",
+      "file": "src/app/v2/api/buyers/[id]/route.ts",
+      "express": "getBuyerById",
+      "native": "bulk168Read",
+      "focus": "Detail shape and intentional sensitive-field redaction",
+      "wrapper": true,
+      "sourceMethod": "PRESENT",
+      "helperMethod": true,
+      "verification": "NOT_BEHAVIORALLY_VERIFIED"
+    },
+    {
+      "method": "PUT",
+      "route": "/v2/api/buyers/:id",
+      "file": "src/app/v2/api/buyers/[id]/route.ts",
+      "express": "updateBuyer",
+      "native": "bulk169UpdateBuyer",
+      "focus": "BULK201 QA-only image replacement, preserves older assets",
+      "wrapper": true,
+      "sourceMethod": "PRESENT",
+      "helperMethod": true,
+      "verification": "NOT_BEHAVIORALLY_VERIFIED"
+    },
+    {
+      "method": "DELETE",
+      "route": "/v2/api/buyers/:id",
+      "file": "src/app/v2/api/buyers/[id]/route.ts",
+      "express": "deleteBuyer",
+      "native": "bulk169DeleteBuyer",
+      "focus": "Legacy physical deletion vs safe relationship blockers",
+      "wrapper": true,
+      "sourceMethod": "PRESENT",
+      "helperMethod": true,
+      "verification": "NOT_BEHAVIORALLY_VERIFIED"
+    },
+    {
+      "method": "PATCH",
+      "route": "/v2/api/buyers/:id/delete_status",
+      "file": "src/app/v2/api/buyers/[id]/delete_status/route.ts",
+      "express": "updateBuyerDeleteStatus",
+      "native": "bulk169BuyerDeleteStatus",
+      "focus": "QA-only soft-delete state (not write-tested)",
+      "wrapper": true,
+      "sourceMethod": "PRESENT",
+      "helperMethod": true,
+      "verification": "NOT_BEHAVIORALLY_VERIFIED"
+    }
+  ],
+  "warnings": [
+    "GET buyers list is bounded to 2000, unlike original Express unbounded findAll; not silently modified.",
+    "PUT image path implemented for QA only; authorized multipart QA behavior not exercised.",
+    "Legacy plaintext fields deliberately redacted. No verification of live data response parity.",
+    "DELETE remains fail-closed with related assets/company; protected data must not be hard-deleted without separate authorization."
+  ]
+}

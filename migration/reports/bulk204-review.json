@@ -1,0 +1,119 @@
+{
+  "bulk": "BULK204",
+  "reviewed_routes": 12,
+  "confirmed_read_fixes": [
+    "GET /v2/api/categories/category-item"
+  ],
+  "write_policy": "QA-only; no write tests",
+  "rows": [
+    {
+      "method": "POST",
+      "path": "/v2/api/buyers/",
+      "module": "buyers",
+      "flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "review_status": "PRESERVED_PENDING_AUTHENTICATED_PARITY"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/buyers/",
+      "module": "buyers",
+      "flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "review_status": "PRESERVED_PENDING_AUTHENTICATED_PARITY"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/buyers/:id",
+      "module": "buyers",
+      "flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "review_status": "PRESERVED_PENDING_AUTHENTICATED_PARITY"
+    },
+    {
+      "method": "PUT",
+      "path": "/v2/api/buyers/:id",
+      "module": "buyers",
+      "flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "review_status": "PRESERVED_PENDING_AUTHENTICATED_PARITY"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v2/api/buyers/:id",
+      "module": "buyers",
+      "flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "review_status": "PRESERVED_PENDING_AUTHENTICATED_PARITY"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v2/api/buyers/:id/delete_status",
+      "module": "buyers",
+      "flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "review_status": "PRESERVED_PENDING_AUTHENTICATED_PARITY"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/categories/:id",
+      "module": "categories",
+      "flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "review_status": "PRESERVED_PENDING_AUTHENTICATED_PARITY"
+    },
+    {
+      "method": "PUT",
+      "path": "/v2/api/categories/:id",
+      "module": "categories",
+      "flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "review_status": "PRESERVED_PENDING_AUTHENTICATED_PARITY"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v2/api/categories/:id",
+      "module": "categories",
+      "flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "review_status": "PRESERVED_PENDING_AUTHENTICATED_PARITY"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/categories/category-item",
+      "module": "categories",
+      "flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "review_status": "TARGETED_NATIVE_READ_FIX"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v2/api/categories/delete-selected",
+      "module": "categories",
+      "flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "review_status": "PRESERVED_PENDING_AUTHENTICATED_PARITY"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/categories/item-category",
+      "module": "categories",
+      "flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "review_status": "PRESERVED_PENDING_AUTHENTICATED_PARITY"
+    }
+  ],
+  "caution": "Static scan review does not establish 516/516 behavioral parity. Do not remove the legacy bridge yet."
+}

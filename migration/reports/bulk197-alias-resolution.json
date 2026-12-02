@@ -1,0 +1,127 @@
+{
+  "generated_at": "2026-12-01T11:44:57.822Z",
+  "purpose": "Read-only BULK197 gap resolution",
+  "baseline": {
+    "express_registrations": 516,
+    "native_method_present": 511,
+    "explicit_rewrite_to_native": 0,
+    "proxy_or_incomplete": 0,
+    "no_native_method": 5,
+    "no_dedicated_native_or_rewrite": 5
+  },
+  "source_available": {
+    "faq_router": true,
+    "membership_plans_controller": true,
+    "membership_plan_controller": true,
+    "member_native_helper": true
+  },
+  "express_faq_mounts_same_router": true,
+  "membership_plans_original_filter_by_is_delete": true,
+  "membership_plan_singular_augments_getStatus": true,
+  "risk_note": "The plural Membership Plans GET is NOT proven equivalent to singular GET: original plural allows is_delete filtering and does not append getStatus; do not blindly alias.",
+  "exact_paths_still_missing": 5,
+  "faq_alias_candidates": 4,
+  "behavior_distinct_candidates": 1,
+  "findings": [
+    {
+      "method": "POST",
+      "path": "/v2/api/faqcategories/",
+      "native": "src/app/v2/api/faqcategories/route.ts",
+      "alternate": "src/app/v2/api/faq_categories/route.ts",
+      "alternateMethod": "POST",
+      "kind": "FAQ_CATEGORY_ALIAS",
+      "express_router": "faqCategoryRoutes.js",
+      "express_status": "NO_NATIVE_METHOD",
+      "exact_native": {
+        "found": true,
+        "method": false
+      },
+      "alternate_native": {
+        "found": true,
+        "method": true
+      },
+      "verdict": "MISSING_LEGACY_PATH__UNDERSCORE_WRITE_HANDLER_PRESENT"
+    },
+    {
+      "method": "PUT",
+      "path": "/v2/api/faqcategories/:id",
+      "native": "src/app/v2/api/faqcategories/[id]/route.ts",
+      "alternate": "src/app/v2/api/faq_categories/[id]/route.ts",
+      "alternateMethod": "PUT",
+      "kind": "FAQ_CATEGORY_ALIAS",
+      "express_router": "faqCategoryRoutes.js",
+      "express_status": "NO_NATIVE_METHOD",
+      "exact_native": {
+        "found": true,
+        "method": false
+      },
+      "alternate_native": {
+        "found": true,
+        "method": true
+      },
+      "verdict": "MISSING_LEGACY_PATH__UNDERSCORE_WRITE_HANDLER_PRESENT"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v2/api/faqcategories/:id",
+      "native": "src/app/v2/api/faqcategories/[id]/route.ts",
+      "alternate": "src/app/v2/api/faq_categories/[id]/route.ts",
+      "alternateMethod": "DELETE",
+      "kind": "FAQ_CATEGORY_ALIAS",
+      "express_router": "faqCategoryRoutes.js",
+      "express_status": "NO_NATIVE_METHOD",
+      "exact_native": {
+        "found": true,
+        "method": false
+      },
+      "alternate_native": {
+        "found": true,
+        "method": true
+      },
+      "verdict": "MISSING_LEGACY_PATH__UNDERSCORE_WRITE_HANDLER_PRESENT"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v2/api/faqcategories/:id/status",
+      "native": "src/app/v2/api/faqcategories/[id]/status/route.ts",
+      "alternate": "src/app/v2/api/faq_categories/[id]/status/route.ts",
+      "alternateMethod": "PATCH",
+      "kind": "FAQ_CATEGORY_ALIAS",
+      "express_router": "faqCategoryRoutes.js",
+      "express_status": "NO_NATIVE_METHOD",
+      "exact_native": {
+        "found": false,
+        "method": false
+      },
+      "alternate_native": {
+        "found": true,
+        "method": true
+      },
+      "verdict": "MISSING_LEGACY_PATH__UNDERSCORE_WRITE_HANDLER_PRESENT"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/membership_plans/",
+      "native": "src/app/v2/api/membership_plans/route.ts",
+      "alternate": "src/app/v2/api/membership_plan/route.ts",
+      "alternateMethod": "GET",
+      "kind": "MEMBERSHIP_PLANS_DISTINCT",
+      "express_router": "membershipPlansRoutes.js",
+      "express_status": "NO_NATIVE_METHOD",
+      "exact_native": {
+        "found": false,
+        "method": false
+      },
+      "alternate_native": {
+        "found": true,
+        "method": true
+      },
+      "verdict": "MISSING_DISTINCT_LEGACY_PATH__SINGULAR_GET_IS_NOT_EQUIVALENT"
+    }
+  ],
+  "limitations": [
+    "No changes made to completed/excluded modules.",
+    "Native exported-method presence is not full Express behavioral parity.",
+    "Authorization, data, uploads and actual write correctness require separate QA checks."
+  ]
+}

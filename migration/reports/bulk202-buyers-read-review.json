@@ -1,0 +1,26 @@
+{
+  "batch": "BULK202",
+  "routes": [
+    "GET /v2/api/buyers/",
+    "GET /v2/api/buyers/:id"
+  ],
+  "contract_evidence": {
+    "list_order": "user_id ASC",
+    "list_filter": "is_seller=0",
+    "list_limit": "explicit 413 above 25000 (not silent truncation)",
+    "detail_lookup": "user_id; original finds any user id",
+    "location_names": true,
+    "image_filenames": true,
+    "company_metadata": true,
+    "admin_only": true,
+    "omits_credentials": true
+  },
+  "limitations": [
+    "Behavioral parity requires authorized read-only HTTP comparison on matching snapshot databases",
+    "Original Sequelize includes credentials: intentional privacy difference",
+    "Original company Categories association lacks verified model mapping; category_name not claimed",
+    "A list larger than 25000 returns 413, unlike unbounded Express",
+    "Server-side GET and other Buyers routes are untouched"
+  ],
+  "behavioral_parity_verified": 0
+}
