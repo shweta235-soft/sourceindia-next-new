@@ -1,0 +1,122 @@
+{
+  "batch": "BULK210",
+  "mode": "staged native cutover plus ten-file audit",
+  "totalFiles": 10,
+  "files": [
+    {
+      "path": "src/lib/api.ts",
+      "sha256": "c4dde6ff30667e654de60a98fb6a42265e8815c80d60635d625fd8f7b3d74e93",
+      "remoteBaseReferences": 2,
+      "hasAdminGuard": false,
+      "nativeReferences": 0,
+      "serverFetches": 1,
+      "needsFurtherMapping": false
+    },
+    {
+      "path": "src/lib/adminSession.ts",
+      "sha256": "e7d3fc3a529f40b694f09cc3facd892afcb4ccac2b445f0eac96e667c493d5e0",
+      "remoteBaseReferences": 0,
+      "hasAdminGuard": true,
+      "nativeReferences": 0,
+      "serverFetches": 0,
+      "needsFurtherMapping": false
+    },
+    {
+      "path": "src/app/admin/circular-data/route.ts",
+      "sha256": "9bc380a229cfd968779c1311f67e0babedc336a754a4856391951589d13b0868",
+      "remoteBaseReferences": 1,
+      "hasAdminGuard": true,
+      "nativeReferences": 2,
+      "serverFetches": 1,
+      "needsFurtherMapping": true
+    },
+    {
+      "path": "src/app/admin/enquiry-data/route.ts",
+      "sha256": "06cf060c20e821c6c1ecb5d1d886e37cc1460e2a837588ab65fca3c8b913c4fa",
+      "remoteBaseReferences": 1,
+      "hasAdminGuard": true,
+      "nativeReferences": 0,
+      "serverFetches": 1,
+      "needsFurtherMapping": true
+    },
+    {
+      "path": "src/app/admin/home-settings-data/route.ts",
+      "sha256": "65dfe7ded5376ae2084333a815b8a047807df9dc48d143e43fcea2d1659a5b5d",
+      "remoteBaseReferences": 0,
+      "hasAdminGuard": true,
+      "nativeReferences": 2,
+      "serverFetches": 0,
+      "needsFurtherMapping": false
+    },
+    {
+      "path": "src/app/admin/mail-history-data/route.ts",
+      "sha256": "c007ff1f81193cb208e5bd84c3ce427736824947c1ee63ba45cb54101f926ee1",
+      "remoteBaseReferences": 1,
+      "hasAdminGuard": true,
+      "nativeReferences": 0,
+      "serverFetches": 1,
+      "needsFurtherMapping": true
+    },
+    {
+      "path": "src/app/admin/management-data/route.ts",
+      "sha256": "796a2a92a087be5f93e69dd8e77bafdb2e64914d025e27ad779709cf44ce0ef6",
+      "remoteBaseReferences": 1,
+      "hasAdminGuard": true,
+      "nativeReferences": 0,
+      "serverFetches": 1,
+      "needsFurtherMapping": true
+    },
+    {
+      "path": "src/app/admin/member-data/route.ts",
+      "sha256": "584dfc68c0c300edb1feac6f88728dbf8de28d58883aea1013ce016218947c31",
+      "remoteBaseReferences": 1,
+      "hasAdminGuard": true,
+      "nativeReferences": 0,
+      "serverFetches": 1,
+      "needsFurtherMapping": true
+    },
+    {
+      "path": "src/app/admin/menu-data/route.ts",
+      "sha256": "9f5bc6dfd37a37d1354fd85dad5360b26a1f61a9427fc3b6b13173c59bf07746",
+      "remoteBaseReferences": 1,
+      "hasAdminGuard": true,
+      "nativeReferences": 0,
+      "serverFetches": 1,
+      "needsFurtherMapping": true
+    },
+    {
+      "path": "src/app/admin/report-data/route.ts",
+      "sha256": "02669c3601adbb7eec998ecb9a1c7305b40f26bb88e39af29a93912218587d3e",
+      "remoteBaseReferences": 1,
+      "hasAdminGuard": true,
+      "nativeReferences": 0,
+      "serverFetches": 1,
+      "needsFurtherMapping": true
+    }
+  ],
+  "untouched": [
+    {
+      "path": "src/lib/asset.ts",
+      "exists": true,
+      "sha256": "91b73aae042290745ae83d75a6ef6b465f610c505f02b4e17750a7cdceb06666"
+    },
+    {
+      "path": "src/lib/localBulk121TicketWriteBridge.ts",
+      "exists": true,
+      "sha256": "de85b2f472a867f16e2f517f554c8790b07fd44a6f1ddf159feaf7d170800e2d"
+    },
+    {
+      "path": "src/lib/localLegacyExpressBridge.ts",
+      "exists": true,
+      "sha256": "ee94947456dee899c93307185864b6772f1bbd786b7f17aed5abe1eb0058475c"
+    }
+  ],
+  "notes": [
+    "src/lib/adminSession.ts is a signed local cookie helper; no network cutover is needed.",
+    "Browser apiFetch uses /v2/api; SSR apiFetch is still compatibility-mode until SOURCEINDIA_NEXT_ORIGIN is set.",
+    "Home settings admin adapter directly calls native getHome(), retaining admin-cookie validation and field projection.",
+    "Other admin adapters require individual action-to-handler mapping and authenticated parity; not claimed migrated.",
+    "Circular action=history already uses newsletterHistoriesServerSide; prior 502 needs authorized runtime diagnosis; no automatic fix claimed.",
+    "No writes, emails, uploads or original React/database changes."
+  ]
+}
