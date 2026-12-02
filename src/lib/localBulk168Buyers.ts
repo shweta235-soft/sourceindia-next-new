@@ -95,13 +95,17 @@ function gridPlan(q:URLSearchParams){
  for(const key of ['country','state','city']){
   const v=clean(q.get(key),32);if(v===null)return null;if(v){filterCond.push(`u.${key}=?`);added.push(v);}
  }
- const search=clean(q.get('search'),140);if(search===null)return null;
+ // Express combines full_name with search via the SAME OR group, not AND.
+ // Construct both conditions before customerId so SQL placeholder order matches binds.
+ const search=clean(q.get('search'),140),full=clean(q.get('full_name'),140);
+ if(search===null||full===null)return null;
+ const matchParts:string[]=[],matchBinds:string[]=[];
  if(search){const cols=["CONCAT_WS(' ',u.fname,u.lname)",'u.email','u.mobile','c.organization_name','c.user_category','co.name','st.name','ct.name'];
-  filterCond.push('('+cols.map(x=>`${x} LIKE ? ESCAPE '!'`).join(' OR ')+')');added.push(...cols.map(()=>escapedLike(search)));}
+  matchParts.push(...cols.map(x=>`${x} LIKE ? ESCAPE '!'`));matchBinds.push(...cols.map(()=>escapedLike(search)));}
+ if(full){matchParts.push("CONCAT_WS(' ',u.fname,u.lname) LIKE ? ESCAPE '!'");matchBinds.push(escapedLike(full));}
+ if(matchParts.length){filterCond.push('('+matchParts.join(' OR ')+')');added.push(...matchBinds);}
  const customerId=clean(q.get('customerId'),40);if(customerId===null)return null;
  if(customerId){filterCond.push("CAST(u.user_id AS CHAR) LIKE ? ESCAPE '!'");added.push(escapedLike(customerId));}
- const full=clean(q.get('full_name'),140);if(full===null)return null;
- if(full){filterCond.push("CONCAT_WS(' ',u.fname,u.lname) LIKE ? ESCAPE '!'");added.push(escapedLike(full));}
  const range=period(q);if(range===false)return null;
  if(range){filterCond.push('u.created_at>=?','u.created_at<=?');added.push(...range);}
  const interest=q.get('sourcing_interest');if(interest!==null&&!['yes','no',''].includes(interest))return null;
@@ -173,7 +177,8 @@ export async function bulk168Read(req:NextRequest,which:Read,rawId?:string):Prom
    const [rows]=await db.query<RowDataPacket[]>(`SELECT ${userCols},ca.name AS coreactivity_name,a.name AS activity_name ${base}
     LEFT JOIN core_activities ca ON ca.core_activity_id=CAST(c.core_activity AS UNSIGNED)
     LEFT JOIN activities a ON a.activity_id=CAST(c.activity AS UNSIGNED)
-    WHERE ${conditions.join(' AND ')} ORDER BY u.user_id DESC LIMIT 2000`,binds);
+    WHERE ${conditions.join(' AND ')} ORDER BY u.user_id ASC LIMIT 25001`,binds);
+   if(rows.length>25000)return error(413,'Buyer filtered result exceeds safe limit (25000). Refine filters.');
    return json(rows.map(r=>({id:r.id,full_name:`${r.fname??''} ${r.lname??''}`.trim(),fname:r.fname,lname:r.lname,
     email:r.email,mobile:r.mobile,address:r.address,zipcode:r.zipcode,country_name:r.country_name??'NA',state_name:r.state_name??'NA',city_name:r.city_name??'NA',
     organization_name:r.organization_name??null,designation:r.designation??null,coreactivity_name:r.coreactivity_name??'NA',activity_name:r.activity_name??'NA',
@@ -185,7 +190,8 @@ export async function bulk168Read(req:NextRequest,which:Read,rawId?:string):Prom
    const [rows]=await db.query<RowDataPacket[]>(`SELECT b.item_category_id,b.item_subcategory_id,c.name AS category_name,s.name AS subcategory_name
     FROM buyer_sourcing_interests b LEFT JOIN item_category c ON c.item_category_id=b.item_category_id
     LEFT JOIN item_subcategory s ON s.item_subcategory_id=b.item_subcategory_id
-    WHERE b.user_id=? ORDER BY b.item_category_id,b.item_subcategory_id LIMIT 1000`,[user]);
+    WHERE b.user_id=? ORDER BY b.item_category_id,b.item_subcategory_id LIMIT 25001`,[user]);
+   if(rows.length>25000)return error(413,'Buyer sourcing interests exceed safe limit (25000).');
    if(!rows.length)return json({data:[],message:'No sourcing interests found for this user.'});
    const grouped=new Map<number,{category_id:number,category_name:string,subcategories:{id:number,name:string}[]}>();
    for(const r of rows){const cat=Number(r.item_category_id),sub=Number(r.item_subcategory_id);if(!grouped.has(cat))grouped.set(cat,{category_id:cat,category_name:r.category_name??'',subcategories:[]});
