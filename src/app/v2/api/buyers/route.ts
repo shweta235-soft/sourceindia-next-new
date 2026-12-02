@@ -1,7 +1,7 @@
 import type {NextRequest} from 'next/server';
-import {bulk168Read} from '@/lib/localBulk168Buyers';
+import {bulk202ReadList} from '@/lib/localBulk202BuyersRead';
 export const runtime='nodejs';
-export async function GET(req:NextRequest){return bulk168Read(req,'list');}
+export async function GET(req:NextRequest){return bulk202ReadList(req);}
 
 import {bulk169CreateBuyer} from '@/lib/localBulk169BuyersWrites';
 export async function POST(req:NextRequest){return bulk169CreateBuyer(req);}
