@@ -42,7 +42,7 @@ async function openEnquiry(c:PoolConnection,req:NextRequest,body:Obj):Promise<{v
  if(isAuthenticated){if(!userId)errors.user_id='Valid user ID is required';}
  else {if(!stringValue(body.name))errors.name='Name is required';if(!email(body.email))errors.email='Valid email is required';if(!stringValue(body.company))errors.company='Company name is required';}
  if(Object.keys(errors).length)return {status:422,value:{success:false,errors},mail:[]};
- let actor:RowDataPacket|undefined,linkedId=userId;
+ let actor:Obj|undefined,linkedId=userId;
  if(isAuthenticated){[actor]=await get(c,'SELECT user_id AS id,fname,lname,email,mobile,company_id FROM users WHERE user_id=? AND is_delete=0 FOR UPDATE',[userId!]);if(!actor)return {status:404,value:{success:false,message:'User not found'},mail:[]};}
  else{
   const guestEmail=email(body.email)!,guestName=stringValue(body.name)!,guestCompany=stringValue(body.company)!;

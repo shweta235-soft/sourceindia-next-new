@@ -1,4 +1,5 @@
-import { type NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { newsletterHistoriesServerSide } from "@/lib/localBulk146NewsletterHistories";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
 
@@ -79,7 +80,18 @@ export async function GET(request: NextRequest) {
       sort: params.get("sort") === "ASC" ? "ASC" : "DESC",
     });
     if (history) query.set("newsLatter_id", id);
-    const result = record(await read(`${history ? "newsletter_histories" : "newsletters"}/server-side?${query}`));
+    const responseData = history
+      ? await (async () => {
+          // Admin session is checked above. Read from the local DB directly;
+          // do NOT route through the public /v2/api URL (whose cookie scope differs).
+          const localUrl = new URL("/v2/api/newsletter_histories/server-side", request.url);
+          localUrl.search = query.toString();
+          const response = await newsletterHistoriesServerSide(new NextRequest(localUrl));
+          if (!response.ok) throw new Error(`Local newsletter history query failed: ${response.status}`);
+          return response.json();
+        })()
+      : await read(`newsletters/server-side?${query}`);
+    const result = record(responseData);
     const totalRecords = Number(result.totalRecords);
     const filteredRecords = Number(result.filteredRecords);
     if (!Array.isArray(result.data) || ![totalRecords, filteredRecords].every((count) => Number.isSafeInteger(count) && count >= 0)) {
