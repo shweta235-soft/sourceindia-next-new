@@ -1,0 +1,81 @@
+{
+  "batch": "BULK211",
+  "reviewed": [
+    "src/app/admin/site-settings-data/route.ts",
+    "src/app/admin/submission-data/route.ts",
+    "src/app/admin/support-data/route.ts",
+    "src/app/admin/user-activity-data/route.ts",
+    "src/app/admin/user-history-data/route.ts"
+  ],
+  "changed_expected": [
+    "src/app/admin/site-settings-data/route.ts",
+    "src/app/admin/submission-data/route.ts",
+    "src/app/admin/user-activity-data/route.ts",
+    "src/app/admin/user-history-data/route.ts"
+  ],
+  "remaining_bulk210_skips": [
+    "src/app/admin/enquiry-data/route.ts",
+    "src/app/admin/mail-history-data/route.ts",
+    "src/app/admin/management-data/route.ts",
+    "src/app/admin/member-data/route.ts",
+    "src/app/admin/menu-data/route.ts",
+    "src/app/admin/report-data/route.ts"
+  ],
+  "safety": {
+    "no_valid_writes": true,
+    "no_legacy_bridge_changes": true,
+    "no_asset_changes": true,
+    "no_original_react_changes": true
+  },
+  "records": [
+    {
+      "name": "site-settings-data",
+      "file": "src/app/admin/site-settings-data/route.ts",
+      "admin_guard": true,
+      "native_imports": [
+        "localBulk136Settings"
+      ],
+      "remote_compatibility_remaining": true,
+      "decision": "Native private settings read when server private token is provisioned; legacy read fallback only without token"
+    },
+    {
+      "name": "submission-data",
+      "file": "src/app/admin/submission-data/route.ts",
+      "admin_guard": true,
+      "native_imports": [
+        "localBulk115Location"
+      ],
+      "remote_compatibility_remaining": true,
+      "decision": "Native states/cities options; records and exports preserve legacy compatibility"
+    },
+    {
+      "name": "support-data",
+      "file": "src/app/admin/support-data/route.ts",
+      "admin_guard": true,
+      "native_imports": [],
+      "remote_compatibility_remaining": true,
+      "decision": "No cutover: protected tickets + categories require authorized native session mapping"
+    },
+    {
+      "name": "user-activity-data",
+      "file": "src/app/admin/user-activity-data/route.ts",
+      "admin_guard": true,
+      "native_imports": [
+        "localBulk148UserActivity"
+      ],
+      "remote_compatibility_remaining": false,
+      "decision": "Native count/detail/list/export via in-process modules"
+    },
+    {
+      "name": "user-history-data",
+      "file": "src/app/admin/user-history-data/route.ts",
+      "admin_guard": true,
+      "native_imports": [
+        "localBulk115Location"
+      ],
+      "remote_compatibility_remaining": true,
+      "decision": "Native country/state/city options; signup list/export preserve legacy compatibility"
+    }
+  ],
+  "frontend_cutover_status": "PARTIAL - requires authenticated parity on real Next.js environment"
+}

@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
 import { userHistorySteps, userHistoryTextFilters } from "@/lib/adminUserHistory";
+import { bulk115AllLocations, bulk115ByState, bulk115StatesForCountry } from "@/lib/localBulk115Location";
 
 const sortFields = ["id", "organization_name", "steps", "is_seller", "created_at", "updated_at"];
 const listFields = ["id", "organization_name", "organization_slug", "elcina_member", "full_name", "email", "mobile", "country_name",
@@ -31,18 +32,24 @@ export async function GET(request: NextRequest) {
     return json({ message: "Please sign in again to view user history." }, 401);
   }
   const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
-  if (!base) return json({ message: "The user history API is not configured." }, 503);
-
+  // BULK211: native history dropdown locations; signup list/export still use compatibility backend.
   async function read(path: string): Promise<unknown> {
-    const response = await fetch(`${base}/${path}`, {
-      cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000),
-    });
+    let response: Response;
+    const states = /^location\/states\/(\d{1,12})$/.exec(path);
+    const cities = /^location\/cities\/(\d{1,12})$/.exec(path);
+    if (path === "location/countries") response = await bulk115AllLocations("countries");
+    else if (states) response = await bulk115StatesForCountry(new Request(new URL(`/v2/api/location/states/${states[1]}`, request.url)), states[1]);
+    else if (cities) response = await bulk115ByState(cities[1]);
+    else {
+      if (!base) throw new Error("Remote signup history API is not configured.");
+      response = await fetch(`${base}/${path}`, {cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000)});
+    }
     if (!response.ok) throw new Error(String(response.status));
     return response.json();
   }
-
   const params = request.nextUrl.searchParams;
   const action = params.get("action");
+  if (!base && !["countries", "states", "cities"].includes(action ?? "")) return json({ message: "The user history API is not configured." }, 503);
   try {
     if (action === "countries" || action === "states" || action === "cities") {
       const parent = params.get("parent") ?? "";

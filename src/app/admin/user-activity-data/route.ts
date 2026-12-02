@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { activityCountFields } from "@/lib/adminUserActivity";
+import { countUserActivity, listUserActivity, userActivityByUser, userActivityServerSide } from "@/lib/localBulk148UserActivity";
 
 const listFields = ["id", "user_id", "user_company_name", "user_company_slug", "user_name", "user_email", "user_mobile",
   "user_status", "user_is_seller", "created_at", "updated_at"];
@@ -31,17 +32,19 @@ export async function GET(request: NextRequest) {
   if (!readAdminSession(request.cookies.get(adminSessionCookie)?.value)) {
     return json({ message: "Please sign in again to view user activities." }, 401);
   }
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
-  if (!base) return json({ message: "The user activity API is not configured." }, 503);
-
+  // BULK211: native user activity reads, preserving the existing admin signed-cookie check.
   async function read(path: string): Promise<unknown> {
-    const response = await fetch(`${base}/user_activity${path}`, {
-      cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000),
-    });
+    let response: Response;
+    if (path === "/count") response = await countUserActivity();
+    else if (path === "") response = await listUserActivity();
+    else if (/^\/user_id\/\d{1,12}$/.test(path)) response = await userActivityByUser(path.slice("/user_id/".length));
+    else if (path.startsWith("/server-side?")) {
+      const nativeRequest = new NextRequest(new URL(`/v2/api/user_activity${path}`, request.url));
+      response = await userActivityServerSide(nativeRequest);
+    } else response = new Response(null, {status: 400});
     if (!response.ok) throw new Error(String(response.status));
     return response.json();
   }
-
   const params = request.nextUrl.searchParams;
   const action = params.get("action");
   try {

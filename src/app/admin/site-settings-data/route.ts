@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
 import { siteSections } from "@/lib/adminSiteSettings";
+import { getSite } from "@/lib/localBulk136Settings";
 
 const fields = siteSections.flatMap(({ fields }) => fields.filter(([, , type]) => type !== "password").map(([name]) => name));
 
@@ -14,12 +15,22 @@ export async function GET(request: NextRequest) {
     return json({ message: "Please sign in again to view site settings." }, 401);
   }
   const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
-  if (!base) return json({ message: "The site settings API is not configured." }, 503);
-
+  // Native private settings require a server-only bearer. Never put it in a public env var.
+  const privateToken = process.env.SOURCEINDIA_SETTINGS_PRIVATE_READ_TOKEN ?? "";
+  if (privateToken.length < 32 && !base) return json({ message: "The site settings API is not configured." }, 503);
   try {
-    const response = await fetch(`${base}/settings/site`, {
-      cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10000),
-    });
+    let response: Response;
+    if (privateToken.length >= 32) {
+      const nativeRequest = new NextRequest(new URL("/v2/api/settings/site", request.url), {
+        headers: { authorization: `Bearer ${privateToken}` },
+      });
+      response = await getSite(nativeRequest);
+    } else {
+      // Compatibility only when the private native read token has not been provisioned.
+      response = await fetch(`${base}/settings/site`, {
+        cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10000),
+      });
+    }
     if (!response.ok) throw new Error("Site settings request failed.");
     const data: unknown = await response.json();
     if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Unexpected site settings data.");

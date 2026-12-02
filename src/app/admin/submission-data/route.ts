@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
 import { registrationCategories } from "@/lib/adminSubmissions";
+import { bulk115AllLocations, bulk115ByState } from "@/lib/localBulk115Location";
 
 const contactFields = ["id", "full_name", "fname", "lname", "email", "subject", "created_at", "updated_at"];
 const registrationFields = ["id", "category", "name", "email", "mobile", "state_name", "city_name", "designation", "organization", "created_at", "updated_at"];
@@ -24,19 +25,22 @@ export async function GET(request: NextRequest) {
     return json({ message: "Please sign in again to view these records." }, 401);
   }
   const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
-  if (!base) return json({ message: "The records API is not configured." }, 503);
-
+  // BULK211: native admin location reads; other submission actions remain on compatibility backend.
   async function read(path: string): Promise<unknown> {
-    const response = await fetch(`${base}/${path}`, {
-      cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000),
-    });
+    let response: Response;
+    if (path === "location/states") response = await bulk115AllLocations("states");
+    else if (/^location\/cities\/\d{1,12}$/.test(path)) response = await bulk115ByState(path.slice("location/cities/".length));
+    else {
+      if (!base) throw new Error("Remote submission records API is not configured.");
+      response = await fetch(`${base}/${path}`, {cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000)});
+    }
     if (!response.ok) throw new Error(`Upstream ${response.status}`);
     return response.json();
   }
-
   const params = request.nextUrl.searchParams;
   const kind = params.get("kind");
   const action = params.get("action");
+  if (!base && action !== "states" && action !== "cities") return json({ message: "The records API is not configured." }, 503);
   const deleted = params.get("deleted") === "true";
   const state = params.get("state") ?? "";
 
