@@ -1,0 +1,22 @@
+{
+  "batch": "BULK217",
+  "scope": 8,
+  "native_actions": [
+    "support:tickets",
+    "support:detail",
+    "support:ticket_categories",
+    "submissions:registrations-grid",
+    "user-history:export",
+    "site-settings:existing-private-native"
+  ],
+  "legacy_retained": [
+    "submissions:registrations-export",
+    "user-history:list"
+  ],
+  "authenticated_parity": "NOT_VERIFIED",
+  "source_code_files_modified": [
+    "src/app/admin/support-data/route.ts",
+    "src/app/admin/submission-data/route.ts",
+    "src/app/admin/user-history-data/route.ts"
+  ]
+}

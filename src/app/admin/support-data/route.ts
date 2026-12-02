@@ -1,6 +1,8 @@
-import { type NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
+import { ticketGrid, ticketDetail } from "@/lib/localBulk120Tickets";
+import { getCategories, getCategoryGrid } from "@/lib/localBulk124TicketCategories";
 
 const ticketFields = ["id", "ticket_id", "title", "full_name", "fname", "lname", "email", "phone", "user_id", "last_reply_date",
   "priority", "category_name", "status", "created_at", "updated_at"];
@@ -23,12 +25,29 @@ export async function GET(request: NextRequest) {
     return json({ message: "Please sign in again to view support data." }, 401);
   }
   const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
-  if (!base) return json({ message: "Support API is not configured." }, 503);
 
+  // BULK217: preserve the Admin session boundary; forward only its signed cookie to
+  // native in-process reads. Never forward a browser token to a remote service.
   async function read(path: string): Promise<unknown> {
-    const response = await fetch(`${base}/${path}`, {
-      cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000),
+    let response: Response;
+    const native = process.env.SOURCEINDIA_BULK217_LEGACY_READS !== "1";
+    const nativeRequest = () => new NextRequest(new URL(`/v2/api/${path}`, request.url), {
+      headers: { cookie: request.headers.get("cookie") ?? "" },
     });
+    if (native && path.startsWith("tickets/server-side?")) {
+      response = await ticketGrid(nativeRequest());
+    } else if (native && /^tickets\/\d{1,12}$/.test(path)) {
+      response = await ticketDetail(nativeRequest(), path.slice("tickets/".length));
+    } else if (native && path === "ticket_categories") {
+      response = await getCategories();
+    } else if (native && path.startsWith("ticket_categories/server-side?")) {
+      response = await getCategoryGrid(nativeRequest());
+    } else {
+      if (!base) throw new Error("503");
+      response = await fetch(`${base}/${path}`, {
+        cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000),
+      });
+    }
     if (!response.ok) throw new Error(String(response.status));
     return response.json();
   }

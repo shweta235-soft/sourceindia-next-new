@@ -1,8 +1,9 @@
-import { type NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
 import { registrationCategories } from "@/lib/adminSubmissions";
 import { bulk115AllLocations, bulk115ByState } from "@/lib/localBulk115Location";
+import { registrationsServerSide } from "@/lib/localBulk147Registrations";
 
 const contactFields = ["id", "full_name", "fname", "lname", "email", "subject", "created_at", "updated_at"];
 const registrationFields = ["id", "category", "name", "email", "mobile", "state_name", "city_name", "designation", "organization", "created_at", "updated_at"];
@@ -30,7 +31,9 @@ export async function GET(request: NextRequest) {
     let response: Response;
     if (path === "location/states") response = await bulk115AllLocations("states");
     else if (/^location\/cities\/\d{1,12}$/.test(path)) response = await bulk115ByState(path.slice("location/cities/".length));
-    else {
+    else if (process.env.SOURCEINDIA_BULK217_LEGACY_READS !== "1" && path.startsWith("registrations/server-side?")) {
+      response = await registrationsServerSide(new NextRequest(new URL(`/v2/api/${path}`, request.url)));
+    } else {
       if (!base) throw new Error("Remote submission records API is not configured.");
       response = await fetch(`${base}/${path}`, {cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000)});
     }
@@ -40,7 +43,11 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const kind = params.get("kind");
   const action = params.get("action");
-  if (!base && action !== "states" && action !== "cities") return json({ message: "The records API is not configured." }, 503);
+  const nativeRegistrationGrid = process.env.SOURCEINDIA_BULK217_LEGACY_READS !== "1" &&
+    kind === "registrations" && (action === null || action === "list");
+  if (!base && action !== "states" && action !== "cities" && !nativeRegistrationGrid) {
+    return json({ message: "The records API is not configured." }, 503);
+  }
   const deleted = params.get("deleted") === "true";
   const state = params.get("state") ?? "";
 
