@@ -1,0 +1,267 @@
+{
+  "bulk": "BULK206",
+  "audit_source": "migration/reports/bulk203-master-cutover-audit.json",
+  "expected_total_original": 516,
+  "operations": 12,
+  "reads": 7,
+  "writes_deferred": 5,
+  "review_kind": "Static method/path coverage and QA source markers only",
+  "behavioral_parity": "NOT_VERIFIED",
+  "write_requests_sent": 0,
+  "warning": "Static exports, hashes, and unauthenticated GET checks cannot establish behavioral parity or authorized write correctness.",
+  "rows": [
+    {
+      "method": "PATCH",
+      "path": "/v2/api/item_sub_category/:id/delete_status",
+      "module": "item_sub_category",
+      "route_file": "src/app/v2/api/item_sub_category/[id]/delete_status/route.ts",
+      "helper_file": "src/lib/localBulk162ItemSubcategoryWrites.ts",
+      "export": "PRESENT",
+      "source_signals": [],
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_executed": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/v2/api/item_sub_category/:id/status",
+      "module": "item_sub_category",
+      "route_file": "src/app/v2/api/item_sub_category/[id]/status/route.ts",
+      "helper_file": "src/lib/localBulk162ItemSubcategoryWrites.ts",
+      "export": "PRESENT",
+      "source_signals": [],
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_executed": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/item_sub_category/by-category-subcategory-itemcategory-all/:category_id/:subcategory_id/:item_category_id",
+      "module": "item_sub_category",
+      "route_file": "src/app/v2/api/item_sub_category/by-category-subcategory-itemcategory-all/[category_id]/[subcategory_id]/[item_category_id]/route.ts",
+      "helper_file": "src/lib/localBulk161ItemSubcategory.ts",
+      "export": "PRESENT",
+      "source_signals": [
+        "HELPER_HAS_POSSIBLE_501_OTHER_OPERATION"
+      ],
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_executed": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/item_sub_category/by-category-subcategory-itemcategory/:category_id/:subcategory_id/:item_category_id",
+      "module": "item_sub_category",
+      "route_file": "src/app/v2/api/item_sub_category/by-category-subcategory-itemcategory/[category_id]/[subcategory_id]/[item_category_id]/route.ts",
+      "helper_file": "src/lib/localBulk161ItemSubcategory.ts",
+      "export": "PRESENT",
+      "source_signals": [
+        "HELPER_HAS_POSSIBLE_501_OTHER_OPERATION"
+      ],
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_executed": false
+    },
+    {
+      "method": "POST",
+      "path": "/v2/api/item_sub_category/by-selected-category-subcategory-itemcategory",
+      "module": "item_sub_category",
+      "route_file": "src/app/v2/api/item_sub_category/by-selected-category-subcategory-itemcategory/route.ts",
+      "helper_file": "src/lib/localBulk161ItemSubcategory.ts",
+      "export": "PRESENT",
+      "source_signals": [
+        "HELPER_HAS_POSSIBLE_501_OTHER_OPERATION"
+      ],
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_executed": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/item_sub_category/count",
+      "module": "item_sub_category",
+      "route_file": "src/app/v2/api/item_sub_category/count/route.ts",
+      "helper_file": "src/lib/localBulk161ItemSubcategory.ts",
+      "export": "PRESENT",
+      "source_signals": [
+        "HELPER_HAS_POSSIBLE_501_OTHER_OPERATION"
+      ],
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_executed": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/v2/api/item_sub_category/delete-selected",
+      "module": "item_sub_category",
+      "route_file": "src/app/v2/api/item_sub_category/delete-selected/route.ts",
+      "helper_file": "src/lib/localBulk161ItemSubcategory.ts",
+      "export": "PRESENT",
+      "source_signals": [
+        "HELPER_HAS_POSSIBLE_501_OTHER_OPERATION"
+      ],
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_executed": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/item_sub_category/product-bar-graph",
+      "module": "item_sub_category",
+      "route_file": "src/app/v2/api/item_sub_category/product-bar-graph/route.ts",
+      "helper_file": "src/lib/localBulk161ItemSubcategory.ts",
+      "export": "PRESENT",
+      "source_signals": [
+        "HELPER_HAS_POSSIBLE_501_OTHER_OPERATION"
+      ],
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_executed": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/item_sub_category/server-side",
+      "module": "item_sub_category",
+      "route_file": "src/app/v2/api/item_sub_category/server-side/route.ts",
+      "helper_file": "src/lib/localBulk161ItemSubcategory.ts",
+      "export": "PRESENT",
+      "source_signals": [
+        "HELPER_HAS_POSSIBLE_501_OTHER_OPERATION"
+      ],
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_executed": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/item_sub_category/sourcing-interest-bar-graph",
+      "module": "item_sub_category",
+      "route_file": "src/app/v2/api/item_sub_category/sourcing-interest-bar-graph/route.ts",
+      "helper_file": "src/lib/localBulk161ItemSubcategory.ts",
+      "export": "PRESENT",
+      "source_signals": [
+        "HELPER_HAS_POSSIBLE_501_OTHER_OPERATION"
+      ],
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_executed": false
+    },
+    {
+      "method": "POST",
+      "path": "/v2/api/keywords/",
+      "module": "keywords",
+      "route_file": "src/app/v2/api/keywords/route.ts",
+      "helper_file": "src/lib/localBulk163Keywords.ts",
+      "export": "PRESENT",
+      "source_signals": [
+        "HELPER_HAS_POSSIBLE_501_OTHER_OPERATION"
+      ],
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_executed": false
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/keywords/",
+      "module": "keywords",
+      "route_file": "src/app/v2/api/keywords/route.ts",
+      "helper_file": "src/lib/localBulk163Keywords.ts",
+      "export": "PRESENT",
+      "source_signals": [
+        "HELPER_HAS_POSSIBLE_501_OTHER_OPERATION"
+      ],
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "behavioral_parity": "NOT_VERIFIED",
+      "write_executed": false
+    }
+  ],
+  "next_batch": {
+    "id": "BULK207",
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/v2/api/keywords/:id",
+        "module": "keywords"
+      },
+      {
+        "method": "PUT",
+        "path": "/v2/api/keywords/:id",
+        "module": "keywords"
+      },
+      {
+        "method": "DELETE",
+        "path": "/v2/api/keywords/:id",
+        "module": "keywords"
+      },
+      {
+        "method": "PATCH",
+        "path": "/v2/api/keywords/:id/status",
+        "module": "keywords"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/keywords/by-category-subcategory-itemcategory-all/:category_id/:subcategory_id/:item_category_id",
+        "module": "keywords"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/keywords/by-category-subcategory-itemcategory/:category_id/:subcategory_id/:item_category_id",
+        "module": "keywords"
+      },
+      {
+        "method": "POST",
+        "path": "/v2/api/keywords/by-selected-category-subcategory-itemcategory",
+        "module": "keywords"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/keywords/by-subcategory/:id",
+        "module": "keywords"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/keywords/count",
+        "module": "keywords"
+      },
+      {
+        "method": "DELETE",
+        "path": "/v2/api/keywords/delete-selected",
+        "module": "keywords"
+      },
+      {
+        "method": "POST",
+        "path": "/v2/api/keywords/import",
+        "module": "keywords"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/keywords/product-bar-graph",
+        "module": "keywords"
+      }
+    ]
+  }
+}
