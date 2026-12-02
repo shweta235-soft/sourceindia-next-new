@@ -41,7 +41,14 @@ export async function GET(request: NextRequest) {
     if (path === "location/countries") response = await bulk115AllLocations("countries");
     else if (states) response = await bulk115StatesForCountry(new Request(new URL(`/v2/api/location/states/${states[1]}`, request.url)), states[1]);
     else if (cities) response = await bulk115ByState(cities[1]);
-    else if (process.env.SOURCEINDIA_BULK217_LEGACY_READS !== "1" && path === "signup/all_users") {
+    else if (process.env.SOURCEINDIA_BULK220_LEGACY_READS !== "1" &&
+         path.startsWith("signup/server-side?") &&
+         !request.nextUrl.searchParams.get("mail_type") &&
+         request.nextUrl.searchParams.get("sortBy") !== "steps") {
+  response = await bulk182Users(new NextRequest(new URL(`/v2/api/${path}`, request.url), {
+    headers: { cookie: request.headers.get("cookie") ?? "" },
+  }), "server-side");
+} else if (process.env.SOURCEINDIA_BULK217_LEGACY_READS !== "1" && path === "signup/all_users") {
       response = await bulk182Users(new NextRequest(new URL("/v2/api/signup/all_users", request.url), {
         headers: { cookie: request.headers.get("cookie") ?? "" },
       }), "all_users");
@@ -55,7 +62,11 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const action = params.get("action");
   const nativeHistoryExport = action === "export" && process.env.SOURCEINDIA_BULK217_LEGACY_READS !== "1";
-  if (!base && !["countries", "states", "cities"].includes(action ?? "") && !nativeHistoryExport) {
+const nativeHistoryList = action === "list" &&
+  process.env.SOURCEINDIA_BULK220_LEGACY_READS !== "1" &&
+  !(params.get("mail_type") ?? "").trim() &&
+  params.get("sortBy") !== "steps";
+  if (!base && !["countries", "states", "cities"].includes(action ?? "") && !nativeHistoryExport && !nativeHistoryList) {
     return json({ message: "The user history API is not configured." }, 503);
   }
   try {
@@ -100,7 +111,16 @@ export async function GET(request: NextRequest) {
       throw new Error("Unexpected user history list.");
     }
     return json({
-      data: result.data.map((row) => pick(row, listFields)),
+      data: result.data.map((item) => {
+  if (!nativeHistoryList) return pick(item, listFields);
+  const row = record(item);
+  return pick({
+    ...row,
+    steps: row.step,
+    state_data: row.state_name,
+    city_data: row.city_name,
+  }, listFields);
+}),
       totalRecords,
       filteredRecords,
     });

@@ -1,0 +1,31 @@
+{
+  "bulk": "BULK220",
+  "scope": "User History grid native default read + 7 BULK219 regressions",
+  "changes": [
+    "src/app/admin/user-history-data/route.ts default list native bulk182Users; native-only field projection; default no mail_type, no steps sort; configurable rollback"
+  ],
+  "preserved": [
+    "original React and Express",
+    "database schema/data",
+    "asset.ts",
+    "bridge implementations",
+    "BULK219 native Contacts Emails Membership adapters",
+    "filtered User History and steps-sorted remote fallback"
+  ],
+  "pending": [
+    "mail_type/steps parity",
+    "authenticated result parity",
+    "Express comparison",
+    "build in target Windows project"
+  ],
+  "get_contracts": [
+    "/admin/user-history-data?action=list&page=1&limit=25",
+    "/admin/submission-data?kind=contacts&page=1&limit=25",
+    "/admin/submission-data?kind=contacts&action=export",
+    "/admin/submission-data?kind=emails&page=1&limit=25",
+    "/admin/submission-data?kind=emails&action=detail&id=1",
+    "/admin/submission-data?kind=membership_plan&page=1&limit=25",
+    "/admin/submission-data?kind=membership_plan&action=detail&id=1",
+    "/admin/submission-data?kind=membership_plan&action=export"
+  ]
+}
