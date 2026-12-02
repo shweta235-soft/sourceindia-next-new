@@ -3,6 +3,9 @@ import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
 import { managementLists, type ManagementList } from "@/lib/adminManagement";
 import { getList, getGrid } from "@/lib/localBulk119PublicReads";
+import { listSubAdmin, subAdminGrid } from "@/lib/localBulk150SubAdmin";
+import { localAccountDatabase } from "@/lib/localAccountDatabase";
+import type { RowDataPacket } from "mysql2/promise";
 
 function record(value: unknown): LeadRecord {
   return value && typeof value === "object" && !Array.isArray(value) ? value as LeadRecord : {};
@@ -45,7 +48,10 @@ export async function GET(request: NextRequest) {
   const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
   // BULK214: verified native read; authenticated response parity pending.
   const bulk214Roles = kind === "roles" && action === "list" && process.env.SOURCEINDIA_BULK214_LEGACY_READS !== "1";
-  if (!base && !bulk214Roles) return json({ message: "The management API is not configured." }, 503);
+  // BULK216: native composite GET; both operations require signed Admin session.
+  const bulk216RolesExport = kind === "roles" && action === "export" && process.env.SOURCEINDIA_BULK216_LEGACY_READS !== "1";
+  const bulk216SubAdminGrid = kind === "sub_admin" && action === "list" && process.env.SOURCEINDIA_BULK216_LEGACY_READS !== "1";
+  if (!base && !bulk214Roles && !bulk216RolesExport && !bulk216SubAdminGrid) return json({ message: "The management API is not configured." }, 503);
   const { fields, sort } = managementLists[kind as ManagementList];
 
   async function read(path: string) {
@@ -57,6 +63,43 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    if (bulk216RolesExport) {
+      try {
+        const pool = localAccountDatabase();
+        if (!pool) throw new Error("Native database unavailable");
+        // Static read-only SQL uses the same join as native roles/server-side, adding is_delete for export filtering.
+        const [rows] = await pool.execute<RowDataPacket[]>(`SELECT r.role_id AS id,r.name,r.ticket_category,tc.name AS category_name,
+          r.status,r.is_delete,r.created_at,r.updated_at FROM roles r
+          LEFT JOIN ticket_categories tc ON tc.ticket_category_id=r.ticket_category
+          WHERE (r.is_delete=0 OR r.is_delete IS NULL) ORDER BY r.role_id ASC LIMIT 10001`);
+        if (rows.length > 10000) throw new Error("Native roles export limit exceeded");
+        return json(rows.map((entry: RowDataPacket) => {
+          const row = record(entry);
+          return pick({...row,getStatus:Number(row.status)===1?"Active":"Inactive"},fields);
+        }));
+      } catch { if (!base) return json({message:"Native roles export unavailable."},503); }
+    }
+    if (bulk216SubAdminGrid) {
+      try {
+        const [gridResponse, listResponse] = await Promise.all([subAdminGrid(request), listSubAdmin(request)]);
+        if (!gridResponse.ok || !listResponse.ok) throw new Error("Native Sub Admin reads unavailable");
+        const grid = record(await gridResponse.json());
+        const all: unknown = await listResponse.json();
+        const totalRecords = Number(grid.totalRecords), filteredRecords = Number(grid.filteredRecords);
+        if (!Array.isArray(grid.data) || !Array.isArray(all) ||
+            ![totalRecords,filteredRecords].every(n => Number.isSafeInteger(n) && n >= 0))
+          throw new Error("Invalid native Sub Admin response");
+        const addresses = new Map(all.map((entry: unknown) => {
+          const row = record(entry);
+          return [String(row.id),row.address ?? ""] as const;
+        }));
+        return json({data: grid.data.map((entry: unknown) => {
+          const row = record(entry);
+          if (!addresses.has(String(row.id))) throw new Error("Missing Sub Admin address mapping");
+          return pick({...row,address:addresses.get(String(row.id)),getStatus:Number(row.status)===1?"Active":"Inactive"},fields);
+        }),totalRecords,filteredRecords});
+      } catch { if (!base) return json({message:"Native Sub Admin list unavailable."},503); }
+    }
     if (action === "options" || action === "export") {
       const result = await read(action === "export" ? kind : kind === "roles" ? "ticket_categories" : "roles");
       if (!Array.isArray(result)) throw new Error("Unexpected record list.");

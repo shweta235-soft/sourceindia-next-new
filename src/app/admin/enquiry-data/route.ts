@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { bulk179Enquiries } from "@/lib/localBulk179Enquiries";
+import { bulk180Read } from "@/lib/localBulk180EnquiriesReads";
+import { bulk181Read } from "@/lib/localBulk181EnquiriesReads";
+import { bulk178OpenEnquiry } from "@/lib/localBulk178OpenEnquiries";
 import { buyerEnquiryList } from "@/lib/localBulk193BuyerEnquiries";
 import { buyerSortFields, leadSortFields, leadText, leadViews, openSortFields, openViews, type LeadDetailResult, type LeadRecord, type OpenEnquiryDetailResult } from "@/lib/adminEnquiries";
 
@@ -22,6 +25,71 @@ const safeSearch = /^[\p{L}\p{M}\p{N} @._+&()\-]{0,100}$/u;
 const numericId = /^\d{1,12}$/;
 const safeNumber = /^[\p{L}\p{N}_-]{1,100}$/u;
 
+// BULK216: native composite GET. Parent route checks signed Admin cookie before calling these helpers.
+async function bulk216EnquiryDetail(request: NextRequest, number: string): Promise<NextResponse | null> {
+  try {
+    const detailResponse = await bulk181Read(request, number, "detail");
+    if (detailResponse.status === 404) return json({message: "Enquiry not found."}, 404);
+    if (!detailResponse.ok) return null;
+    const item = record(await detailResponse.json());
+    const id = leadText(item.id);
+    if (!item.enquiry_number || !numericId.test(id)) return null;
+    let messages: LeadRecord[] = [];
+    if (item.user_id != null) {
+      const url = new URL(`/v2/api/enquiries/messages?enq_id=${id}`, request.url);
+      const nativeRequest = new NextRequest(url, {headers: {cookie: request.headers.get("cookie") ?? ""}});
+      const response = await bulk180Read(nativeRequest, "messages");
+      if (!response.ok) return null;
+      const data = record(await response.json());
+      if (!Array.isArray(data.data)) return null;
+      messages = data.data.map((entry: unknown) => pick(record(entry),
+        ["id", "user_id", "user_fname", "user_lname", "user_file", "seller_file", "message", "updated_at", "created_at"]));
+    }
+    let previous = "", next = "";
+    const pending = item.is_approve != null && Number(item.is_approve) === 0 && Number(item.is_delete) !== 1;
+    if (pending) {
+      const [prevResponse, nextResponse] = await Promise.all([
+        bulk181Read(request, number, "previous"), bulk181Read(request, number, "next"),
+      ]);
+      if (!prevResponse.ok || !nextResponse.ok) return null;
+      previous = leadText(record(await prevResponse.json()).prev);
+      next = leadText(record(await nextResponse.json()).next);
+    }
+    const product = record(item.product_details);
+    return json({
+      record: {
+        ...pick(item, ["id", "user_id", "enquiry_number", "name", "email", "phone", "company", "from_full_name", "from_email",
+          "from_mobile", "from_organization_name", "created_at", "quantity", "description", "is_approve", "is_delete",
+          "seller_category_names", "seller_subcategory_names", "enquiry_product"]),
+        product_details: {
+          ...pick(product, ["title", "slug", "description"]),
+          category: record(product.Categories).name,
+          sub_category: record(product.SubCategories).name,
+          company: record(product.company_info).organization_name,
+        },
+      }, messages, previous, next,
+    } satisfies LeadDetailResult);
+  } catch { return null; }
+}
+async function bulk216OpenDetail(request: NextRequest, id: string): Promise<NextResponse | null> {
+  try {
+    const detailResponse = await bulk178OpenEnquiry(request, "detail", id);
+    if (detailResponse.status === 404) return json({message: "Enquiry not found."}, 404);
+    if (!detailResponse.ok) return null;
+    const item = record(await detailResponse.json());
+    if (!item.id) return null;
+    const nativeRequest = new NextRequest(new URL(`/v2/api/open_enquiries/messages?enquiry_id=${id}`, request.url),
+      {headers: {cookie: request.headers.get("cookie") ?? ""}});
+    const messagesResponse = await bulk178OpenEnquiry(nativeRequest, "messages");
+    if (!messagesResponse.ok) return null;
+    const raw: unknown = await messagesResponse.json();
+    if (!Array.isArray(raw)) return null;
+    const messages = raw.map((msg: unknown) => pick(record(msg), ["id", "user_id", "fname", "lname", "message", "created_at"]));
+    return json({record: pick(item,
+      ["id", "user_id", "fname", "lname", "name", "email", "mobile", "phone", "title", "description", "status", "created_at"]),
+      messages} satisfies OpenEnquiryDetailResult);
+  } catch { return null; }
+}
 export async function GET(request: NextRequest) {
   if (!readAdminSession(request.cookies.get(adminSessionCookie)?.value)) {
     return json({ message: "Please sign in again to view enquiries." }, 401);
@@ -44,7 +112,10 @@ export async function GET(request: NextRequest) {
     process.env.SOURCEINDIA_BULK215_LEGACY_READS !== "1" &&
     (process.env.SOURCEINDIA_ADMIN_READ_API_TOKEN ?? "").length >= 32 &&
     (process.env.SOURCEINDIA_ADMIN_READ_API_TOKEN ?? "").length <= 512;
-  if (!base && !bulk214Dashboard && !bulk215Buyer) return json({ message: "Enquiry API is not configured." }, 503);
+  // BULK216: native composite GET; only the two detail actions are candidates.
+  const bulk216Composite = ["detail", "open-detail"].includes(request.nextUrl.searchParams.get("action") ?? "") &&
+    process.env.SOURCEINDIA_BULK216_LEGACY_READS !== "1";
+  if (!base && !bulk214Dashboard && !bulk215Buyer && !bulk216Composite) return json({ message: "Enquiry API is not configured." }, 503);
   const query = request.nextUrl.searchParams;
   const action = query.get("action") ?? "list";
 
@@ -77,6 +148,11 @@ export async function GET(request: NextRequest) {
     if (action === "open-detail") {
       const id = query.get("id") ?? "";
       if (!numericId.test(id)) return json({ message: "Invalid open enquiry ID." }, 400);
+      if (bulk216Composite) {
+        const nativeResponse = await bulk216OpenDetail(request, id);
+        if (nativeResponse) return nativeResponse;
+        if (!base) return json({message: "Native open enquiry detail unavailable."}, 503);
+      }
       const item = await fetchRecord(`open_enquiries/${id}`);
       if (!item.id) return json({ message: "Enquiry not found." }, 404);
       const messages = await fetchValue(`open_enquiries/messages?enquiry_id=${id}`).then((data) =>
@@ -96,6 +172,11 @@ export async function GET(request: NextRequest) {
     if (action === "detail") {
       const number = query.get("number") ?? "";
       if (!safeNumber.test(number)) return json({ message: "Invalid enquiry number." }, 400);
+      if (bulk216Composite) {
+        const nativeResponse = await bulk216EnquiryDetail(request, number);
+        if (nativeResponse) return nativeResponse;
+        if (!base) return json({message: "Native enquiry detail unavailable."}, 503);
+      }
       const path = `enquiries/${encodeURIComponent(number)}`;
       const item = await fetchRecord(path);
       if (!item.enquiry_number) return json({ message: "Enquiry not found." }, 404);
