@@ -1,0 +1,179 @@
+{
+  "batch": "BULK209",
+  "audit_source": "migration/reports/bulk203-master-cutover-audit.json",
+  "original_registered_operations": 516,
+  "checked": 12,
+  "read_operations": 11,
+  "write_operations": 1,
+  "approved_get_probes": 8,
+  "source_export_check": "PASS",
+  "behavioral_parity": "UNVERIFIED",
+  "authorized_writes": "DEFERRED_QA_ONLY",
+  "http_writes_sent": 0,
+  "database_changes": 0,
+  "react_source_changes": 0,
+  "notes": [
+    "Sellers anonymous auth checks are not evidence of authenticated parity.",
+    "PIN lookup is not probed because it may access an external service.",
+    "Unbounded location collections are not called during smoke testing."
+  ],
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/v2/api/sellers/seller-categories",
+      "module": "sellers",
+      "route_file": "src/app/v2/api/sellers/seller-categories/route.ts",
+      "export": "PRESENT",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_hints": [],
+      "behavioral_parity": "NOT_PROVEN",
+      "write_execution": "NOT_EXECUTED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/sellers/seller-message/:user_id",
+      "module": "sellers",
+      "route_file": "src/app/v2/api/sellers/seller-message/[user_id]/route.ts",
+      "export": "PRESENT",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_hints": [],
+      "behavioral_parity": "NOT_PROVEN",
+      "write_execution": "NOT_EXECUTED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/sellers/seller-subcategories",
+      "module": "sellers",
+      "route_file": "src/app/v2/api/sellers/seller-subcategories/route.ts",
+      "export": "PRESENT",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_hints": [],
+      "behavioral_parity": "NOT_PROVEN",
+      "write_execution": "NOT_EXECUTED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/sellers/seller-subcategories-by-user",
+      "module": "sellers",
+      "route_file": "src/app/v2/api/sellers/seller-subcategories-by-user/route.ts",
+      "export": "PRESENT",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_hints": [],
+      "behavioral_parity": "NOT_PROVEN",
+      "write_execution": "NOT_EXECUTED"
+    },
+    {
+      "method": "POST",
+      "path": "/v2/api/sellers/send-mail",
+      "module": "sellers",
+      "route_file": "src/app/v2/api/sellers/send-mail/route.ts",
+      "export": "PRESENT",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_hints": [],
+      "behavioral_parity": "NOT_PROVEN",
+      "write_execution": "NOT_EXECUTED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/sellers/trends",
+      "module": "sellers",
+      "route_file": "src/app/v2/api/sellers/trends/route.ts",
+      "export": "PRESENT",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_hints": [],
+      "behavioral_parity": "NOT_PROVEN",
+      "write_execution": "NOT_EXECUTED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/location/cities",
+      "module": "location",
+      "route_file": "src/app/v2/api/location/cities/route.ts",
+      "export": "PRESENT",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_REMOTE_PROXY"
+      ],
+      "source_hints": [],
+      "behavioral_parity": "NOT_PROVEN",
+      "write_execution": "NOT_EXECUTED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/location/cities/:state_id",
+      "module": "location",
+      "route_file": "src/app/v2/api/location/cities/[state_id]/route.ts",
+      "export": "PRESENT",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_REMOTE_PROXY"
+      ],
+      "source_hints": [],
+      "behavioral_parity": "NOT_PROVEN",
+      "write_execution": "NOT_EXECUTED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/location/countries",
+      "module": "location",
+      "route_file": "src/app/v2/api/location/countries/route.ts",
+      "export": "PRESENT",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_REMOTE_PROXY"
+      ],
+      "source_hints": [],
+      "behavioral_parity": "NOT_PROVEN",
+      "write_execution": "NOT_EXECUTED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/location/pincode/:pin",
+      "module": "location",
+      "route_file": "src/app/v2/api/location/pincode/[pin]/route.ts",
+      "export": "PRESENT",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_REMOTE_PROXY"
+      ],
+      "source_hints": [],
+      "behavioral_parity": "NOT_PROVEN",
+      "write_execution": "NOT_EXECUTED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/location/states",
+      "module": "location",
+      "route_file": "src/app/v2/api/location/states/route.ts",
+      "export": "PRESENT",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_REMOTE_PROXY"
+      ],
+      "source_hints": [],
+      "behavioral_parity": "NOT_PROVEN",
+      "write_execution": "NOT_EXECUTED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/location/states/:country_id",
+      "module": "location",
+      "route_file": "src/app/v2/api/location/states/[country_id]/route.ts",
+      "export": "PRESENT",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_REMOTE_PROXY"
+      ],
+      "source_hints": [],
+      "behavioral_parity": "NOT_PROVEN",
+      "write_execution": "NOT_EXECUTED"
+    }
+  ],
+  "next_batch": null
+}
