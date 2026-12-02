@@ -3,6 +3,8 @@ import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
 import { ticketGrid, ticketDetail } from "@/lib/localBulk120Tickets";
 import { getCategories, getCategoryGrid } from "@/lib/localBulk124TicketCategories";
+import { bulk168Read } from "@/lib/localBulk168Buyers";
+import { bulk218TicketExport } from "@/lib/localBulk218AdminReads";
 
 const ticketFields = ["id", "ticket_id", "title", "full_name", "fname", "lname", "email", "phone", "user_id", "last_reply_date",
   "priority", "category_name", "status", "created_at", "updated_at"];
@@ -38,6 +40,12 @@ export async function GET(request: NextRequest) {
       response = await ticketGrid(nativeRequest());
     } else if (native && /^tickets\/\d{1,12}$/.test(path)) {
       response = await ticketDetail(nativeRequest(), path.slice("tickets/".length));
+    } else if (native && path === "buyers") {
+      // BULK218: native admin-scoped buyers option list; never call a remote backend.
+      response = await bulk168Read(nativeRequest(), "list");
+    } else if (native && path === "tickets") {
+      // Only the export branch reads bare `tickets` (grids use server-side).
+      response = await bulk218TicketExport(nativeRequest());
     } else if (native && path === "ticket_categories") {
       response = await getCategories();
     } else if (native && path.startsWith("ticket_categories/server-side?")) {

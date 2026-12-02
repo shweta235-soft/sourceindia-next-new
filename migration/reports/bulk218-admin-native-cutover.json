@@ -1,0 +1,22 @@
+{
+  "batch": "BULK218",
+  "scope": 8,
+  "native": [
+    "registrations-export-deleted",
+    "support-ticket-export",
+    "support-buyers-options",
+    "support-categories-existing"
+  ],
+  "fallback": [
+    "user-history-grid",
+    "contacts",
+    "emails",
+    "membership_plan"
+  ],
+  "auth_parity": "NOT_VERIFIED",
+  "changed": [
+    "src/app/admin/submission-data/route.ts",
+    "src/app/admin/support-data/route.ts",
+    "src/lib/localBulk218AdminReads.ts"
+  ]
+}
