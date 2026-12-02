@@ -1,0 +1,238 @@
+{
+  "bulk": "BULK207",
+  "source": "migration/reports/bulk203-master-cutover-audit.json",
+  "original_express_registrations": 516,
+  "operations": 12,
+  "read_operations": 6,
+  "write_operations_deferred": 6,
+  "safe_get_probes": 6,
+  "review": "STATIC_EXPORT_COVERAGE_ONLY",
+  "behavioral_parity": "UNVERIFIED",
+  "authorized_write_parity": "DEFERRED",
+  "legacy_mutating_get_all_not_probed": true,
+  "original_react_changes": 0,
+  "db_changes": 0,
+  "rows": [
+    {
+      "method": "GET",
+      "path": "/v2/api/keywords/:id",
+      "module": "keywords",
+      "source": "src/app/v2/api/keywords/[id]/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "method_export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_PERFORMED"
+    },
+    {
+      "method": "PUT",
+      "path": "/v2/api/keywords/:id",
+      "module": "keywords",
+      "source": "src/app/v2/api/keywords/[id]/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "method_export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_PERFORMED"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v2/api/keywords/:id",
+      "module": "keywords",
+      "source": "src/app/v2/api/keywords/[id]/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "method_export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_PERFORMED"
+    },
+    {
+      "method": "PATCH",
+      "path": "/v2/api/keywords/:id/status",
+      "module": "keywords",
+      "source": "src/app/v2/api/keywords/[id]/status/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "method_export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_PERFORMED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/keywords/by-category-subcategory-itemcategory-all/:category_id/:subcategory_id/:item_category_id",
+      "module": "keywords",
+      "source": "src/app/v2/api/keywords/by-category-subcategory-itemcategory-all/[category_id]/[subcategory_id]/[item_category_id]/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "method_export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_PERFORMED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/keywords/by-category-subcategory-itemcategory/:category_id/:subcategory_id/:item_category_id",
+      "module": "keywords",
+      "source": "src/app/v2/api/keywords/by-category-subcategory-itemcategory/[category_id]/[subcategory_id]/[item_category_id]/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "method_export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_PERFORMED"
+    },
+    {
+      "method": "POST",
+      "path": "/v2/api/keywords/by-selected-category-subcategory-itemcategory",
+      "module": "keywords",
+      "source": "src/app/v2/api/keywords/by-selected-category-subcategory-itemcategory/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "method_export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_PERFORMED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/keywords/by-subcategory/:id",
+      "module": "keywords",
+      "source": "src/app/v2/api/keywords/by-subcategory/[id]/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "method_export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_PERFORMED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/keywords/count",
+      "module": "keywords",
+      "source": "src/app/v2/api/keywords/count/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "method_export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_PERFORMED"
+    },
+    {
+      "method": "DELETE",
+      "path": "/v2/api/keywords/delete-selected",
+      "module": "keywords",
+      "source": "src/app/v2/api/keywords/delete-selected/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "method_export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_PERFORMED"
+    },
+    {
+      "method": "POST",
+      "path": "/v2/api/keywords/import",
+      "module": "keywords",
+      "source": "src/app/v2/api/keywords/import/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "method_export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_PERFORMED"
+    },
+    {
+      "method": "GET",
+      "path": "/v2/api/keywords/product-bar-graph",
+      "module": "keywords",
+      "source": "src/app/v2/api/keywords/product-bar-graph/route.ts",
+      "audit_flags": [
+        "INDIRECT_POSSIBLE_501_OR_PLACEHOLDER"
+      ],
+      "source_flags": [],
+      "method_export": "PRESENT",
+      "behavioral_parity": "UNVERIFIED",
+      "write_test": "NOT_PERFORMED"
+    }
+  ],
+  "next_batch": {
+    "id": "BULK208",
+    "routes": [
+      {
+        "method": "GET",
+        "path": "/v2/api/keywords/server-side",
+        "module": "keywords"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/keywords/sourcing-interest-bar-graph",
+        "module": "keywords"
+      },
+      {
+        "method": "POST",
+        "path": "/v2/api/sellers/",
+        "module": "sellers"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/sellers/",
+        "module": "sellers"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/sellers/:id",
+        "module": "sellers"
+      },
+      {
+        "method": "PUT",
+        "path": "/v2/api/sellers/:id",
+        "module": "sellers"
+      },
+      {
+        "method": "DELETE",
+        "path": "/v2/api/sellers/:id",
+        "module": "sellers"
+      },
+      {
+        "method": "PATCH",
+        "path": "/v2/api/sellers/:id/account_status",
+        "module": "sellers"
+      },
+      {
+        "method": "PATCH",
+        "path": "/v2/api/sellers/:id/delete_status",
+        "module": "sellers"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/sellers/chart",
+        "module": "sellers"
+      },
+      {
+        "method": "GET",
+        "path": "/v2/api/sellers/get-email-template",
+        "module": "sellers"
+      },
+      {
+        "method": "POST",
+        "path": "/v2/api/sellers/messages",
+        "module": "sellers"
+      }
+    ]
+  }
+}
