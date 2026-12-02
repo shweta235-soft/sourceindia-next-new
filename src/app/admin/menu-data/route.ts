@@ -3,6 +3,7 @@ import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
 import type { MenuItem, MenuList } from "@/lib/adminMenuSettings";
 import { getMenus, getMenuCount } from "@/lib/localBulk128FrontMenu";
+import { listShortcuts } from "@/lib/localBulk135Shortcuts";
 
 function json(data: unknown, status = 200) {
   return NextResponse.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
@@ -22,7 +23,10 @@ export async function GET(request: NextRequest) {
     return json({ message: "Please sign in again to view menu settings." }, 401);
   }
   const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
-  if (!base && (request.nextUrl.searchParams.get("kind") !== "front" || process.env.SOURCEINDIA_BULK213_LEGACY_READS === "1")) return json({ message: "The menu settings API is not configured." }, 503);
+  // BULK215: native shortcut menu; signed Admin cookie verified before calling read-only native helper.
+  const bulk215Shortcut = request.nextUrl.searchParams.get("kind") === "shortcut" &&
+    process.env.SOURCEINDIA_BULK215_LEGACY_READS !== "1";
+  if (!base && !bulk215Shortcut && (request.nextUrl.searchParams.get("kind") !== "front" || process.env.SOURCEINDIA_BULK213_LEGACY_READS === "1")) return json({ message: "The menu settings API is not configured." }, 503);
 
   const params = request.nextUrl.searchParams;
   const kind = params.get("kind");
@@ -33,6 +37,15 @@ export async function GET(request: NextRequest) {
   }
 
   async function read(path: string): Promise<unknown> {
+    if (bulk215Shortcut && path === "shortcut/shortcut_menus") {
+      try {
+        const nativeRes = await listShortcuts(request);
+        if (nativeRes.ok) {
+          const value: unknown = await nativeRes.json();
+          if (Array.isArray(value)) return value;
+        }
+      } catch { /* Preserve existing GET fallback. */ }
+    }
     if (process.env.SOURCEINDIA_BULK213_LEGACY_READS !== "1" && kind === "front") {
       if (path === "front_menu/count") {
         const res = await getMenuCount(); if (!res.ok) throw new Error("Native menu counts unavailable.");

@@ -1,0 +1,19 @@
+{
+  "bulk": 215,
+  "reviewed": 6,
+  "native_staged": [
+    "GET /admin/enquiry-data?action=list&view=buyer",
+    "GET /admin/menu-data?kind=shortcut"
+  ],
+  "legacy_retained": [
+    "GET /admin/enquiry-data?action=detail",
+    "GET /admin/enquiry-data?action=open-detail",
+    "GET /admin/management-data?kind=roles&action=export",
+    "GET /admin/management-data?kind=sub_admin&action=list"
+  ],
+  "prerequisites": "BULK213 & BULK214 route adaptations",
+  "buyer_token": "SOURCEINDIA_ADMIN_READ_API_TOKEN (private server env; if absent, retain legacy fallback)",
+  "rollback": "SOURCEINDIA_BULK215_LEGACY_READS=1",
+  "authenticated_live_parity": "NOT_VERIFIED",
+  "writes_executed": false
+}

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { bulk179Enquiries } from "@/lib/localBulk179Enquiries";
+import { buyerEnquiryList } from "@/lib/localBulk193BuyerEnquiries";
 import { buyerSortFields, leadSortFields, leadText, leadViews, openSortFields, openViews, type LeadDetailResult, type LeadRecord, type OpenEnquiryDetailResult } from "@/lib/adminEnquiries";
 
 const noStore = { "Cache-Control": "private, no-store" };
@@ -37,7 +38,13 @@ export async function GET(request: NextRequest) {
   // BULK214: verified native read; authenticated response parity pending.
   const bulk214Dashboard = request.nextUrl.searchParams.get("action") === "list" &&
     request.nextUrl.searchParams.get("view") === "dashboard" && process.env.SOURCEINDIA_BULK214_LEGACY_READS !== "1";
-  if (!base && !bulk214Dashboard) return json({ message: "Enquiry API is not configured." }, 503);
+  // BULK215: native buyer enquiry grid; signed Admin cookie checked above. Private server token never reaches browser.
+  const bulk215Buyer = request.nextUrl.searchParams.get("action") === "list" &&
+    request.nextUrl.searchParams.get("view") === "buyer" &&
+    process.env.SOURCEINDIA_BULK215_LEGACY_READS !== "1" &&
+    (process.env.SOURCEINDIA_ADMIN_READ_API_TOKEN ?? "").length >= 32 &&
+    (process.env.SOURCEINDIA_ADMIN_READ_API_TOKEN ?? "").length <= 512;
+  if (!base && !bulk214Dashboard && !bulk215Buyer) return json({ message: "Enquiry API is not configured." }, 503);
   const query = request.nextUrl.searchParams;
   const action = query.get("action") ?? "list";
 
@@ -173,6 +180,24 @@ export async function GET(request: NextRequest) {
 
     const path = lead ? "enquiries/server-side" : open ? "open_enquiries/server-side" : "buyerenquiry/admin";
     const result = await (async () => {
+      if (buyer && bulk215Buyer) {
+        try {
+          // Only pass sanitized, bounded adapter query and the server-side private read token.
+          const nativeUrl = new URL(`/v2/api/buyerenquiry/admin?${upstream}`, request.url);
+          const nativeReq = new NextRequest(nativeUrl, {
+            headers: { authorization: `Bearer ${process.env.SOURCEINDIA_ADMIN_READ_API_TOKEN}` },
+          });
+          const nativeRes = await buyerEnquiryList(nativeReq, "admin");
+          if (nativeRes.ok) {
+            const nativeData = record(await nativeRes.json());
+            const total = Number(nativeData.totalRecords);
+            const filtered = Number(nativeData.filteredRecords);
+            if (Array.isArray(nativeData.data) && Number.isSafeInteger(total) &&
+                Number.isSafeInteger(filtered) && total >= 0 && filtered >= 0)
+              return { ...nativeData, totalRecords: total, filteredRecords: filtered };
+          }
+        } catch { /* Keep legacy GET fallback on native unavailability. */ }
+      }
       if (dashboard && process.env.SOURCEINDIA_BULK214_LEGACY_READS !== "1") {
         try {
           const url = new URL(`/v2/api/enquiries/server-side?${upstream}`, request.url);
