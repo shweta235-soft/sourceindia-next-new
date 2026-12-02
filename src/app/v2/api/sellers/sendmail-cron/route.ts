@@ -1,4 +1,4 @@
 import type {NextRequest} from 'next/server';
-import {bulk172SendmailCron} from '@/lib/localBulk172SellerMail';
+import {bulk200SellerMailCron} from '@/lib/localBulk200SellerMailCron';
 export const runtime='nodejs';
-export async function GET(req:NextRequest){return bulk172SendmailCron(req);}
+export async function GET(req:NextRequest){return bulk200SellerMailCron(req);}

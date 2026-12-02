@@ -4,5 +4,5 @@ export const runtime='nodejs';
 export async function GET(req:NextRequest){return categoryList(req);}
 
 
-import { categoryCreate } from '@/lib/localBulk175Categories';
-export async function POST(req:NextRequest){return categoryCreate(req);}
+import {bulk200CategoryCreate} from '@/lib/localBulk200CategoryCreate';
+export async function POST(req:NextRequest){return bulk200CategoryCreate(req);}

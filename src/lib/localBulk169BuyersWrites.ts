@@ -183,18 +183,58 @@ export async function bulk169CreateBuyer(req:NextRequest):Promise<Response>{
  }
 }
 
+// BULK201: isolated QA image replacement. Never delete legacy files or image rows.
+// Existing image assets may be referenced by other accounts and must not be removed here.
+async function bulk201ReplaceImages(
+ conn:PoolConnection,buyerId:number,companyId:number|null,
+ images:Record<string,{buffer:Buffer,extension:string}>,storage:string,written:string[]
+):Promise<void>{
+ const directory=join(storage,'users');
+ await fs.mkdir(directory,{recursive:true});
+ const actualRoot=await fs.realpath(storage),actualDir=await fs.realpath(directory);
+ const qaSegments=actualRoot.split(/[\\/]/).filter(Boolean);
+ if(!qaSegments.some(part=>/^(qa|test|sandbox)(?:[-_].*)?$/i.test(part)) || !actualDir.startsWith(actualRoot+sep)){
+  throw new Error('QA image storage path invalid');
+ }
+ for(const field of ['file','company_file'] as const){
+  const image=images[field];if(!image)continue;
+  const target=join(actualDir,'bulk201-'+randomUUID()+image.extension);
+  await fs.writeFile(target,image.buffer,{flag:'wx',mode:0o600});written.push(target);
+  const [created]=await conn.execute<ResultSetHeader>(
+   'INSERT INTO upload_images (uuid,file,created_at,updated_at) VALUES (?,?,NOW(),NOW())',
+   [randomUUID(),target]);
+  const column=field==='file'?'file_id':'company_file_id';
+  await conn.execute<ResultSetHeader>(`UPDATE users SET ${column}=?,updated_at=NOW() WHERE user_id=? AND is_seller=0`,[created.insertId,buyerId]);
+  if(field==='company_file'&&companyId){
+   await conn.execute<ResultSetHeader>(
+    'UPDATE company_info SET company_logo=?,updated_at=NOW() WHERE company_id=?',
+    [created.insertId,companyId]);
+  }
+ }
+}
+
 export async function bulk169UpdateBuyer(req:NextRequest,rawId:string):Promise<Response>{
  const adminId=auth(req);if(adminId===null)return fail(401,'Admin session required.');
  if(!adminFaqSameOrigin(req))return fail(403,'Same-origin request required.');
  if(!envQA())return fail(403,'Buyer writes require an explicitly authorized isolated QA database.');
  const buyerId=id(rawId);if(buyerId===null)return fail(400,'Invalid buyer ID.');
  const body=await parseBody(req);if(!body)return fail(400,'Invalid JSON/multipart payload.');
- if(Object.keys(body.images).length)return fail(501,'Buyer image replacement is not supported safely.');
- const data=normalize(body.fields,false);if(!data||!Object.keys(data).length)return fail(400,'Invalid or empty buyer update.');
+ const replacements:Record<string,{buffer:Buffer,extension:string}>={};
+ for(const field of ['file','company_file'] as const){
+  const incoming=body.images[field];if(!incoming)continue;
+  const image=await validImage(incoming);
+  if(!image)return fail(415,'Unsupported image (use PNG, JPEG or WebP up to 3 MiB each).');
+  replacements[field]=image;
+ }
+ const storage=Object.keys(replacements).length?qaStorageRoot():null;
+ if(Object.keys(replacements).length&&!storage)return fail(403,'Isolated QA upload storage is required.');
+ const data=normalize(body.fields,false);
+ if(!data||(!Object.keys(data).length&&!Object.keys(replacements).length))return fail(400,'Invalid or empty buyer update.');
+
  if('password' in data)return fail(400,'Password changes are not supported by this admin route.');
  const db=localAccountDatabase();if(!db)return fail(503,'Local database not configured.');
  const conn=await db.getConnection().catch(()=>null);if(!conn)return fail(503,'QA database unavailable.');
- let active=false;
+ const written:string[]=[];let active=false,committed=false;
  try{
   await conn.beginTransaction();active=true;
   if(!await safeAdmin(conn,adminId)){await conn.rollback();active=false;return fail(403,'Admin account not active.');}
@@ -211,11 +251,17 @@ export async function bulk169UpdateBuyer(req:NextRequest,rawId:string):Promise<R
     await conn.execute<ResultSetHeader>(`UPDATE company_info SET ${parts.join(',')},updated_at=NOW() WHERE company_id=?`,[...vals,Number(buyer.company_id)]);
    }
   }
+  if(Object.keys(replacements).length&&storage){
+   await bulk201ReplaceImages(conn,buyerId,Number(buyer.company_id)>0?Number(buyer.company_id):null,replacements,storage,written);
+  }
   const publicBuyer=await readOnlyBuyer(conn,buyerId);
-  await conn.commit();active=false;
+  await conn.commit();active=false;committed=true;
   return respond({message:'Buyer updated successfully',user:publicBuyer});
  }catch{if(active)try{await conn.rollback();}catch{}return fail(503,'QA buyer update unavailable.');}
- finally{conn.release();}
+ finally{
+  conn.release();
+  if(!committed){for(const path of written)try{await fs.unlink(path);}catch{}}
+ }
 }
 
 export async function bulk169DeleteBuyer(req:NextRequest,rawId:string):Promise<Response>{
