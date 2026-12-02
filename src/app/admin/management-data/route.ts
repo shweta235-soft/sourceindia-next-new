@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
 import { managementLists, type ManagementList } from "@/lib/adminManagement";
+import { getList } from "@/lib/localBulk119PublicReads";
 
 function record(value: unknown): LeadRecord {
   return value && typeof value === "object" && !Array.isArray(value) ? value as LeadRecord : {};
@@ -30,6 +31,17 @@ export async function GET(request: NextRequest) {
     return json({ message: "Unknown management view." }, 400);
   }
 
+  // BULK213: Sub Admin role dropdown is sourced from the native roles read.
+  if (kind === "sub_admin" && action === "options" && process.env.SOURCEINDIA_BULK213_LEGACY_READS !== "1") {
+    try {
+      const response = await getList("roles");
+      if (!response.ok) return json({ message: "Native role options unavailable." }, 503);
+      const data: unknown = await response.json();
+      if (!Array.isArray(data)) return json({ message: "Invalid native role options." }, 502);
+      return json(data.map((row) => record(row)).filter((row) => Number(row.is_delete ?? 0) === 0)
+        .map((row) => pick(row, ["id", "name"])).filter(({ id, name }) => id && name));
+    } catch { return json({ message: "Native role options unavailable." }, 503); }
+  }
   const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
   if (!base) return json({ message: "The management API is not configured." }, 503);
   const { fields, sort } = managementLists[kind as ManagementList];

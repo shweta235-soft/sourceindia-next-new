@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
 import { reportSources, reports, type ReportKind, type ReportSource } from "@/lib/adminReports";
+import { bulk115StatesForCountry, bulk115ByState } from "@/lib/localBulk115Location";
 
 const idPattern = /^\d{1,12}$/;
 
@@ -27,8 +28,9 @@ export async function GET(request: NextRequest) {
     return json({ message: "Please sign in again to view reports." }, 401);
   }
   const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
-  if (!base) return json({ message: "The reports API is not configured." }, 503);
   const params = request.nextUrl.searchParams;
+  const nativeLocation = params.get("action") === "options" && ["states", "cities"].includes(params.get("source") ?? "") && process.env.SOURCEINDIA_BULK213_LEGACY_READS !== "1";
+  if (!base && !nativeLocation) return json({ message: "The reports API is not configured." }, 503);
 
   async function read(path: string): Promise<unknown> {
     const response = await fetch(`${base}/${path}`, {
@@ -46,7 +48,13 @@ export async function GET(request: NextRequest) {
       const dependent = "parent" in source;
       const parent = params.get("parent") ?? "";
       if (dependent && !idPattern.test(parent)) return json({ message: "Invalid filter selection." }, 400);
-      const result = await read(dependent ? `${source.path}/${parent}` : source.path);
+      const result = nativeLocation
+        ? await (async () => {
+          const response = key === "states" ? await bulk115StatesForCountry(new Request(new URL("/v2/api/location/states/101", request.url)), "101") : await bulk115ByState(parent);
+          if (!response.ok) throw new Error("Native location options unavailable.");
+          return response.json();
+        })()
+        : await read(dependent ? `${source.path}/${parent}` : source.path);
       const rows = "listKey" in source ? record(result)[source.listKey] : result;
       if (!Array.isArray(rows)) throw new Error("Unexpected filter data.");
       return json(project(rows.filter((row) => Number(record(row).is_delete ?? 0) === 0), source.fields));

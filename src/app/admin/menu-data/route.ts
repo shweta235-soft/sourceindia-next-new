@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
 import type { MenuItem, MenuList } from "@/lib/adminMenuSettings";
+import { getMenus, getMenuCount } from "@/lib/localBulk128FrontMenu";
 
 function json(data: unknown, status = 200) {
   return NextResponse.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
@@ -21,7 +22,7 @@ export async function GET(request: NextRequest) {
     return json({ message: "Please sign in again to view menu settings." }, 401);
   }
   const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
-  if (!base) return json({ message: "The menu settings API is not configured." }, 503);
+  if (!base && (request.nextUrl.searchParams.get("kind") !== "front" || process.env.SOURCEINDIA_BULK213_LEGACY_READS === "1")) return json({ message: "The menu settings API is not configured." }, 503);
 
   const params = request.nextUrl.searchParams;
   const kind = params.get("kind");
@@ -32,6 +33,27 @@ export async function GET(request: NextRequest) {
   }
 
   async function read(path: string): Promise<unknown> {
+    if (process.env.SOURCEINDIA_BULK213_LEGACY_READS !== "1" && kind === "front") {
+      if (path === "front_menu/count") {
+        const res = await getMenuCount(); if (!res.ok) throw new Error("Native menu counts unavailable.");
+        return res.json();
+      }
+      if (path === "front_menu" || path.startsWith("front_menu?parent_id=")) {
+        const res = await getMenus(); if (!res.ok) throw new Error("Native front menu unavailable.");
+        const hierarchy: unknown = await res.json();
+        if (!Array.isArray(hierarchy)) throw new Error("Invalid native menu response.");
+        const flat: unknown[] = [];
+        const walk = (item: unknown, depth: number) => {
+          if (depth > 20) throw new Error("Invalid menu depth.");
+          const row = record(item); if (!row.id) return;
+          flat.push(row);
+          if (Array.isArray(row.sub_menu)) row.sub_menu.forEach((child) => walk(child, depth + 1));
+        };
+        hierarchy.forEach((item) => walk(item, 0));
+        return flat;
+      }
+    }
+    if (!base) throw new Error("The menu settings API is not configured.");
     const response = await fetch(`${base}/${path}`, {
       cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10000),
     });

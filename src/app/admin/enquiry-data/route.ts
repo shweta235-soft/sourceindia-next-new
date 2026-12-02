@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
+import { bulk179Enquiries } from "@/lib/localBulk179Enquiries";
 import { buyerSortFields, leadSortFields, leadText, leadViews, openSortFields, openViews, type LeadDetailResult, type LeadRecord, type OpenEnquiryDetailResult } from "@/lib/adminEnquiries";
 
 const noStore = { "Cache-Control": "private, no-store" };
@@ -23,6 +24,14 @@ const safeNumber = /^[\p{L}\p{N}_-]{1,100}$/u;
 export async function GET(request: NextRequest) {
   if (!readAdminSession(request.cookies.get(adminSessionCookie)?.value)) {
     return json({ message: "Please sign in again to view enquiries." }, 401);
+  }
+  // BULK213: native counts require no remote API origin. Admin cookie was checked above.
+  if (request.nextUrl.searchParams.get("action") === "counts" && process.env.SOURCEINDIA_BULK213_LEGACY_READS !== "1") {
+    try {
+      const response = await bulk179Enquiries(request, "count");
+      if (!response.ok) return json({ message: "Native enquiry counts unavailable." }, 503);
+      return json(pick(record(await response.json()), ["getApprove", "status1", "status2", "status0"]));
+    } catch { return json({ message: "Native enquiry counts unavailable." }, 503); }
   }
   const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
   if (!base) return json({ message: "Enquiry API is not configured." }, 503);

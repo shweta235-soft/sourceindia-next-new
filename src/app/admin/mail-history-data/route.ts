@@ -1,7 +1,8 @@
-import { type NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
 import { mailCounters, mailDeliveryStatuses, validMailCode } from "@/lib/adminMailHistory";
+import { sellerMailGrid, sellerMailDetails } from "@/lib/localBulk149SellerMailHistories";
 
 const summaryFields = ["mail_code", "mail_master_list", "mail_master_type", ...mailCounters.map(([key]) => key)];
 const listFields = ["id", ...summaryFields, "created_at"];
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
     return json({ message: "Please sign in again to view mail history." }, 401);
   }
   const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
-  if (!base) return json({ message: "The mail history API is not configured." }, 503);
+  if (!base && process.env.SOURCEINDIA_BULK213_LEGACY_READS === "1") return json({ message: "The mail history API is not configured." }, 503);
   const params = request.nextUrl.searchParams;
   const action = params.get("action");
   if (action !== "list" && action !== "detail") return json({ message: "Unknown mail history view." }, 400);
@@ -63,9 +64,13 @@ export async function GET(request: NextRequest) {
 
   try {
     const path = detail ? `details/${encodeURIComponent(code)}` : "server-side";
-    const response = await fetch(`${base}/seller_mail_histories/${path}?${query}`, {
-      cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10000),
-    });
+    // Call the native read function directly; never HTTP-fetch our own Next.js app.
+    const nativeRequest = new NextRequest(new URL(`/v2/api/seller_mail_histories/${path}?${query}`, request.url), { headers: request.headers });
+    const response = process.env.SOURCEINDIA_BULK213_LEGACY_READS === "1"
+      ? await fetch(`${base}/seller_mail_histories/${path}?${query}`, {
+        cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10000),
+      })
+      : detail ? await sellerMailDetails(nativeRequest, code) : await sellerMailGrid(nativeRequest);
     if (response.status === 404 && detail) return json({ message: "Mail history details could not be found." }, 404);
     if (!response.ok) throw new Error("Mail history service unavailable.");
     const result = record(await response.json());

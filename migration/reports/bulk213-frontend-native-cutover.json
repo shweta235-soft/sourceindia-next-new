@@ -1,0 +1,37 @@
+{
+  "bulk": 213,
+  "reviewed": [
+    "src/app/admin/enquiry-data/route.ts",
+    "src/app/admin/mail-history-data/route.ts",
+    "src/app/admin/management-data/route.ts",
+    "src/app/admin/member-data/route.ts",
+    "src/app/admin/menu-data/route.ts",
+    "src/app/admin/report-data/route.ts"
+  ],
+  "changed": [
+    "src/app/admin/enquiry-data/route.ts",
+    "src/app/admin/mail-history-data/route.ts",
+    "src/app/admin/management-data/route.ts",
+    "src/app/admin/menu-data/route.ts",
+    "src/app/admin/report-data/route.ts"
+  ],
+  "native": [
+    "enquiry-data?action=counts",
+    "mail-history-data?action=list|detail",
+    "management-data?kind=sub_admin&action=options",
+    "menu-data?kind=front",
+    "report-data?action=options&source=states|cities"
+  ],
+  "preserved": [
+    "member-data BULK212 native messages/sourcing",
+    "other legacy actions",
+    "asset.ts",
+    "localLegacyExpressBridge.ts",
+    "localBulk121TicketWriteBridge.ts"
+  ],
+  "limitations": [
+    "authenticated response parity not proven",
+    "legacy fallback switch: SOURCEINDIA_BULK213_LEGACY_READS=1",
+    "no writes tested"
+  ]
+}
