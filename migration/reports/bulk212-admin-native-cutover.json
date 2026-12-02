@@ -1,0 +1,67 @@
+{
+  "bulk": 212,
+  "status": "STAGED_NATIVE_READS",
+  "changed_files": [
+    "src/app/admin/member-data/route.ts"
+  ],
+  "routes": [
+    {
+      "route": "/admin/enquiry-data",
+      "signed_admin_session": true,
+      "change": "retained existing adapter pending authenticated per-action parity"
+    },
+    {
+      "route": "/admin/mail-history-data",
+      "signed_admin_session": true,
+      "change": "retained existing adapter pending authenticated per-action parity"
+    },
+    {
+      "route": "/admin/management-data",
+      "signed_admin_session": true,
+      "change": "retained existing adapter pending authenticated per-action parity"
+    },
+    {
+      "route": "/admin/member-data",
+      "signed_admin_session": true,
+      "change": "native read for messages/sourcing with read-only fallback"
+    },
+    {
+      "route": "/admin/menu-data",
+      "signed_admin_session": true,
+      "change": "retained existing adapter pending authenticated per-action parity"
+    },
+    {
+      "route": "/admin/report-data",
+      "signed_admin_session": true,
+      "change": "retained existing adapter pending authenticated per-action parity"
+    }
+  ],
+  "native_actions": [
+    {
+      "route": "/admin/member-data?kind=sellers&action=messages",
+      "function": "bulk170SellerGet",
+      "read": "with-messages"
+    },
+    {
+      "route": "/admin/member-data?kind=buyers&action=sourcing&id=<id>",
+      "function": "bulk168Read",
+      "read": "get-buyer-sourcing-interests"
+    }
+  ],
+  "pending": [
+    "enquiry-data",
+    "mail-history-data",
+    "management-data",
+    "menu-data",
+    "report-data",
+    "member-data list/detail"
+  ],
+  "safety": {
+    "writes": false,
+    "legacy_bridge_changed": false,
+    "assets_changed": false,
+    "db_changed": false,
+    "react_changed": false
+  },
+  "limitations": "No authenticated live response parity performed; native 503 preserves existing compatibility read."
+}

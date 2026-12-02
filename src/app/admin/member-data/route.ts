@@ -1,4 +1,6 @@
-import { type NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { bulk168Read } from "@/lib/localBulk168Buyers";
+import { bulk170SellerGet } from "@/lib/localBulk170Sellers";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText } from "@/lib/adminEnquiries";
 import type { Member } from "@/lib/adminMembers";
@@ -34,13 +36,46 @@ class UpstreamError extends Error {
 
 export async function GET(request: NextRequest) {
   if (!readAdminSession(request.cookies.get(adminSessionCookie)?.value)) return json({ message: "Please sign in to view members." }, 401);
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
-  if (!base) return json({ message: "Member API is not configured." }, 503);
 
   const input = request.nextUrl.searchParams;
   const kind = input.get("kind");
   if (kind !== "buyers" && kind !== "sellers") return json({ message: "Invalid member type." }, 400);
   const action = input.get("action") ?? "list";
+  // BULK212: signed-session native member read mapping; safe remote fallback on native 503.
+  if ((action === "messages" && kind === "sellers") || (action === "sourcing" && kind === "buyers")) {
+    const nativeId = input.get("id") ?? "";
+    if (action === "sourcing" && !ids.test(nativeId)) return json({ message: "Invalid member ID." }, 400);
+    const nativeUrl = new URL(action === "messages" ? "/v2/api/sellers/with-messages" : "/v2/api/buyers/get-buyer-sourcing-interests", request.url);
+    if (action === "sourcing") nativeUrl.searchParams.set("user_id", nativeId);
+    try {
+      // Internal native functions, not a loopback HTTP request. Forward ONLY the signed session cookie.
+      const nativeReq = new NextRequest(nativeUrl, { headers: { cookie: request.headers.get("cookie") ?? "" } });
+      const nativeResponse = action === "messages"
+        ? await bulk170SellerGet(nativeReq, "with-messages")
+        : await bulk168Read(nativeReq, "get-buyer-sourcing-interests");
+      if (nativeResponse.ok) {
+        const data = object(await nativeResponse.json());
+        if (action === "messages" && Array.isArray(data.user_ids)) {
+          return json(data.user_ids.map(leadText).filter((value) => ids.test(value)));
+        }
+        if (action === "sourcing" && Array.isArray(data.data)) {
+          return json(data.data.map((item) => {
+            const row = object(item);
+            return { category_name: leadText(row.category_name),
+              subcategories: Array.isArray(row.subcategories)
+                ? row.subcategories.map((sub) => leadText(object(sub).name)).filter(Boolean) : [] };
+          }));
+        }
+        // Malformed native read response: preserve the existing read-only compatibility path.
+      } else if (nativeResponse.status !== 503) {
+        return json({ message: "Native member read unavailable." }, nativeResponse.status);
+      }
+    } catch {
+      // No writes; retain existing GET adapter behavior when native read is unavailable.
+    }
+  }
+  const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
+  if (!base) return json({ message: "Member API is not configured." }, 503);
 
   const signal = AbortSignal.timeout(15000);
   async function upstream(path: string): Promise<unknown> {

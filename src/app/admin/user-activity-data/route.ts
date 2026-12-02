@@ -1,4 +1,4 @@
-import { type NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { activityCountFields } from "@/lib/adminUserActivity";
