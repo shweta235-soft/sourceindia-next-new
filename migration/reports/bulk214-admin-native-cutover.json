@@ -1,0 +1,26 @@
+{
+  "bulk": 214,
+  "candidates": 10,
+  "native": [
+    "GET /admin/enquiry-data?action=list&view=dashboard",
+    "GET /admin/management-data?kind=roles&action=list",
+    "GET /admin/member-data?kind=buyers&action=detail",
+    "GET /admin/member-data?kind=sellers&action=detail"
+  ],
+  "deferred": [
+    "GET /admin/enquiry-data?action=detail",
+    "GET /admin/enquiry-data?action=open-detail",
+    "GET /admin/enquiry-data?action=list&view=buyer",
+    "GET /admin/management-data?kind=roles&action=export",
+    "GET /admin/management-data?kind=sub_admin&action=list",
+    "GET /admin/menu-data?kind=shortcut"
+  ],
+  "files_changed": [
+    "src/app/admin/enquiry-data/route.ts",
+    "src/app/admin/management-data/route.ts",
+    "src/app/admin/member-data/route.ts"
+  ],
+  "rollback": "SOURCEINDIA_BULK214_LEGACY_READS=1",
+  "verification": "Static contracts only; authenticated response parity pending",
+  "writes_executed": false
+}

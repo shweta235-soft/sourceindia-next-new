@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
 import { managementLists, type ManagementList } from "@/lib/adminManagement";
-import { getList } from "@/lib/localBulk119PublicReads";
+import { getList, getGrid } from "@/lib/localBulk119PublicReads";
 
 function record(value: unknown): LeadRecord {
   return value && typeof value === "object" && !Array.isArray(value) ? value as LeadRecord : {};
@@ -43,7 +43,9 @@ export async function GET(request: NextRequest) {
     } catch { return json({ message: "Native role options unavailable." }, 503); }
   }
   const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
-  if (!base) return json({ message: "The management API is not configured." }, 503);
+  // BULK214: verified native read; authenticated response parity pending.
+  const bulk214Roles = kind === "roles" && action === "list" && process.env.SOURCEINDIA_BULK214_LEGACY_READS !== "1";
+  if (!base && !bulk214Roles) return json({ message: "The management API is not configured." }, 503);
   const { fields, sort } = managementLists[kind as ManagementList];
 
   async function read(path: string) {
@@ -73,7 +75,25 @@ export async function GET(request: NextRequest) {
       sortBy: sort.includes(sortBy) ? sortBy : "id",
       sort: params.get("sort") === "ASC" ? "ASC" : "DESC",
     });
-    const list = record(await read(`${kind}/server-side?${query}`));
+    const list = await (async () => {
+      if (bulk214Roles) {
+        try {
+          const nativeReq = new Request(new URL(`/v2/api/roles/server-side?${query}`, request.url));
+          const nativeRes = await getGrid(nativeReq, "roles");
+          if (nativeRes.ok) {
+            const data = record(await nativeRes.json());
+            if (Array.isArray(data.data) && Number.isSafeInteger(data.totalRecords) && Number.isSafeInteger(data.filteredRecords)) {
+              return { ...data, data: data.data.map((value: unknown) => {
+                const row = record(value);
+                return { ...row, getStatus: Number(row.status) === 1 ? "Active" : "Inactive" };
+              }) };
+            }
+          }
+        } catch { /* Fall back to existing GET adapter. */ }
+      }
+      if (!base) throw new Error("Remote roles API not configured.");
+      return record(await read(`${kind}/server-side?${query}`));
+    })();
     const totalRecords = Number(list.totalRecords);
     const filteredRecords = Number(list.filteredRecords);
     if (!Array.isArray(list.data) || ![totalRecords, filteredRecords].every((count) => Number.isSafeInteger(count) && count >= 0)) {

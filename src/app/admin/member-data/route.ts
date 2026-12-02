@@ -74,6 +74,30 @@ export async function GET(request: NextRequest) {
       // No writes; retain existing GET adapter behavior when native read is unavailable.
     }
   }
+  // BULK214: verified native read; authenticated response parity pending.
+  if (action === "detail" && process.env.SOURCEINDIA_BULK214_LEGACY_READS !== "1") {
+    const id = input.get("id") ?? "";
+    if (!ids.test(id)) return json({ message: "Invalid member ID." }, 400);
+    try {
+      const nativeReq = new NextRequest(new URL(`/v2/api/${kind}/${id}`, request.url),
+        { headers: { cookie: request.headers.get("cookie") ?? "" } });
+      const response = kind === "buyers" ? await bulk168Read(nativeReq, "detail", id)
+        : await bulk170SellerGet(nativeReq, "detail", id);
+      if (response.status === 404) return json({ message: "Member not found." }, 404);
+      if (response.ok) {
+        const row = object(await response.json());
+        if (!row.id || (row.is_seller != null && Number(row.is_seller) !== Number(kind === "sellers"))) {
+          return json({ message: "Member not found." }, 404);
+        }
+        return json({
+          ...pick(row, [...commonFields, ...detailFields]), id,
+          categories: Array.isArray(row.categories)
+            ? row.categories.map((entry) => pick(entry, ["category_id", "category_name", "subcategory_id", "subcategory_name"])) : [],
+        });
+      }
+      if ([400, 401, 403].includes(response.status)) return json({ message: "Native member read unavailable." }, response.status);
+    } catch { /* Fall back to existing signed-session GET adapter on native unavailability. */ }
+  }
   const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
   if (!base) return json({ message: "Member API is not configured." }, 503);
 

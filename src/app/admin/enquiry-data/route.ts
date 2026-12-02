@@ -1,4 +1,4 @@
-import { type NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { bulk179Enquiries } from "@/lib/localBulk179Enquiries";
 import { buyerSortFields, leadSortFields, leadText, leadViews, openSortFields, openViews, type LeadDetailResult, type LeadRecord, type OpenEnquiryDetailResult } from "@/lib/adminEnquiries";
@@ -34,7 +34,10 @@ export async function GET(request: NextRequest) {
     } catch { return json({ message: "Native enquiry counts unavailable." }, 503); }
   }
   const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
-  if (!base) return json({ message: "Enquiry API is not configured." }, 503);
+  // BULK214: verified native read; authenticated response parity pending.
+  const bulk214Dashboard = request.nextUrl.searchParams.get("action") === "list" &&
+    request.nextUrl.searchParams.get("view") === "dashboard" && process.env.SOURCEINDIA_BULK214_LEGACY_READS !== "1";
+  if (!base && !bulk214Dashboard) return json({ message: "Enquiry API is not configured." }, 503);
   const query = request.nextUrl.searchParams;
   const action = query.get("action") ?? "list";
 
@@ -169,7 +172,22 @@ export async function GET(request: NextRequest) {
     }
 
     const path = lead ? "enquiries/server-side" : open ? "open_enquiries/server-side" : "buyerenquiry/admin";
-    const result = await fetchRecord(`${path}?${upstream}`);
+    const result = await (async () => {
+      if (dashboard && process.env.SOURCEINDIA_BULK214_LEGACY_READS !== "1") {
+        try {
+          const url = new URL(`/v2/api/enquiries/server-side?${upstream}`, request.url);
+          const nativeRequest = new NextRequest(url, { headers: { cookie: request.headers.get("cookie") ?? "" } });
+          const response = await bulk179Enquiries(nativeRequest, "grid");
+          if (response.ok) {
+            const value = record(await response.json());
+            if (Array.isArray(value.data) && Number.isSafeInteger(value.totalRecords) &&
+                Number.isSafeInteger(value.filteredRecords)) return value;
+          }
+        } catch { /* Fall back to existing GET adapter. */ }
+      }
+      if (!base) throw new UpstreamError(503);
+      return fetchRecord(`${path}?${upstream}`);
+    })();
     if (!Array.isArray(result.data) || !Number.isFinite(result.totalRecords) || !Number.isFinite(result.filteredRecords)) {
       throw new Error("Unexpected enquiry list response.");
     }
