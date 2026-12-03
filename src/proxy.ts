@@ -1,3 +1,4 @@
+/* BULK223_ADMIN_PROXY_REVIEW: signed Admin guard intact; all /admin/api get JSON 401. */
 import { type NextRequest, NextResponse } from "next/server";
 import { adminDashboardPath, adminSessionCookie, readAdminSession, safeAdminDestination } from "@/lib/adminSession";
 
@@ -15,7 +16,7 @@ export function proxy(request: NextRequest) {
   }
   // API clients must receive an explicit 401, not a redirect to the HTML login page.
   // The individual FAQ handlers also validate the signed admin session.
-  const adminFaqApi = pathname === "/admin/api/local" || pathname.startsWith("/admin/api/local/");
+  const adminFaqApi = pathname === "/admin/api" || pathname.startsWith("/admin/api/");
   if (!session && adminFaqApi) {
     return NextResponse.json(
       { message: "Admin session required." },

@@ -1,3 +1,5 @@
+/* BULK223_NATIVE_ADMIN_SESSION: native handler; signed-cookie and same-origin validation retained. */
+import {bulk196AdminLogin} from '@/lib/localBulk196AdminAuth';
 import { type NextRequest, NextResponse } from "next/server";
 import { adminUpstreamExpiry, validUpstreamAdminId } from "@/lib/adminLoginValidation";
 import { adminSessionCookie, adminSessionSecret, encodeAdminSession, maxAdminSessionAge, safeAdminDestination } from "@/lib/adminSession";
@@ -23,8 +25,7 @@ function cookieOptions(request: NextRequest) {
 export async function POST(request: NextRequest) {
   if (!sameOrigin(request)) return response({ message: "Request origin is not allowed." }, 403);
   const secret = adminSessionSecret();
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL;
-  if (!secret || !base) return response({ message: "Admin login is not configured. Check the server environment." }, 503);
+  if (!secret) return response({ message: "Admin login is not configured. Check the server environment." }, 503);
 
   const input = await request.json().catch(() => null);
   const email = typeof input?.email === "string" ? input.email.trim() : "";
@@ -34,19 +35,10 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const endpoint = new URL(`${base.replace(/\/+$/, "")}/admin/login`);
-    const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(endpoint.hostname);
-    if (endpoint.protocol !== "https:" && !(endpoint.protocol === "http:" && loopback)) {
-      return response({ message: "Admin authentication requires an HTTPS API." }, 503);
-    }
-    const login = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+    const login = await bulk196AdminLogin(new Request(request.url, {
+      method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.timeout(12000),
-    });
+    }));
     if (login.status === 401 || login.status === 403) {
       return response({ message: "Invalid email or password." }, 401);
     }

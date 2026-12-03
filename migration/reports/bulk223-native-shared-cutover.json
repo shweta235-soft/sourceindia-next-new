@@ -1,0 +1,44 @@
+{
+  "batch": "BULK223",
+  "scope": [
+    "src/app/api/admin-session/route.ts",
+    "src/app/api/site-settings/route.ts",
+    "src/app/api/support/track/route.ts",
+    "src/lib/api.ts",
+    "src/proxy.ts",
+    "src/lib/localBulk223PublicTicketTracking.ts"
+  ],
+  "applied": [
+    {
+      "path": "src/app/api/admin-session/route.ts",
+      "sha256": "7ae0a808e93516914af0ec3bee4065536a087f750a25d7fb5a4640a5a62b7722"
+    },
+    {
+      "path": "src/app/api/site-settings/route.ts",
+      "sha256": "5dd6d0b18ed71d3d06fc6d7c55a21faa6dc102ebf415b09c1d7618173ede2d89"
+    },
+    {
+      "path": "src/app/api/support/track/route.ts",
+      "sha256": "3c98db871f583739c007b7ae8e7024089b94f110e19ed20291c6fabf2a862f3c"
+    },
+    {
+      "path": "src/lib/api.ts",
+      "sha256": "7b14c6ac1a637a32d665a93582250fb95d7ce245c5f70901d8913764ea2df189"
+    },
+    {
+      "path": "src/proxy.ts",
+      "sha256": "2c3332f02d6a5156623f3c3822d4f2f7d28cfc5fcc3c0aa7b2d7c4bcb8f75c4f"
+    },
+    {
+      "path": "src/lib/localBulk223PublicTicketTracking.ts",
+      "sha256": "93e5bc664889303ff4dfbe45e7cf0b5ae7092c48f73aee0d96d6aac2b37b88f7"
+    }
+  ],
+  "limitations": [
+    "No authenticated Admin login parity verified",
+    "No authenticated ticket data parity verified",
+    "No production DB test",
+    "Server apiFetch requires SOURCEINDIA_NEXT_ORIGIN pointing to Next.js",
+    "BULK224 Admin fallback, BULK225 catch-all bridge remain"
+  ]
+}

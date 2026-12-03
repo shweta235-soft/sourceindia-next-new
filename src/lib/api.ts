@@ -1,17 +1,23 @@
-/** Central API adapter: replace the base URL in Phase 3, not individual pages. */
-/* BULK210: browser fetches native same-origin APIs. Server retains configured origin
- * or legacy compatibility until server-only native origin is explicitly configured. */
+/* BULK223_NATIVE_API_ORIGIN: browser fixed same-origin, server explicit Next.js origin only. */
 const nativeApiPath = "/v2/api";
-const serverOrigin = process.env.SOURCEINDIA_NEXT_ORIGIN?.replace(/\/+$/, "");
-const legacyServerBase = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
-const base = typeof window === "undefined"
-  ? (serverOrigin ? `${serverOrigin}${nativeApiPath}` : legacyServerBase)
-  : nativeApiPath;
+function serverNativeApiBase(): string {
+  const value = process.env.SOURCEINDIA_NEXT_ORIGIN?.trim();
+  if (!value) return "";
+  try {
+    const url = new URL(value);
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password ||
+        url.search || url.hash || (url.pathname !== '/' && url.pathname !== '')) return "";
+    return url.origin + nativeApiPath;
+  } catch { return ""; }
+}
+export function getApiBaseUrl(): string {
+  return typeof window === "undefined" ? serverNativeApiBase() : nativeApiPath;
+}
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
-  if (!base) throw new Error("NEXT_PUBLIC_API_BASE_URL is not configured");
-  const url = `${base}/${path.replace(/^\//, "")}`;
+  const base = getApiBaseUrl();
+  if (!base) throw new Error('SOURCEINDIA_NEXT_ORIGIN must be set to the Next.js server origin for server-side API calls');
+  const url = base + '/' + path.replace(/^\/+/, '');
   const response = await fetch(url, { ...init, cache: init.cache ?? "no-store" });
   if (!response.ok) throw new Error(`API ${response.status}: ${path}`);
   return response.json() as Promise<T>;
 }
-export function getApiBaseUrl(): string { return base ?? ""; }

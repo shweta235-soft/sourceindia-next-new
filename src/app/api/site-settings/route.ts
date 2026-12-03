@@ -1,3 +1,5 @@
+/* BULK223_NATIVE_PUBLIC_SETTINGS: allowlisted native settings, never private SMTP fields. */
+import {getFrontSite} from '@/lib/localBulk136Settings';
 import { accountRecord as record } from "@/lib/userDashboard";
 
 const publicKeys = [
@@ -30,23 +32,10 @@ function reply(data: unknown, status = 200) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 }
 
-export async function GET(request: Request) {
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, "");
-  if (!base) return reply({ message: "Site settings API URL is missing." }, 503);
-
-  const timeout = AbortSignal.timeout(12000);
+export async function GET() {
   try {
-    const response = await fetch(`${base}/settings/front-site`, {
-      cache: "no-store",
-      redirect: "error",
-      signal: AbortSignal.any([request.signal, timeout]),
-      headers: { Accept: "application/json" },
-    });
-    if (!response.ok) {
-      console.warn("Site settings upstream returned status", response.status);
-      return reply({ message: "Live site settings are unavailable." }, 502);
-    }
-
+    const response = await getFrontSite();
+    if (!response.ok) return reply({ message: "Live site settings are unavailable." }, response.status === 503 ? 503 : 502);
     const raw: unknown = await response.json();
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Unexpected response shape.");
     const settings = record(raw);
@@ -56,7 +45,6 @@ export async function GET(request: Request) {
       home_settings: select(record(settings.home_settings), homeKeys),
     });
   } catch {
-    if (!request.signal.aborted) console.warn(timeout.aborted ? "Site settings upstream timed out." : "Site settings upstream request failed.");
-    return reply({ message: "Could not load live site settings." }, timeout.aborted ? 504 : 502);
+    return reply({ message: "Could not load live site settings." }, 502);
   }
 }
