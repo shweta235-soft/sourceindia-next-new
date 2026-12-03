@@ -1,3 +1,4 @@
+import {nativeAccountRequest} from "@/lib/localBulk222NativeAccount";
 import { enquiryCode } from "@/lib/accountEnquiries";
 import { canReadLeadChat, canReadLeads, type ChatThread } from "@/lib/accountLeadInbox";
 import { sourcingId as id } from "@/lib/sourcingInterest";
@@ -46,7 +47,7 @@ function chatThread(row: Record<string, unknown>, outgoing: boolean): ChatThread
 export async function GET(request: Request) {
   const authorization = request.headers.get("authorization");
   if (!authorization || !/^Bearer \S+$/i.test(authorization)) return reply({ message: "Please sign in again." }, 401);
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, "");
+  const base = "/v2/api";
   if (!base) return reply({ message: "The enquiry API is unavailable." }, 503);
 
   const params = new URL(request.url).searchParams;
@@ -62,7 +63,7 @@ export async function GET(request: Request) {
 
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(25000)]);
   async function upstream(path: string) {
-    const response = await fetch(`${base}/${path}`, {
+    const response = await nativeAccountRequest(request, path, {
       headers: { Authorization: authorization! }, signal, redirect: "error", cache: "no-store",
     });
     return response;

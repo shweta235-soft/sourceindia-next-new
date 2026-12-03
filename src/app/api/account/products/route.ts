@@ -1,3 +1,4 @@
+import {nativeAccountRequest} from "@/lib/localBulk222NativeAccount";
 import { canManageSellerProducts } from "@/lib/sellerProducts";
 import { sourcingId as positiveId } from "@/lib/sourcingInterest";
 import { accountFlag, accountRecord as record, displayText as text } from "@/lib/userDashboard";
@@ -18,7 +19,7 @@ function reply(body: unknown, status = 200) {
 export async function GET(request: Request) {
   const authorization = request.headers.get("authorization");
   if (!authorization || !/^Bearer \S+$/i.test(authorization)) return reply({ message: "Please sign in again." }, 401);
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, "");
+  const base = "/v2/api";
   if (!base) return reply({ message: "Products API is unavailable." }, 503);
 
   const params = new URL(request.url).searchParams;
@@ -26,7 +27,7 @@ export async function GET(request: Request) {
   if (params.has("id") && !productId) return reply({ message: "Product not found." }, 404);
 
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(20000)]);
-  const upstream = (path: string) => fetch(`${base}/${path}`, {
+  const upstream = (path: string) => nativeAccountRequest(request, path, {
     headers: { Authorization: authorization }, signal, cache: "no-store", redirect: "error",
   });
 

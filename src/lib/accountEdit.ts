@@ -1,4 +1,5 @@
-import { getApiBaseUrl } from "@/lib/api";
+import {nativeBrowserApiPath} from "@/lib/localBulk222BrowserApi";
+
 import { accountRecord } from "@/lib/userDashboard";
 
 export type EditKind = "profile" | "company";
@@ -64,7 +65,7 @@ export function prepareAccountEdit(kind: EditKind, buyer: boolean, values: FormD
 }
 
 export async function saveAccountEdit(body: FormData, token: string, signal: AbortSignal) {
-  const base = getApiBaseUrl();
+  const base = nativeBrowserApiPath;
   if (!base) throw new Error("Account API is unavailable.");
   const result = await fetch(`${base}/signup/update-profile`, {
     method: "POST", headers: { Authorization: `Bearer ${token}` }, body, signal,

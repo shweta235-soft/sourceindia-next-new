@@ -1,3 +1,4 @@
+import {nativeAccountRequest} from "@/lib/localBulk222NativeAccount";
 import { enquiryCode, MAX_ENQUIRY_MESSAGE_LENGTH } from "@/lib/accountEnquiries";
 import { accountRecord as record, displayText as text } from "@/lib/userDashboard";
 import { sourcingId as positiveId } from "@/lib/sourcingInterest";
@@ -33,7 +34,7 @@ function listRow(row: RecordData) {
 async function handleEnquiry(request: Request, sending: boolean) {
   const auth = request.headers.get("authorization");
   if (!auth || !/^Bearer \S+$/i.test(auth)) return reply({ message: "Please sign in again." }, 401);
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, "");
+  const base = "/v2/api";
   if (!base) return reply({ message: "Enquiry API is unavailable." }, 503);
 
   const params = new URL(request.url).searchParams;
@@ -53,7 +54,7 @@ async function handleEnquiry(request: Request, sending: boolean) {
   }
 
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(25000)]);
-  const upstream = (path: string, data?: object) => fetch(`${base}/${path}`, {
+  const upstream = (path: string, data?: object) => nativeAccountRequest(request, path, {
     method: data ? "POST" : "GET",
     headers: { Authorization: auth, ...(data ? { "Content-Type": "application/json" } : {}) },
     body: data ? JSON.stringify(data) : undefined,

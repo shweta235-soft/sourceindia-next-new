@@ -1,9 +1,10 @@
 "use client";
+import {nativeBrowserApiPath} from "@/lib/localBulk222BrowserApi";
 
 import {useEffect,useRef,useState,type FormEvent} from "react";
 import {useRouter} from "next/navigation";
 import {useAuth} from "@/context/AuthContext";
-import {getApiBaseUrl} from "@/lib/api";
+
 
 type Feedback = "yes"|"no"|null;
 type ReviewResponse={success?:number|boolean;message?:string;error?:string};
@@ -42,7 +43,7 @@ export default function ProductReviewModal({product,onClose,onSubmitted}:Props){
   if(!product.id||!product.company_id){setError("Product or company information is unavailable.");return;}
   if(rating<1||rating>5){setError("Please select a star rating.");return;}
   if(review.trim().length<20){setError("Please write at least 20 characters.");return;}
-  const base=getApiBaseUrl();
+  const base=nativeBrowserApiPath;
   if(!base){setError("API URL is not configured.");return;}
   setBusy(true);
   try{

@@ -1,3 +1,4 @@
+import {nativeAccountRequest} from "@/lib/localBulk222NativeAccount";
 import { sourcingId, type BuyerInterestGroup, type SourcingCategory, type SourcingOption } from "@/lib/sourcingInterest";
 
 function record(value: unknown): Record<string, unknown> {
@@ -38,7 +39,7 @@ function readFailure(error: SourcingReadError, detail: string) {
 async function serve(request: Request, write: boolean) {
   const authorization = request.headers.get("authorization");
   if (!authorization || !/^Bearer \S+$/i.test(authorization)) return json({ message: "Please sign in again." }, 401);
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, "");
+  const base = "/v2/api";
   if (!base) return json({ message: "The sourcing API is not configured." }, 503);
 
   const body = write ? record(await request.json().catch(() => null)) : {};
@@ -51,7 +52,7 @@ async function serve(request: Request, write: boolean) {
     return json({ message: "Select valid sourcing options." }, 400);
   }
 
-  const upstream = (path: string, data?: object) => fetch(`${base}/${path}`, {
+  const upstream = (path: string, data?: object) => nativeAccountRequest(request, path, {
     method: data ? "POST" : "GET",
     headers: { Authorization: authorization, ...(data ? { "Content-Type": "application/json" } : {}) },
     body: data ? JSON.stringify(data) : undefined,

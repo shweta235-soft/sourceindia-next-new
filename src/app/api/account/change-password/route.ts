@@ -1,3 +1,4 @@
+import {nativeAccountRequest} from "@/lib/localBulk222NativeAccount";
 import { validatePasswordChange, type PasswordFields } from "@/lib/accountPassword";
 
 function reply(status: number, message: string) {
@@ -24,12 +25,12 @@ export async function POST(request: Request) {
   const problem = validatePasswordChange(fields);
   if (problem) return reply(400, problem);
 
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\/+$/, "");
+  const base = "/v2/api";
   if (!base) return reply(503, "The password service is unavailable. Check the API configuration.");
 
   const timeout = AbortSignal.timeout(30000);
   try {
-    const upstream = await fetch(`${base}/signup/change-password`, {
+    const upstream = await nativeAccountRequest(request, "signup/change-password", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: authorization },
       body: JSON.stringify(fields),

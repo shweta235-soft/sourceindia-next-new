@@ -1,13 +1,14 @@
 "use client";
+import {nativeBrowserApiPath} from "@/lib/localBulk222BrowserApi";
 import {useState,type FormEvent} from "react";
-import {getApiBaseUrl} from "@/lib/api";
+
 import {useAuth} from "@/context/AuthContext";
 import {assetUrl} from "@/lib/asset";
 
 type ProductInfo={id?:number;title?:string;file_name?:string;company_id?:number;company_name?:string};
 type Props={product:ProductInfo;quantity?:string;unit?:string;onClose:()=>void};
 async function post(path:string,body:Record<string,unknown>){
- const base=getApiBaseUrl();
+ const base=nativeBrowserApiPath;
  if(!base)throw new Error("API URL is not configured");
  const response=await fetch(`${base}/${path}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
  const result=await response.json().catch(()=>({}));

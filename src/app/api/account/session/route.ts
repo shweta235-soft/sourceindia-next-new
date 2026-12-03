@@ -1,4 +1,5 @@
-import { bearerAuthorization, safeAccountProfile, safeAuthenticationBase } from "@/lib/accountSession";
+import {nativeAccountRequest} from "@/lib/localBulk222NativeAccount";
+import { bearerAuthorization, safeAccountProfile } from "@/lib/accountSession";
 
 function respond(status: number, message: string) {
   return Response.json({ message }, { status, headers: { "Cache-Control": "private, no-store" } });
@@ -9,11 +10,9 @@ function respond(status: number, message: string) {
 export async function GET(request: Request) {
   const authorization = bearerAuthorization(request.headers.get("authorization"));
   if (!authorization) return respond(401, "Please sign in again.");
-  const base = safeAuthenticationBase(process.env.NEXT_PUBLIC_API_BASE_URL);
-  if (!base) return respond(503, "Authentication service is not configured securely.");
-  const endpoint = new URL("signup/profile", base);
+  const endpoint = "signup/profile";
   try {
-    const upstream = await fetch(endpoint, {
+    const upstream = await nativeAccountRequest(request, endpoint, {
       method: "GET", headers: { Authorization: authorization, Accept: "application/json" },
       cache: "no-store", redirect: "error", signal: AbortSignal.any([request.signal, AbortSignal.timeout(12000)]),
     });
