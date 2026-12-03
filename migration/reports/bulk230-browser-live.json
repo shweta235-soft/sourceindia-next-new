@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-12-03T08:55:38.477Z",
+  "origin": "http://127.0.0.1:3000",
+  "results": [
+    {
+      "state": "FAIL",
+      "name": "browser startup",
+      "detail": "Browser exited during startup."
+    }
+  ],
+  "pass": 0,
+  "fail": 1,
+  "skip": 0,
+  "certified": false
+}
