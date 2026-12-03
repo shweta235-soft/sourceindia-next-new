@@ -1,3 +1,5 @@
+/* BULK224_NATIVE_ADMIN_NO_REMOTE: remote Express URL replaced by native registered GET; signed Admin guard preserved. */
+import {nativeAdminGet} from '@/lib/localBulk224NativeAdminGet';
 import { type NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
@@ -45,7 +47,7 @@ export async function GET(request: NextRequest) {
         .map((row) => pick(row, ["id", "name"])).filter(({ id, name }) => id && name));
     } catch { return json({ message: "Native role options unavailable." }, 503); }
   }
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
+  const base = "/v2/api";
   // BULK214: verified native read; authenticated response parity pending.
   const bulk214Roles = kind === "roles" && action === "list" && process.env.SOURCEINDIA_BULK214_LEGACY_READS !== "1";
   // BULK216: native composite GET; both operations require signed Admin session.
@@ -55,7 +57,7 @@ export async function GET(request: NextRequest) {
   const { fields, sort } = managementLists[kind as ManagementList];
 
   async function read(path: string) {
-    const response = await fetch(`${base}/${path}`, {
+    const response = await nativeAdminGet(request, `${path}`, {
       cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000),
     });
     if (!response.ok) throw new Error("Management service unavailable.");

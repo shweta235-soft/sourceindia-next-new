@@ -1,3 +1,5 @@
+/* BULK224_NATIVE_ADMIN_NO_REMOTE: remote Express URL replaced by native registered GET; signed Admin guard preserved. */
+import {nativeAdminGet} from '@/lib/localBulk224NativeAdminGet';
 import { NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
@@ -28,7 +30,7 @@ export async function GET(request: NextRequest) {
   if (!readAdminSession(request.cookies.get(adminSessionCookie)?.value)) {
     return json({ message: "Please sign in again to view mail history." }, 401);
   }
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
+  const base = "/v2/api";
   if (!base && process.env.SOURCEINDIA_BULK213_LEGACY_READS === "1") return json({ message: "The mail history API is not configured." }, 503);
   const params = request.nextUrl.searchParams;
   const action = params.get("action");
@@ -67,7 +69,7 @@ export async function GET(request: NextRequest) {
     // Call the native read function directly; never HTTP-fetch our own Next.js app.
     const nativeRequest = new NextRequest(new URL(`/v2/api/seller_mail_histories/${path}?${query}`, request.url), { headers: request.headers });
     const response = process.env.SOURCEINDIA_BULK213_LEGACY_READS === "1"
-      ? await fetch(`${base}/seller_mail_histories/${path}?${query}`, {
+      ? await nativeAdminGet(request, `seller_mail_histories/${path}?${query}`, {
         cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10000),
       })
       : detail ? await sellerMailDetails(nativeRequest, code) : await sellerMailGrid(nativeRequest);

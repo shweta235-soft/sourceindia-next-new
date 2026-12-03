@@ -1,3 +1,5 @@
+/* BULK224_NATIVE_ADMIN_NO_REMOTE: remote Express URL replaced by native registered GET; signed Admin guard preserved. */
+import {nativeAdminGet} from '@/lib/localBulk224NativeAdminGet';
 import { NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
@@ -26,7 +28,7 @@ export async function GET(request: NextRequest) {
   if (!readAdminSession(request.cookies.get(adminSessionCookie)?.value)) {
     return json({ message: "Please sign in again to view support data." }, 401);
   }
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
+  const base = "/v2/api";
 
   // BULK217: preserve the Admin session boundary; forward only its signed cookie to
   // native in-process reads. Never forward a browser token to a remote service.
@@ -52,7 +54,7 @@ export async function GET(request: NextRequest) {
       response = await getCategoryGrid(nativeRequest());
     } else {
       if (!base) throw new Error("503");
-      response = await fetch(`${base}/${path}`, {
+      response = await nativeAdminGet(request, `${path}`, {
         cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000),
       });
     }

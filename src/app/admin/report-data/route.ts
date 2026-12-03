@@ -1,3 +1,5 @@
+/* BULK224_NATIVE_ADMIN_NO_REMOTE: remote Express URL replaced by native registered GET; signed Admin guard preserved. */
+import {nativeAdminGet} from '@/lib/localBulk224NativeAdminGet';
 import { type NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
@@ -27,13 +29,13 @@ export async function GET(request: NextRequest) {
   if (!readAdminSession(request.cookies.get(adminSessionCookie)?.value)) {
     return json({ message: "Please sign in again to view reports." }, 401);
   }
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
+  const base = "/v2/api";
   const params = request.nextUrl.searchParams;
   const nativeLocation = params.get("action") === "options" && ["states", "cities"].includes(params.get("source") ?? "") && process.env.SOURCEINDIA_BULK213_LEGACY_READS !== "1";
   if (!base && !nativeLocation) return json({ message: "The reports API is not configured." }, 503);
 
   async function read(path: string): Promise<unknown> {
-    const response = await fetch(`${base}/${path}`, {
+    const response = await nativeAdminGet(request, `${path}`, {
       cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) throw new Error("Reports service unavailable.");

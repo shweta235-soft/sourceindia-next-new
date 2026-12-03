@@ -1,3 +1,5 @@
+/* BULK224_NATIVE_ADMIN_NO_REMOTE: remote Express URL replaced by native registered GET; signed Admin guard preserved. */
+import {nativeAdminGet} from '@/lib/localBulk224NativeAdminGet';
 import { NextRequest, NextResponse } from "next/server";
 import { newsletterHistoriesServerSide } from "@/lib/localBulk146NewsletterHistories";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
@@ -25,11 +27,11 @@ export async function GET(request: NextRequest) {
   if (!readAdminSession(request.cookies.get(adminSessionCookie)?.value)) {
     return json({ message: "Please sign in again to view email circulars." }, 401);
   }
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
+  const base = "/v2/api";
   if (!base) return json({ message: "The email circular API is not configured." }, 503);
 
   async function read(path: string): Promise<unknown> {
-    const response = await fetch(`${base}/${path}`, {
+    const response = await nativeAdminGet(request, `${path}`, {
       cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000),
     });
     if (!response.ok) throw new Error(String(response.status));

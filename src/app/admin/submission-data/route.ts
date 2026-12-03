@@ -1,3 +1,5 @@
+/* BULK224_NATIVE_ADMIN_NO_REMOTE: remote Express URL replaced by native registered GET; signed Admin guard preserved. */
+import {nativeAdminGet} from '@/lib/localBulk224NativeAdminGet';
 import { NextRequest, NextResponse } from "next/server";
 import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText, type LeadRecord } from "@/lib/adminEnquiries";
@@ -27,7 +29,7 @@ export async function GET(request: NextRequest) {
   if (!readAdminSession(request.cookies.get(adminSessionCookie)?.value)) {
     return json({ message: "Please sign in again to view these records." }, 401);
   }
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
+  const base = "/v2/api";
   // BULK211: native admin location reads; other submission actions remain on compatibility backend.
   async function read(path: string): Promise<unknown> {
     const candidate219 = await bulk219SubmissionRead(request, path);
@@ -49,7 +51,7 @@ export async function GET(request: NextRequest) {
       }));
     } else {
       if (!base) throw new Error("Remote submission records API is not configured.");
-      response = await fetch(`${base}/${path}`, {cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000)});
+      response = await nativeAdminGet(request, `${path}`, {cache: "no-store", redirect: "error", signal: AbortSignal.timeout(12000)});
     }
     if (!response.ok) throw new Error(`Upstream ${response.status}`);
     return response.json();

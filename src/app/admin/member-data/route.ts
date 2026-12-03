@@ -1,3 +1,5 @@
+/* BULK224_NATIVE_ADMIN_NO_REMOTE: remote Express URL replaced by native registered GET; signed Admin guard preserved. */
+import {nativeAdminGet} from '@/lib/localBulk224NativeAdminGet';
 import { NextRequest, NextResponse } from "next/server";
 import { bulk168Read } from "@/lib/localBulk168Buyers";
 import { bulk170SellerGet } from "@/lib/localBulk170Sellers";
@@ -98,12 +100,12 @@ export async function GET(request: NextRequest) {
       if ([400, 401, 403].includes(response.status)) return json({ message: "Native member read unavailable." }, response.status);
     } catch { /* Fall back to existing signed-session GET adapter on native unavailability. */ }
   }
-  const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "");
+  const base = "/v2/api";
   if (!base) return json({ message: "Member API is not configured." }, 503);
 
   const signal = AbortSignal.timeout(15000);
   async function upstream(path: string): Promise<unknown> {
-    const response = await fetch(`${base}/${path}`, { cache: "no-store", redirect: "error", signal });
+    const response = await nativeAdminGet(request, `${path}`, { cache: "no-store", redirect: "error", signal });
     if (!response.ok) throw new UpstreamError(response.status);
     return response.json();
   }

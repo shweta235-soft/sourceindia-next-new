@@ -1,0 +1,90 @@
+{
+  "batch": "BULK224",
+  "scope": [
+    "src/app/admin/circular-data/route.ts",
+    "src/app/admin/enquiry-data/route.ts",
+    "src/app/admin/mail-history-data/route.ts",
+    "src/app/admin/management-data/route.ts",
+    "src/app/admin/member-data/route.ts",
+    "src/app/admin/menu-data/route.ts",
+    "src/app/admin/report-data/route.ts",
+    "src/app/admin/site-settings-data/route.ts",
+    "src/app/admin/submission-data/route.ts",
+    "src/app/admin/support-data/route.ts",
+    "src/app/admin/user-history-data/route.ts"
+  ],
+  "gitWorktree": false,
+  "npmCi": false,
+  "mode": "signed Admin + direct native registered GET",
+  "nativeManifestCount": 197,
+  "sampledNativeRoutesMissing": [],
+  "converted": [
+    {
+      "file": "src/app/admin/circular-data/route.ts",
+      "status": "native-dispatch",
+      "remoteReadsReplaced": 1
+    },
+    {
+      "file": "src/app/admin/enquiry-data/route.ts",
+      "status": "native-dispatch",
+      "remoteReadsReplaced": 1
+    },
+    {
+      "file": "src/app/admin/mail-history-data/route.ts",
+      "status": "native-dispatch",
+      "remoteReadsReplaced": 1
+    },
+    {
+      "file": "src/app/admin/management-data/route.ts",
+      "status": "native-dispatch",
+      "remoteReadsReplaced": 1
+    },
+    {
+      "file": "src/app/admin/member-data/route.ts",
+      "status": "native-dispatch",
+      "remoteReadsReplaced": 1
+    },
+    {
+      "file": "src/app/admin/menu-data/route.ts",
+      "status": "native-dispatch",
+      "remoteReadsReplaced": 1
+    },
+    {
+      "file": "src/app/admin/report-data/route.ts",
+      "status": "native-dispatch",
+      "remoteReadsReplaced": 1
+    },
+    {
+      "file": "src/app/admin/site-settings-data/route.ts",
+      "status": "native-dispatch",
+      "remoteReadsReplaced": 1
+    },
+    {
+      "file": "src/app/admin/submission-data/route.ts",
+      "status": "native-dispatch",
+      "remoteReadsReplaced": 1
+    },
+    {
+      "file": "src/app/admin/support-data/route.ts",
+      "status": "native-dispatch",
+      "remoteReadsReplaced": 1
+    },
+    {
+      "file": "src/app/admin/user-history-data/route.ts",
+      "status": "native-dispatch",
+      "remoteReadsReplaced": 1
+    }
+  ],
+  "checks": [
+    "contract",
+    "anonymous HTTP",
+    "static audit"
+  ],
+  "unverified": [
+    "every action native route coverage",
+    "authenticated list/export parity",
+    "DB/media",
+    "BULK225 bridge default deny"
+  ],
+  "bridgeChanged": false
+}
