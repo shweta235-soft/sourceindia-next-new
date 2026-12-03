@@ -91,13 +91,16 @@ export async function getActivityCount(): Promise<Response> {
 }
 
 export async function getCoreActivities(req: Request): Promise<Response> {
-  const deleted = parseFlag(req, 'is_delete'); if (deleted === null) return invalid();
+  const deleted = parseFlag(req, 'is_delete'), status = parseFlag(req, 'status'); if (deleted === null || status === null) return invalid();
   const db = localAccountDatabase(); if (!db) return unavailable();
+  const conditions: string[] = []; const args: number[] = [];
+  if (deleted !== undefined) { conditions.push('ca.is_delete=?'); args.push(deleted); }
+  if (status !== undefined) { conditions.push('ca.status=?'); args.push(status); }
   try {
     const [rows] = await db.execute<RowDataPacket[]>(`SELECT ${coreColumns},
       (SELECT COUNT(*) FROM company_info ci WHERE ci.core_activity=ca.core_activity_id) AS company_count
-      FROM core_activities ca ${deleted === undefined ? '' : 'WHERE ca.is_delete=?'}
-      ORDER BY ca.core_activity_id ASC`, deleted === undefined ? [] : [deleted]);
+      FROM core_activities ca ${conditions.length ? 'WHERE ' + conditions.join(' AND ') : ''}
+      ORDER BY ca.core_activity_id ASC`, args);
     return reply(rows.map(row => ({...row, getStatus:statusName(row.status), company_count:Number(row.company_count)})));
   } catch { return failure(); }
 }

@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync,readdirSync} from 'node:fs';
+import {join} from 'node:path';
+import {bulk116CompanyList} from '../src/lib/localBulk116ProductsContracts.mjs';
+const read=p=>readFileSync(p,'utf8');
+const ui=read('src/components/public/CompanyListingFilter.tsx');
+const core=read('src/lib/localBulk118PublicReads.ts');
+const body=core.slice(core.indexOf('export async function getCoreActivities('),core.indexOf('export async function getCoreActivityCount('));
+function route(dir){const walk=d=>readdirSync(d,{withFileTypes:true}).flatMap(x=>x.isDirectory()?walk(join(d,x.name)):x.isFile()&&x.name==='route.ts'?[join(d,x.name)]:[]);return existsSync(dir)?walk(dir):[];}
+test('all eight dependent filter endpoints are referenced by the client',()=>{for(const path of ['/categories/product-categories','/core_activities','/location/states/101','/interest_sub_categories/count_relation','/item_category/getitem','/sub_categories/categories','/activities/coreactivity/','/item_category/getitemtype/'])assert.ok(ui.includes(path),path)});
+test('core-activity status=1 is validated and applied with bound SQL',()=>{assert.match(body,/parseFlag\(req,\s*['"]status['"]\)/);assert.ok(body.includes("conditions.push('ca.status=?')"));assert.ok(body.includes('args);'))});
+test('deleted core activity filtering remains bound and optional',()=>{assert.match(body,/parseFlag\(req,\s*['"]is_delete['"]\)/);assert.ok(body.includes("conditions.push('ca.is_delete=?')"));assert.ok(body.includes('conditions.length'))});
+test('native GET handlers exist for all static filter options',()=>{for(const [path,fn] of [['categories/product-categories','categoryProductCategories'],['core_activities','getCoreActivities'],['interest_sub_categories/count_relation','interestSubcategoriesCountRelation'],['item_category/getitem','getItemCategories']]){const txt=read('src/app/v2/api/'+path+'/route.ts');assert.ok(txt.includes(fn)&&!txt.includes('legacyExpressBridgeRequest'),path)}});
+test('three dependent dynamic GET routes exist without legacy delegation',()=>{for(const dir of ['location/states','activities/coreactivity','item_category/getitemtype']){const routes=route('src/app/v2/api/'+dir);assert.ok(routes.length>0,dir);assert.ok(routes.some(p=>/export\s+(?:async\s+)?(?:function\s+GET|const\s+GET)/.test(read(p))&&!read(p).includes('legacyExpressBridgeRequest')),dir)}});
+test('dependent subcategory POST remains read-only and categories-bound',()=>{const r=read('src/app/v2/api/sub_categories/categories/route.ts');const h=read('src/lib/localBulk152SubCategories.ts');const method=h.slice(h.indexOf('export async function subCategoriesByCategories('));assert.match(r,/export\s+function\s+POST/);assert.match(method,/SELECT/);assert.match(method,/\bcategory\s+IN\s*\(\$\{marks\}\)/);assert.doesNotMatch(method,/\b(?:INSERT|UPDATE|DELETE)\s+(?:INTO\s+|FROM\s+)?(?:sub_categories|products|users)\b/i)});
+test('native public company query still restricts status and private records',()=>{const ok=bulk116CompanyList('http://localhost/v2/api/products/companies?is_delete=0&status=1&limit=12&page=1&is_seller=1');assert.ok(ok);assert.match(ok.where,/ci\.is_delete\s*=\s*0/);assert.equal(bulk116CompanyList('http://localhost/v2/api/products/companies?status=0'),null)});
+test('shared browser API stays same-origin and Express bridge disabled',()=>{const s=read('src/lib/api.ts');assert.match(s,/typeof window/);assert.match(s,/\/v2\/api/);assert.doesNotMatch(s,/legacyExpressBridgeRequest/)});
+test('known buyer-interest company filters remain an explicit follow-up, not silently widened',()=>{const s=read('src/lib/localBulk116ProductsContracts.mjs');for(const key of ['item_category','item_subcategory','interest_sub_categories']){assert.equal(bulk116CompanyList('http://localhost/v2/api/products/companies?is_delete=0&status=1&'+key+'=1'),null,key)}});
