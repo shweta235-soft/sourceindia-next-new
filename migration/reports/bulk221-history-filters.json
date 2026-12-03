@@ -1,0 +1,224 @@
+{
+  "bulk": "BULK221",
+  "modified": [
+    "src/app/admin/user-history-data/route.ts",
+    "src/lib/localBulk182Users.ts"
+  ],
+  "retained": [
+    "src/lib/adminUserHistory.ts",
+    "src/lib/localBulk170Sellers.ts",
+    "src/lib/localBulk168Buyers.ts"
+  ],
+  "new_helper": "src/lib/localBulk221HistoryFilter.ts",
+  "confirmed_dropdown_values": [
+    "active_seller",
+    "inactive_seller",
+    "not_completed_seller",
+    "not_approve_seller",
+    "delete_seller",
+    "active_buyer",
+    "inactive_buyer",
+    "not_approve_buyer",
+    "delete_buyer"
+  ],
+  "local_admin_page_candidates": [
+    {
+      "path": "src/app/admin/mail-history-data/route.ts",
+      "signals": [
+        "mail_type",
+        "status"
+      ],
+      "evidence": [
+        {
+          "line": 9,
+          "text": "const recipientFields = [\"id\", \"user_name\", \"user_email\", \"mail\", \"email_id\", \"organization_name\", \"mail_type_label\", \"delivery_status\","
+        },
+        {
+          "line": 12,
+          "text": "const recipientSort = [\"id\", \"user_name\", \"organization_name\", \"mail_type\", \"delivery_status\", \"is_open\", \"opened_at\", \"country\", \"mail_send_time\"];"
+        },
+        {
+          "line": 42,
+          "text": "const sortBy = params.get(\"sortBy\") ?? \"\";"
+        },
+        {
+          "line": 47,
+          "text": "sortBy: (detail ? recipientSort : listSort).includes(sortBy) ? sortBy : \"id\","
+        }
+      ]
+    },
+    {
+      "path": "src/components/admin/AdminMailHistoryDetails.tsx",
+      "signals": [
+        "mail_type",
+        "status"
+      ],
+      "evidence": [
+        {
+          "line": 30,
+          "text": "{ key: \"mail_type\", label: \"Mail Type\", render: (row) => <span className=\"text-nowrap\">{leadText(row.mail_type_label) || \"-\"}</span> },"
+        }
+      ]
+    },
+    {
+      "path": "src/components/admin/AdminUserHistory.tsx",
+      "signals": [
+        "getUserHistoryData",
+        "steps",
+        "status",
+        "role"
+      ],
+      "evidence": [
+        {
+          "line": 7,
+          "text": "import { getUserHistoryData } from \"@/lib/adminUserHistory\";"
+        },
+        {
+          "line": 68,
+          "text": "const result = await getUserHistoryData<LeadListResult>(\"list\", params, signal);"
+        },
+        {
+          "line": 75,
+          "text": "{ key: \"steps\", label: \"Steps\", render: (row) => {"
+        },
+        {
+          "line": 96,
+          "text": "const rows = await getUserHistoryData<LeadRecord[]>(\"export\");"
+        }
+      ]
+    },
+    {
+      "path": "src/components/admin/menu.ts",
+      "signals": [
+        "role"
+      ],
+      "evidence": []
+    },
+    {
+      "path": "src/components/admin/UserHistoryFilters.tsx",
+      "signals": [
+        "getUserHistoryData",
+        "userHistorySteps",
+        "mail_type",
+        "role"
+      ],
+      "evidence": [
+        {
+          "line": 5,
+          "text": "import { getUserHistoryData, userHistorySteps, userHistoryTextFilters } from \"@/lib/adminUserHistory\";"
+        },
+        {
+          "line": 9,
+          "text": "type Draft = Partial<Record<(typeof userHistoryTextFilters)[number][0] | \"country\" | \"state\" | \"city\" | \"mail_type\", string>>;"
+        },
+        {
+          "line": 10,
+          "text": "const stepOptions = userHistorySteps.map(([id, name]) => ({ id, name }));"
+        },
+        {
+          "line": 21,
+          "text": "void getUserHistoryData<Option[]>(action, params, controller.signal).then((options) => {"
+        },
+        {
+          "line": 70,
+          "text": "<HistorySelect label=\"Steps\" value={draft.mail_type ?? \"\"} change={(mail_type) => setDraft({ ...draft, mail_type })}"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/adminUserHistory.ts",
+      "signals": [
+        "getUserHistoryData",
+        "userHistorySteps"
+      ],
+      "evidence": [
+        {
+          "line": 1,
+          "text": "export const userHistorySteps = ["
+        },
+        {
+          "line": 22,
+          "text": "export async function getUserHistoryData<T>("
+        }
+      ]
+    },
+    {
+      "path": "src/lib/localBulk149SellerMailHistories.ts",
+      "signals": [
+        "mail_type",
+        "status",
+        "is_delete"
+      ],
+      "evidence": [
+        {
+          "line": 25,
+          "text": "const senderFields='smh.seller_mail_history_id AS id,smh.user_id,u.fname,u.lname,u.email AS user_email,ci.organization_name,e.title AS mail_title,smh.mail_type,smh.country,smh.stat"
+        },
+        {
+          "line": 72,
+          "text": "const sortBy=orders[q.get('sortBy')||'id']||orders.id,direction=orderDir(q.get('sort'),'DESC');"
+        },
+        {
+          "line": 73,
+          "text": "const deleted=q.get('getDeleted')==='true'?1:0,company=q.get('companyId')||null,mailType=q.get('mail_type')||null;"
+        },
+        {
+          "line": 75,
+          "text": "const terms=['smh.is_delete=?','(? IS NULL OR smh.company_id=?)','(? IS NULL OR smh.mail_type=?)','(mm.code LIKE ? OR mm.list LIKE ? OR mm.type LIKE ?)'];"
+        },
+        {
+          "line": 81,
+          "text": "db.execute<Dict[]>(`SELECT COUNT(DISTINCT mm.mail_master_id) AS total ${mailJoin} WHERE smh.is_delete=?`,[deleted]),"
+        },
+        {
+          "line": 94,
+          "text": "const sort=orderDir(q.get('sort')),order=detailFilters[q.get('sortBy')||'id']||detailFilters.id;"
+        },
+        {
+          "line": 97,
+          "text": "const where=`smh.mail_code=? AND smh.is_delete=? AND (?='all' OR (?='pending' AND smh.is_sent=0 AND smh.is_failed=0 AND smh.status=1) OR (?='success' AND smh.is_sent=1) OR (?='fail"
+        },
+        {
+          "line": 130,
+          "text": "const mailFields='seller_mail_history_id AS id,uuid,mail_type,mail_template_id,mail,mail_code,email_id,user_id,is_sent,is_failed,company_id,mail_send_time,open_token,is_open,open_c"
+        },
+        {
+          "line": 133,
+          "text": "export async function updateSellerMailFlag(req:NextRequest,raw:string,key:'status'|'is_delete'){"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/localBulk172SellerMail.ts",
+      "signals": [
+        "mail_type",
+        "status",
+        "is_delete"
+      ],
+      "evidence": [
+        {
+          "line": 122,
+          "text": "(uuid,mail_type,mail_template_id,mail,mail_code,email_id,user_id,is_sent,is_failed,company_id,"
+        }
+      ]
+    },
+    {
+      "path": "src/lib/localBulk219AdminReads.ts",
+      "signals": [
+        "status"
+      ],
+      "evidence": []
+    }
+  ],
+  "page_scan_scope": "src/",
+  "admin_page_direct_link_verified": true,
+  "shared_history_helper_verified": true,
+  "inspected_sql_evidence": [
+    "native Sellers grid",
+    "native Buyers grid",
+    "legacy Users model fields from previous review"
+  ],
+  "contract_note": "History Express signup/server-side never consumed mail_type or steps; this adds filter behavior following current Sellers/Buyers classification. Authenticated parity remains NOT VERIFIED.",
+  "no_database_writes": true,
+  "no_legacy_bridge_changes": true
+}

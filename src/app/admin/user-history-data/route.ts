@@ -7,7 +7,7 @@ import { bulk182Users } from "@/lib/localBulk182Users";
 
 const sortFields = ["id", "organization_name", "steps", "is_seller", "created_at", "updated_at"];
 const listFields = ["id", "organization_name", "organization_slug", "elcina_member", "full_name", "email", "mobile", "country_name",
-  "state_data", "city_data", "status", "is_seller", "created_at", "updated_at"];
+  "state_data", "city_data", "status", "is_seller", "steps", "is_approve", "is_delete", "is_complete", "member_role", "role", "created_at", "updated_at"];
 const exportFields = ["getStatus", "company_name", "membership_plan_name", "fname", "lname", "email", "mobile",
   "country_name", "state_name", "city_name", "getUserStatus", "created_at", "updated_at", "status", "is_seller"];
 const numericID = /^\d{1,12}$/;
@@ -42,9 +42,7 @@ export async function GET(request: NextRequest) {
     else if (states) response = await bulk115StatesForCountry(new Request(new URL(`/v2/api/location/states/${states[1]}`, request.url)), states[1]);
     else if (cities) response = await bulk115ByState(cities[1]);
     else if (process.env.SOURCEINDIA_BULK220_LEGACY_READS !== "1" &&
-         path.startsWith("signup/server-side?") &&
-         !request.nextUrl.searchParams.get("mail_type") &&
-         request.nextUrl.searchParams.get("sortBy") !== "steps") {
+         path.startsWith("signup/server-side?")) {
   response = await bulk182Users(new NextRequest(new URL(`/v2/api/${path}`, request.url), {
     headers: { cookie: request.headers.get("cookie") ?? "" },
   }), "server-side");
@@ -63,9 +61,7 @@ export async function GET(request: NextRequest) {
   const action = params.get("action");
   const nativeHistoryExport = action === "export" && process.env.SOURCEINDIA_BULK217_LEGACY_READS !== "1";
 const nativeHistoryList = action === "list" &&
-  process.env.SOURCEINDIA_BULK220_LEGACY_READS !== "1" &&
-  !(params.get("mail_type") ?? "").trim() &&
-  params.get("sortBy") !== "steps";
+  process.env.SOURCEINDIA_BULK220_LEGACY_READS !== "1"; // BULK221 native all User History filters
   if (!base && !["countries", "states", "cities"].includes(action ?? "") && !nativeHistoryExport && !nativeHistoryList) {
     return json({ message: "The user history API is not configured." }, 503);
   }

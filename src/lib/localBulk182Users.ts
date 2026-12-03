@@ -6,13 +6,14 @@ import type {NextRequest} from 'next/server';
 import type {RowDataPacket} from 'mysql2/promise';
 import {localAccountDatabase} from '@/lib/localAccountDatabase';
 import {adminSessionCookie,readAdminSession} from '@/lib/adminSession';
+import {bulk221HistoryPredicate} from '@/lib/localBulk221HistoryFilter';
 
 type Method='all'|'all_users'|'server-side'|'count'|'countries'|'states'|'cities';
 type Arg=string|number|null;
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 function numberParam(value:string|null,fallback:number,max:number){if(value===null)return fallback;if(!/^\d{1,9}$/.test(value))return null;const n=Number(value);return n>=1&&n<=max?n:null;}
 function safeSort(raw:string|null):'ASC'|'DESC'{return raw==='ASC'||raw==='DESC'?raw:'ASC';}
-const allowedSort:Record<string,string>={id:'u.user_id',created_at:'u.created_at',updated_at:'u.updated_at',organization_name:'co.organization_name',fname:'u.fname',lname:'u.lname',email:'u.email',mobile:'u.mobile',status:'u.status',is_seller:'u.is_seller',elcina_member:'u.elcina_member',country:'u.country',state:'u.state',city:'u.city',country_name:'cn.name',state_name:'st.name',city_name:'ct.name',full_name:"CONCAT(COALESCE(u.fname,''),' ',COALESCE(u.lname,''))"};
+const allowedSort:Record<string,string>={id:'u.user_id',steps:'u.step',created_at:'u.created_at',updated_at:'u.updated_at',organization_name:'co.organization_name',fname:'u.fname',lname:'u.lname',email:'u.email',mobile:'u.mobile',status:'u.status',is_seller:'u.is_seller',elcina_member:'u.elcina_member',country:'u.country',state:'u.state',city:'u.city',country_name:'cn.name',state_name:'st.name',city_name:'ct.name',full_name:"CONCAT(COALESCE(u.fname,''),' ',COALESCE(u.lname,''))"};
 const userFields='u.user_id AS id,u.fname,u.lname,u.email,u.mobile,u.alternate_number,u.country_code,u.step,u.mode,u.country,u.state,u.city,u.address,u.zipcode,u.company_id,u.elcina_member,u.is_seller,u.membership_plan_id,u.plan_price,u.file_id,u.company_file_id,u.status,u.payment_status,u.is_approve,u.is_otp,u.approve_date,u.is_email_verify,u.is_complete,u.featured_company,u.user_company,u.is_intrest,u.step_decline,u.is_new,u.step_prograss,u.website,u.products,u.request_admin,u.is_delete,u.is_mail_test,u.is_admin,u.aal_test_mail,u.is_trading,u.walkin_buyer,u.is_walkin_new,u.member_role,u.is_profile,u.is_company,u.is_product,u.created_at,u.updated_at';
 // Preserve the original association names without returning password, real_password, otp, token or remember_token.
 const joins=' LEFT JOIN company_info co ON co.company_id=u.company_id LEFT JOIN countries cn ON cn.country_id=u.country LEFT JOIN states st ON st.state_id=u.state LEFT JOIN cities ct ON ct.city_id=u.city';
@@ -36,7 +37,7 @@ function mappedServer(v:RowDataPacket){return {
  id:v.id,full_name:`${v.fname??''} ${v.lname??''}`,email:v.email,mobile:v.mobile,
  organization_name:v.organization_name??null,organization_slug:v.organization_slug??null,
  country:v.country,state:v.state,city:v.city,country_name:v.cn_name??null,state_name:v.st_name??null,city_name:v.ct_name??null,
- elcina_member:v.elcina_member,is_seller:v.is_seller,step:v.step,status:v.status,created_at:v.created_at,updated_at:v.updated_at,
+ elcina_member:v.elcina_member,is_seller:v.is_seller,step:v.step,steps:v.step,status:v.status,is_approve:v.is_approve,is_delete:v.is_delete,is_complete:v.is_complete,member_role:v.member_role,role:Number(v.is_seller)===1?'Seller':'Buyer',created_at:v.created_at,updated_at:v.updated_at,
 };}
 function inDateRange(sp:URLSearchParams){const range=(sp.get('dateRange')??'').trim().toLowerCase().replace(/\s+/g,'');if(!range)return null;
  const now=new Date(),start=new Date(now),end=new Date(now);const startDay=(d:Date)=>d.setHours(0,0,0,0);const endDay=(d:Date)=>d.setHours(23,59,59,999);
@@ -50,6 +51,7 @@ function inDateRange(sp:URLSearchParams){const range=(sp.get('dateRange')??'').t
  const sqlDate=(d:Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
  return [sqlDate(start),sqlDate(end)];}
 function serverFilters(sp:URLSearchParams){const where:string[]=[],params:Arg[]=[];
+  const bucket=bulk221HistoryPredicate(sp.get('mail_type'));if(bucket===false)throw new Error('BAD_FILTER');if(bucket){where.push(bucket.sql);params.push(...bucket.params);}
  const fields:Record<string,string>={customerId:'CAST(u.user_id AS CHAR)',firstName:'u.fname',lastName:'u.lname',mobile:'u.mobile',organizationName:'co.organization_name',email:'u.email'};
  for(const [name,col] of Object.entries(fields)){const value=sp.get(name)?.trim();if(value){if(value.length>150)throw new Error('BAD_FILTER');where.push(`${col} LIKE ?`);params.push('%'+value+'%');}}
  for(const [name,col] of Object.entries({step:'u.step',country:'u.country',state:'u.state',city:'u.city'})){const value=sp.get(name)?.trim();if(value){if(value.length>150)throw new Error('BAD_FILTER');where.push(`${col}=?`);params.push(value);}}
