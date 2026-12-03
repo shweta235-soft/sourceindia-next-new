@@ -17,7 +17,7 @@ export default function CategoriesPage(){
  const [error,setError]=useState(false);
  useEffect(()=>{
   let active=true;
-  apiFetch<Category[]>("/categories/category-item?is_delete=0&status=1&limit=undefined&is_home=0")
+  apiFetch<Category[]>("/categories/category-item?is_delete=0&status=1&is_home=0")
    .then(data=>{if(active)setCategories(Array.isArray(data)?data:[])})
    .catch(()=>{if(active)setError(true)})
    .finally(()=>{if(active)setLoading(false)});

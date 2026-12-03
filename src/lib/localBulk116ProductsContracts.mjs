@@ -10,7 +10,7 @@ const SORT={newest:'p.created_at DESC, p.product_id DESC',a_to_z:'p.title ASC, p
 const COMPANY_SORT={newest:'ci.created_at DESC, ci.company_id DESC',a_to_z:'ci.organization_name ASC, ci.company_id DESC',z_to_a:'ci.organization_name DESC, ci.company_id DESC'};
 const FILTERS={category:'p.category',sub_category:'p.sub_category',item_category_id:'p.item_category_id',item_subcategory_id:'p.item_subcategory_id',item_id:'p.item_id',company_id:'p.company_id',keyword_ids:'p.keyword_id',user_state:'u.state'};
 const PRODUCT_KEYS=new Set(['page','limit','sort_by','title','search','is_front','is_delete','status','is_approve','is_featured','is_gold','is_recommended','best_product',...Object.keys(FILTERS)]);
-const COMPANY_KEYS=new Set(['page','limit','sort_by','title','core_activity','activity','category','sub_category','user_state','is_delete','is_approve','is_seller','is_trading','item_category','item_subcategory','interest_sub_categories']);
+const COMPANY_KEYS=new Set(['page','limit','sort_by','title','core_activity','activity','category','sub_category','user_state','status','is_delete','is_approve','is_seller','is_trading','item_category','item_subcategory','interest_sub_categories']);
 export function bulk116Id(x){return typeof x==='string'&&ID.test(x)&&Number.isSafeInteger(Number(x))?Number(x):null;}
 export function bulk116ParseUrl(raw,allowed){
  try{
@@ -60,6 +60,7 @@ export function bulk116CompanyList(raw){
  const q=bulk116ParseUrl(raw,COMPANY_KEYS);if(!q)return null;
  const paging=bulk116Page(q);if(!paging)return null;
  if(q.has('is_delete')&&q.get('is_delete')!=='0')return null;
+  if(q.has('status')&&q.get('status')!=='1')return null;
  if(q.has('is_approve')&&q.get('is_approve')!=='1')return null;
  const sort=q.get('sort_by')??'newest';if(!Object.hasOwn(COMPANY_SORT,sort))return null;
  const where=['ci.is_delete = 0','EXISTS (SELECT 1 FROM users ux WHERE ux.company_id=ci.company_id AND ux.status=1 AND ux.is_delete=0 AND ux.is_approve=1)'];
