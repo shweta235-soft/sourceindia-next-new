@@ -1,0 +1,865 @@
+{
+  "scope": "Full local src/ static scan, optional next.config.ts; no env secrets read, no DB/network",
+  "generated_at": "2026-12-02T12:38:01.476Z",
+  "summary": {
+    "full_scan_completed": true,
+    "total_src_files_enumerated": 1353,
+    "text_source_files_scanned": 1338,
+    "binary_asset_files_skipped": 15,
+    "source_bytes_read": 4715802,
+    "legacy_candidate_occurrences": 96,
+    "legacy_candidate_files": 32,
+    "media_review_occurrences": 1,
+    "bridge_reference_occurrences": 17,
+    "bulk221_history_case_count": 10,
+    "bulk222_ready_for_default_disable": false,
+    "bulk222_reason": "Requires exact source findings resolution, auth/live response checks, native write/side effects coverage, and bridge-off smoke tests."
+  },
+  "user_history_evidence": {
+    "history_present": true,
+    "native_users_present": true,
+    "original_express_present": true,
+    "history_has_bulk220_flag": true,
+    "history_remote_fallback": true,
+    "history_step_sort_guard": true,
+    "native_users_mentions_mail_type": false,
+    "native_users_sort_maps_steps": false,
+    "legacy_history_mentions_mail_type": false,
+    "legacy_history_sort_maps_steps": false
+  },
+  "bulk221_history_cases": [
+    {
+      "action": "/admin/user-history-data?action=list&mail_type=active_seller",
+      "status": "AUTHENTICATED_PARITY_NOT_VERIFIED",
+      "reason": "Bucket predicate, counts, and authorized response parity must be verified; original Express controller does not specify mail_type rules."
+    },
+    {
+      "action": "/admin/user-history-data?action=list&mail_type=inactive_seller",
+      "status": "AUTHENTICATED_PARITY_NOT_VERIFIED",
+      "reason": "Bucket predicate, counts, and authorized response parity must be verified; original Express controller does not specify mail_type rules."
+    },
+    {
+      "action": "/admin/user-history-data?action=list&mail_type=not_completed_seller",
+      "status": "AUTHENTICATED_PARITY_NOT_VERIFIED",
+      "reason": "Bucket predicate, counts, and authorized response parity must be verified; original Express controller does not specify mail_type rules."
+    },
+    {
+      "action": "/admin/user-history-data?action=list&mail_type=not_approve_seller",
+      "status": "AUTHENTICATED_PARITY_NOT_VERIFIED",
+      "reason": "Bucket predicate, counts, and authorized response parity must be verified; original Express controller does not specify mail_type rules."
+    },
+    {
+      "action": "/admin/user-history-data?action=list&mail_type=delete_seller",
+      "status": "AUTHENTICATED_PARITY_NOT_VERIFIED",
+      "reason": "Bucket predicate, counts, and authorized response parity must be verified; original Express controller does not specify mail_type rules."
+    },
+    {
+      "action": "/admin/user-history-data?action=list&mail_type=active_buyer",
+      "status": "AUTHENTICATED_PARITY_NOT_VERIFIED",
+      "reason": "Bucket predicate, counts, and authorized response parity must be verified; original Express controller does not specify mail_type rules."
+    },
+    {
+      "action": "/admin/user-history-data?action=list&mail_type=inactive_buyer",
+      "status": "AUTHENTICATED_PARITY_NOT_VERIFIED",
+      "reason": "Bucket predicate, counts, and authorized response parity must be verified; original Express controller does not specify mail_type rules."
+    },
+    {
+      "action": "/admin/user-history-data?action=list&mail_type=not_approve_buyer",
+      "status": "AUTHENTICATED_PARITY_NOT_VERIFIED",
+      "reason": "Bucket predicate, counts, and authorized response parity must be verified; original Express controller does not specify mail_type rules."
+    },
+    {
+      "action": "/admin/user-history-data?action=list&mail_type=delete_buyer",
+      "status": "AUTHENTICATED_PARITY_NOT_VERIFIED",
+      "reason": "Bucket predicate, counts, and authorized response parity must be verified; original Express controller does not specify mail_type rules."
+    },
+    {
+      "action": "/admin/user-history-data?action=list&sortBy=steps",
+      "status": "AUTHENTICATED_PARITY_NOT_VERIFIED",
+      "reason": "Native sortBy=steps behavior and authorized response parity must be verified."
+    }
+  ],
+  "findings": [
+    {
+      "file": "src/app/admin/circular-data/route.ts",
+      "line": 28,
+      "scope": "Admin",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/admin/circular-data/route.ts",
+      "line": 32,
+      "scope": "Admin",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const response = await fetch(`${base}/${path}`, {"
+    },
+    {
+      "file": "src/app/admin/enquiry-data/route.ts",
+      "line": 98,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "if (request.nextUrl.searchParams.get(\"action\") === \"counts\" && process.env.SOURCEINDIA_BULK213_LEGACY_READS !== \"1\") {"
+    },
+    {
+      "file": "src/app/admin/enquiry-data/route.ts",
+      "line": 105,
+      "scope": "Admin",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/admin/enquiry-data/route.ts",
+      "line": 108,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "request.nextUrl.searchParams.get(\"view\") === \"dashboard\" && process.env.SOURCEINDIA_BULK214_LEGACY_READS !== \"1\";"
+    },
+    {
+      "file": "src/app/admin/enquiry-data/route.ts",
+      "line": 112,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "process.env.SOURCEINDIA_BULK215_LEGACY_READS !== \"1\" &&"
+    },
+    {
+      "file": "src/app/admin/enquiry-data/route.ts",
+      "line": 117,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "process.env.SOURCEINDIA_BULK216_LEGACY_READS !== \"1\";"
+    },
+    {
+      "file": "src/app/admin/enquiry-data/route.ts",
+      "line": 123,
+      "scope": "Admin",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const response = await fetch(`${base}/${path}`, {"
+    },
+    {
+      "file": "src/app/admin/enquiry-data/route.ts",
+      "line": 282,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "if (dashboard && process.env.SOURCEINDIA_BULK214_LEGACY_READS !== \"1\") {"
+    },
+    {
+      "file": "src/app/admin/mail-history-data/route.ts",
+      "line": 31,
+      "scope": "Admin",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/admin/mail-history-data/route.ts",
+      "line": 32,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "if (!base && process.env.SOURCEINDIA_BULK213_LEGACY_READS === \"1\") return json({ message: \"The mail history API is not configured.\" }, 503);"
+    },
+    {
+      "file": "src/app/admin/mail-history-data/route.ts",
+      "line": 69,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "const response = process.env.SOURCEINDIA_BULK213_LEGACY_READS === \"1\""
+    },
+    {
+      "file": "src/app/admin/mail-history-data/route.ts",
+      "line": 70,
+      "scope": "Admin",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "? await fetch(`${base}/seller_mail_histories/${path}?${query}`, {"
+    },
+    {
+      "file": "src/app/admin/management-data/route.ts",
+      "line": 38,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "if (kind === \"sub_admin\" && action === \"options\" && process.env.SOURCEINDIA_BULK213_LEGACY_READS !== \"1\") {"
+    },
+    {
+      "file": "src/app/admin/management-data/route.ts",
+      "line": 48,
+      "scope": "Admin",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/admin/management-data/route.ts",
+      "line": 50,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "const bulk214Roles = kind === \"roles\" && action === \"list\" && process.env.SOURCEINDIA_BULK214_LEGACY_READS !== \"1\";"
+    },
+    {
+      "file": "src/app/admin/management-data/route.ts",
+      "line": 52,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "const bulk216RolesExport = kind === \"roles\" && action === \"export\" && process.env.SOURCEINDIA_BULK216_LEGACY_READS !== \"1\";"
+    },
+    {
+      "file": "src/app/admin/management-data/route.ts",
+      "line": 53,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "const bulk216SubAdminGrid = kind === \"sub_admin\" && action === \"list\" && process.env.SOURCEINDIA_BULK216_LEGACY_READS !== \"1\";"
+    },
+    {
+      "file": "src/app/admin/management-data/route.ts",
+      "line": 58,
+      "scope": "Admin",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const response = await fetch(`${base}/${path}`, {"
+    },
+    {
+      "file": "src/app/admin/member-data/route.ts",
+      "line": 78,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "if (action === \"detail\" && process.env.SOURCEINDIA_BULK214_LEGACY_READS !== \"1\") {"
+    },
+    {
+      "file": "src/app/admin/member-data/route.ts",
+      "line": 101,
+      "scope": "Admin",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/admin/member-data/route.ts",
+      "line": 106,
+      "scope": "Admin",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const response = await fetch(`${base}/${path}`, { cache: \"no-store\", redirect: \"error\", signal });"
+    },
+    {
+      "file": "src/app/admin/menu-data/route.ts",
+      "line": 25,
+      "scope": "Admin",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/admin/menu-data/route.ts",
+      "line": 28,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "process.env.SOURCEINDIA_BULK215_LEGACY_READS !== \"1\";"
+    },
+    {
+      "file": "src/app/admin/menu-data/route.ts",
+      "line": 29,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "if (!base && !bulk215Shortcut && (request.nextUrl.searchParams.get(\"kind\") !== \"front\" || process.env.SOURCEINDIA_BULK213_LEGACY_READS === \"1\")) return json({ message: \"The menu settings API is not configured.\" }, 503);"
+    },
+    {
+      "file": "src/app/admin/menu-data/route.ts",
+      "line": 49,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "if (process.env.SOURCEINDIA_BULK213_LEGACY_READS !== \"1\" && kind === \"front\") {"
+    },
+    {
+      "file": "src/app/admin/menu-data/route.ts",
+      "line": 70,
+      "scope": "Admin",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const response = await fetch(`${base}/${path}`, {"
+    },
+    {
+      "file": "src/app/admin/report-data/route.ts",
+      "line": 30,
+      "scope": "Admin",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/admin/report-data/route.ts",
+      "line": 32,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "const nativeLocation = params.get(\"action\") === \"options\" && [\"states\", \"cities\"].includes(params.get(\"source\") ?? \"\") && process.env.SOURCEINDIA_BULK213_LEGACY_READS !== \"1\";"
+    },
+    {
+      "file": "src/app/admin/report-data/route.ts",
+      "line": 36,
+      "scope": "Admin",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const response = await fetch(`${base}/${path}`, {"
+    },
+    {
+      "file": "src/app/admin/site-settings-data/route.ts",
+      "line": 17,
+      "scope": "Admin",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/admin/site-settings-data/route.ts",
+      "line": 30,
+      "scope": "Admin",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "response = await fetch(`${base}/settings/site`, {"
+    },
+    {
+      "file": "src/app/admin/submission-data/route.ts",
+      "line": 30,
+      "scope": "Admin",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/admin/submission-data/route.ts",
+      "line": 43,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "else if (process.env.SOURCEINDIA_BULK217_LEGACY_READS !== \"1\" && path.startsWith(\"registrations/server-side?\")) {"
+    },
+    {
+      "file": "src/app/admin/submission-data/route.ts",
+      "line": 45,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "} else if (path === \"registrations\" && process.env.SOURCEINDIA_BULK218_LEGACY_READS !== \"1\" &&"
+    },
+    {
+      "file": "src/app/admin/submission-data/route.ts",
+      "line": 52,
+      "scope": "Admin",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "response = await fetch(`${base}/${path}`, {cache: \"no-store\", redirect: \"error\", signal: AbortSignal.timeout(12000)});"
+    },
+    {
+      "file": "src/app/admin/submission-data/route.ts",
+      "line": 61,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "const nativeRegistrationGrid = process.env.SOURCEINDIA_BULK217_LEGACY_READS !== \"1\" &&"
+    },
+    {
+      "file": "src/app/admin/submission-data/route.ts",
+      "line": 63,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "const nativeRegistrationExport = process.env.SOURCEINDIA_BULK218_LEGACY_READS !== \"1\" &&"
+    },
+    {
+      "file": "src/app/admin/support-data/route.ts",
+      "line": 29,
+      "scope": "Admin",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/admin/support-data/route.ts",
+      "line": 35,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "const native = process.env.SOURCEINDIA_BULK217_LEGACY_READS !== \"1\";"
+    },
+    {
+      "file": "src/app/admin/support-data/route.ts",
+      "line": 55,
+      "scope": "Admin",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "response = await fetch(`${base}/${path}`, {"
+    },
+    {
+      "file": "src/app/admin/user-history-data/route.ts",
+      "line": 35,
+      "scope": "Admin",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/admin/user-history-data/route.ts",
+      "line": 44,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "else if (process.env.SOURCEINDIA_BULK220_LEGACY_READS !== \"1\" &&"
+    },
+    {
+      "file": "src/app/admin/user-history-data/route.ts",
+      "line": 51,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "} else if (process.env.SOURCEINDIA_BULK217_LEGACY_READS !== \"1\" && path === \"signup/all_users\") {"
+    },
+    {
+      "file": "src/app/admin/user-history-data/route.ts",
+      "line": 57,
+      "scope": "Admin",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "response = await fetch(`${base}/${path}`, {cache: \"no-store\", redirect: \"error\", signal: AbortSignal.timeout(12000)});"
+    },
+    {
+      "file": "src/app/admin/user-history-data/route.ts",
+      "line": 64,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "const nativeHistoryExport = action === \"export\" && process.env.SOURCEINDIA_BULK217_LEGACY_READS !== \"1\";"
+    },
+    {
+      "file": "src/app/admin/user-history-data/route.ts",
+      "line": 66,
+      "scope": "Admin",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "process.env.SOURCEINDIA_BULK220_LEGACY_READS !== \"1\" &&"
+    },
+    {
+      "file": "src/app/api/account/change-password/route.ts",
+      "line": 27,
+      "scope": "API",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/api/account/change-password/route.ts",
+      "line": 32,
+      "scope": "API",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const upstream = await fetch(`${base}/signup/change-password`, {"
+    },
+    {
+      "file": "src/app/api/account/enquiries/route.ts",
+      "line": 36,
+      "scope": "API",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/api/account/enquiries/route.ts",
+      "line": 56,
+      "scope": "API",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const upstream = (path: string, data?: object) => fetch(`${base}/${path}`, {"
+    },
+    {
+      "file": "src/app/api/account/enquiry-directory/route.ts",
+      "line": 41,
+      "scope": "API",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/api/account/enquiry-directory/route.ts",
+      "line": 49,
+      "scope": "API",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const upstream = (path: string) => fetch(`${base}/${path}`, {"
+    },
+    {
+      "file": "src/app/api/account/lead-inbox/route.ts",
+      "line": 49,
+      "scope": "API",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/api/account/lead-inbox/route.ts",
+      "line": 65,
+      "scope": "API",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const response = await fetch(`${base}/${path}`, {"
+    },
+    {
+      "file": "src/app/api/account/products/route.ts",
+      "line": 21,
+      "scope": "API",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/api/account/products/route.ts",
+      "line": 29,
+      "scope": "API",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const upstream = (path: string) => fetch(`${base}/${path}`, {"
+    },
+    {
+      "file": "src/app/api/account/session/route.ts",
+      "line": 12,
+      "scope": "API",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = safeAuthenticationBase(process.env.NEXT_PUBLIC_API_BASE_URL);"
+    },
+    {
+      "file": "src/app/api/account/sourcing-interest/route.ts",
+      "line": 41,
+      "scope": "API",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/api/account/sourcing-interest/route.ts",
+      "line": 54,
+      "scope": "API",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const upstream = (path: string, data?: object) => fetch(`${base}/${path}`, {"
+    },
+    {
+      "file": "src/app/api/admin-session/route.ts",
+      "line": 26,
+      "scope": "API",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL;"
+    },
+    {
+      "file": "src/app/api/site-settings/route.ts",
+      "line": 34,
+      "scope": "API",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/api/site-settings/route.ts",
+      "line": 39,
+      "scope": "API",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const response = await fetch(`${base}/settings/front-site`, {"
+    },
+    {
+      "file": "src/app/api/support/track/route.ts",
+      "line": 20,
+      "scope": "API",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const base = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/app/api/support/track/route.ts",
+      "line": 31,
+      "scope": "API",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const lookup = await fetch(`${base}/tickets/track-ticket`, { ...init, method: \"POST\", body: credentials });"
+    },
+    {
+      "file": "src/app/api/support/track/route.ts",
+      "line": 40,
+      "scope": "API",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const response = await fetch(`${base}/tickets/support-ticket/track/${encodeURIComponent(verifiedNumber)}?${query}`, init);"
+    },
+    {
+      "file": "src/app/v2/api/[...legacy]/route.ts",
+      "line": 6,
+      "scope": "API",
+      "kind": "BRIDGE_CALL",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "import { legacyExpressBridgeRequest } from '@/lib/localLegacyExpressBridge';"
+    },
+    {
+      "file": "src/app/v2/api/[...legacy]/route.ts",
+      "line": 9,
+      "scope": "API",
+      "kind": "BRIDGE_CALL",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "export const GET = legacyExpressBridgeRequest;"
+    },
+    {
+      "file": "src/app/v2/api/[...legacy]/route.ts",
+      "line": 10,
+      "scope": "API",
+      "kind": "BRIDGE_CALL",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "export const HEAD = legacyExpressBridgeRequest;"
+    },
+    {
+      "file": "src/app/v2/api/[...legacy]/route.ts",
+      "line": 11,
+      "scope": "API",
+      "kind": "BRIDGE_CALL",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "export const OPTIONS = legacyExpressBridgeRequest;"
+    },
+    {
+      "file": "src/app/v2/api/[...legacy]/route.ts",
+      "line": 12,
+      "scope": "API",
+      "kind": "BRIDGE_CALL",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "export const POST = legacyExpressBridgeRequest;"
+    },
+    {
+      "file": "src/app/v2/api/[...legacy]/route.ts",
+      "line": 13,
+      "scope": "API",
+      "kind": "BRIDGE_CALL",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "export const PUT = legacyExpressBridgeRequest;"
+    },
+    {
+      "file": "src/app/v2/api/[...legacy]/route.ts",
+      "line": 14,
+      "scope": "API",
+      "kind": "BRIDGE_CALL",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "export const PATCH = legacyExpressBridgeRequest;"
+    },
+    {
+      "file": "src/app/v2/api/[...legacy]/route.ts",
+      "line": 15,
+      "scope": "API",
+      "kind": "BRIDGE_CALL",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "export const DELETE = legacyExpressBridgeRequest;"
+    },
+    {
+      "file": "src/components/products/ProductEnquiryModal.tsx",
+      "line": 12,
+      "scope": "Other",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const response=await fetch(`${base}/${path}`,{method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify(body)});"
+    },
+    {
+      "file": "src/components/products/ProductReviewModal.tsx",
+      "line": 51,
+      "scope": "Other",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const response=await fetch(`${base}/products/company-review`,{"
+    },
+    {
+      "file": "src/components/public/CompanyEnquiryModal.tsx",
+      "line": 8,
+      "scope": "Other",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "async function post(path:string,body:Record<string,unknown>){const base=getApiBaseUrl();if(!base)throw new Error(\"API URL is not configured\");const response=await fetch(`${base}/${path}`,{method:\"POST\",headers:{\"Content-Type\":\"application/json\"},body:JSON.stringify(body)});const "
+    },
+    {
+      "file": "src/lib/accountEdit.ts",
+      "line": 69,
+      "scope": "Shared",
+      "kind": "FETCH_BASE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const result = await fetch(`${base}/signup/update-profile`, {"
+    },
+    {
+      "file": "src/lib/accountSession.test.mjs",
+      "line": 16,
+      "scope": "Shared",
+      "kind": "API_LITERAL",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "assert.equal(safeAuthenticationBase('https://api.example.com/v2/api')?.href, 'https://api.example.com/v2/api/');"
+    },
+    {
+      "file": "src/lib/accountSession.test.mjs",
+      "line": 17,
+      "scope": "Shared",
+      "kind": "API_LITERAL",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "assert.equal(safeAuthenticationBase('http://localhost:4000/v2/api/')?.href, 'http://localhost:4000/v2/api/');"
+    },
+    {
+      "file": "src/lib/accountSession.test.mjs",
+      "line": 21,
+      "scope": "Shared",
+      "kind": "API_LITERAL",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "for (const url of ['http://api.example.com/v2/api', 'https://user:pass@api.example.com/', 'https://api.example.com/?token=x', 'https://api.example.com/#fragment', 'javascript:alert(1)', 'not-a-url']) {"
+    },
+    {
+      "file": "src/lib/api.ts",
+      "line": 5,
+      "scope": "Shared",
+      "kind": "SERVER_API_ORIGIN",
+      "severity": "CONFIG_REVIEW",
+      "text": "const serverOrigin = process.env.SOURCEINDIA_NEXT_ORIGIN?.replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/lib/api.ts",
+      "line": 6,
+      "scope": "Shared",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const legacyServerBase = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\\/+$/, \"\");"
+    },
+    {
+      "file": "src/lib/api.ts",
+      "line": 11,
+      "scope": "Shared",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "if (!base) throw new Error(\"NEXT_PUBLIC_API_BASE_URL is not configured\");"
+    },
+    {
+      "file": "src/lib/asset.ts",
+      "line": 7,
+      "scope": "Shared",
+      "kind": "REMOTE_API_CONFIG",
+      "severity": "MEDIA_REVIEW",
+      "text": "const api = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();"
+    },
+    {
+      "file": "src/lib/localBulk121TicketWriteBridge.ts",
+      "line": 8,
+      "scope": "Shared",
+      "kind": "BRIDGE_CALL",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "import {legacyExpressBridgeRequest} from '@/lib/localLegacyExpressBridge';"
+    },
+    {
+      "file": "src/lib/localBulk121TicketWriteBridge.ts",
+      "line": 11,
+      "scope": "Shared",
+      "kind": "BRIDGE_CALL",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "export async function guardedLegacyTicketWrite(request:NextRequest):Promise<Response>{"
+    },
+    {
+      "file": "src/lib/localBulk121TicketWriteBridge.ts",
+      "line": 17,
+      "scope": "Shared",
+      "kind": "BRIDGE_FLAG",
+      "severity": "BRIDGE_REVIEW",
+      "text": "if(process.env.SOURCEINDIA_TICKET_LEGACY_WRITES_ENABLED!=='1')"
+    },
+    {
+      "file": "src/lib/localBulk121TicketWriteBridge.ts",
+      "line": 19,
+      "scope": "Shared",
+      "kind": "BRIDGE_FLAG",
+      "severity": "BRIDGE_REVIEW",
+      "text": "if(process.env.SOURCEINDIA_LEGACY_COMPAT_WRITES!=='1')"
+    },
+    {
+      "file": "src/lib/localBulk121TicketWriteBridge.ts",
+      "line": 25,
+      "scope": "Shared",
+      "kind": "BRIDGE_CALL",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "return legacyExpressBridgeRequest(request);"
+    },
+    {
+      "file": "src/lib/localBulk219AdminReads.ts",
+      "line": 22,
+      "scope": "Shared",
+      "kind": "LEGACY_FALLBACK_FLAG",
+      "severity": "FALLBACK_REVIEW",
+      "text": "if(process.env.SOURCEINDIA_BULK219_LEGACY_READS === '1') return false;"
+    },
+    {
+      "file": "src/lib/localLegacyExpressBridge.ts",
+      "line": 36,
+      "scope": "Shared",
+      "kind": "EXPRESS_SOURCE_IMPORT",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "const file = resolve(process.cwd(), 'legacy/sourceindia-express/compat-app.cjs');"
+    },
+    {
+      "file": "src/lib/localLegacyExpressBridge.ts",
+      "line": 73,
+      "scope": "Shared",
+      "kind": "BRIDGE_CALL",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "export async function legacyExpressBridgeRequest(request: Request): Promise<Response> {"
+    },
+    {
+      "file": "src/lib/localLegacyExpressBridge.ts",
+      "line": 78,
+      "scope": "Shared",
+      "kind": "BRIDGE_FLAG",
+      "severity": "BRIDGE_REVIEW",
+      "text": "&& process.env.SOURCEINDIA_LEGACY_COMPAT_PRODUCTION !== '1')"
+    },
+    {
+      "file": "src/lib/localLegacyExpressBridge.ts",
+      "line": 81,
+      "scope": "Shared",
+      "kind": "BRIDGE_FLAG",
+      "severity": "BRIDGE_REVIEW",
+      "text": "if (!read && process.env.SOURCEINDIA_LEGACY_COMPAT_WRITES !== '1')"
+    },
+    {
+      "file": "src/lib/localLegacyExpressBridge.ts",
+      "line": 85,
+      "scope": "Shared",
+      "kind": "BRIDGE_FLAG",
+      "severity": "BRIDGE_REVIEW",
+      "text": "&& process.env.SOURCEINDIA_LEGACY_COMPAT_SIDE_EFFECTFUL_GET !== '1')"
+    },
+    {
+      "file": "src/proxy.ts",
+      "line": 4,
+      "scope": "Other",
+      "kind": "PROXY_REWRITE",
+      "severity": "BLOCKER_OR_REVIEW",
+      "text": "export function proxy(request: NextRequest) {"
+    }
+  ],
+  "warnings": [],
+  "bridgeFiles": [
+    "src/lib/localLegacyExpressBridge.ts",
+    "src/lib/localBulk121TicketWriteBridge.ts"
+  ]
+}

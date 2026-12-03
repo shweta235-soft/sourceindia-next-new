@@ -1,0 +1,16 @@
+/** BULK228 non-mutating live native company filter probes with real dropdown IDs. */
+const base=(process.env.BULK228_NEXT_ORIGIN||'http://127.0.0.1:3000').replace(/\/+$/,'');
+const timeout=()=>AbortSignal.timeout(15000);let pass=0,fail=0,skip=0;
+async function json(path){const r=await fetch(base+path,{method:'GET',headers:{Accept:'application/json'},signal:timeout()});const data=await r.json().catch(()=>null);return {status:r.status,data}}
+const positive=x=>Number.isSafeInteger(Number(x))&&Number(x)>0;
+function pick(options,keys=['id']){if(!Array.isArray(options))return null;const val=x=>keys.map(k=>x?.[k]).find(positive);const best=options.find(x=>positive(val(x))&&Number(x.company_count)>0)||options.find(x=>positive(val(x)));return best?Number(val(best)):null}
+async function options(name,path){try{const r=await json(path);if(r.status!==200||!Array.isArray(r.data)){console.error('FAIL '+name+': HTTP '+r.status+' / options shape');fail++;return null}console.log('OPTIONS '+name+': '+r.data.length);return r.data}catch(e){console.error('FAIL '+name+': '+e.message);fail++;return null}}
+async function listing(name,values){const q=new URLSearchParams({status:'1',is_delete:'0',page:'1',limit:'12',...values});try{const r=await json('/v2/api/products/companies?'+q);if(r.status!==200||!r.data||!Array.isArray(r.data.companies)||!Number.isFinite(Number(r.data.total))){console.error('FAIL '+name+': HTTP '+r.status+', unexpected JSON response');fail++;return}if(r.data.companies.length>12||r.data.companies.length>Number(r.data.total)){console.error('FAIL '+name+': invalid paging totals');fail++;return}console.log('PASS '+name+': 200 companies='+r.data.companies.length+' total='+r.data.total);pass++}catch(e){console.error('FAIL '+name+': '+e.message);fail++}}
+const item=await options('item category','/v2/api/item_category/getitem?status=1');const cat=pick(item);
+const sub=cat?await options('item subcategory','/v2/api/item_category/getitemtype/'+cat):null;const typ=pick(sub,['id','item_subcategory_id']);
+const interests=await options('interest subcategories','/v2/api/interest_sub_categories/count_relation');const intr=pick(interests);
+if(cat)await listing('buyer item_category',{is_seller:'0',item_category:String(cat)});else{console.log('SKIP buyer item_category: no valid native ID');skip++}
+if(typ)await listing('buyer item_subcategory',{is_seller:'0',item_subcategory:String(typ)});else{console.log('SKIP buyer item_subcategory: no valid native ID');skip++}
+if(intr)await listing('trading interest_sub_categories',{is_trading:'1',interest_sub_categories:String(intr)});else{console.log('SKIP trading interest_sub_categories: no valid native ID');skip++}
+for(const [label,extra] of [['invalid item category','item_category=not-an-id'],['nonpublic status','status=0&item_category=1']]){try{const r=await fetch(base+'/v2/api/products/companies?'+extra,{method:'GET',signal:timeout()});if(r.status===400){console.log('PASS '+label+': 400');pass++}else{console.error('FAIL '+label+': expected 400 got '+r.status);fail++}}catch(e){console.error('FAIL '+label+': '+e.message);fail++}}
+console.log('BULK228 LIVE GET: PASS='+pass+' FAIL='+fail+' SKIP='+skip+'; SELECT-only; no authenticated, writes, or Express parity');if(fail||skip)process.exitCode=1;
