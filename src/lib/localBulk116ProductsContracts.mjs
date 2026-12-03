@@ -81,8 +81,25 @@ export function bulk116CompanyList(raw){
   where.push(`EXISTS (SELECT 1 FROM products p2 WHERE p2.company_id=ci.company_id AND p2.status=1 AND p2.is_approve=1 AND p2.is_delete=0 AND ${col} IN (${ids.map(()=>'?').join(',')}))`);
   values.push(...ids);
  }
- // The legacy buyer-interest filters are intentionally unsupported until relationship parity.
- if(['item_category','item_subcategory','interest_sub_categories'].some(k=>q.has(k)))return null;
+
+  // BULK228_RELATIONAL_COMPANY_FILTERS: only active, approved buyers/traders can match; no private rows returned.
+  // Category and subcategory must match the same buyer sourcing-interest record.
+  const buyerCategory=q.get('item_category'),buyerType=q.get('item_subcategory');
+  if(buyerCategory!==null||buyerType!==null){
+   const categoryIds=buyerCategory===null?null:csv(buyerCategory);
+   const typeIds=buyerType===null?null:csv(buyerType);
+   if((buyerCategory!==null&&!categoryIds)||(buyerType!==null&&!typeIds))return null;
+   const filters=[],args=[];
+   if(categoryIds){filters.push(`bsi.item_category_id IN (${categoryIds.map(()=>'?').join(',')})`);args.push(...categoryIds);}
+   if(typeIds){filters.push(`bsi.item_subcategory_id IN (${typeIds.map(()=>'?').join(',')})`);args.push(...typeIds);}
+   where.push(`EXISTS (SELECT 1 FROM users buyer INNER JOIN buyer_sourcing_interests bsi ON bsi.user_id=buyer.user_id WHERE buyer.company_id=ci.company_id AND buyer.status=1 AND buyer.is_delete=0 AND buyer.is_approve=1 AND buyer.is_seller=0 AND ${filters.join(' AND ')})`);
+   values.push(...args);
+  }
+  if(q.has('interest_sub_categories')){
+   const interestIds=csv(q.get('interest_sub_categories'));if(!interestIds)return null;
+   where.push(`EXISTS (SELECT 1 FROM users trader INNER JOIN buyerinterests bi ON bi.buyer_id=trader.user_id WHERE trader.company_id=ci.company_id AND trader.status=1 AND trader.is_delete=0 AND trader.is_approve=1 AND trader.is_trading=1 AND bi.activity_id IN (${interestIds.map(()=>'?').join(',')}))`);
+   values.push(...interestIds);
+  }
  return {...paging,where:where.join(' AND '),values,order:COMPANY_SORT[sort]};
 }
 export function bulk116CompanyProducts(raw){
