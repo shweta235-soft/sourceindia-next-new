@@ -11,6 +11,8 @@ const noStore=(message:string,status:number)=>Response.json({message},{status,he
 export async function guardedLegacyTicketWrite(request:NextRequest):Promise<Response>{
  const pathname=new URL(request.url).pathname;
  if(!pathname.startsWith('/v2/api/tickets/'))return noStore('Unknown ticket route.',404);
+ // BULK225_LEGACY_DEFAULT_DENY: ticket writes remain unavailable unless master opt-in is explicit.
+ if(process.env.SOURCEINDIA_LEGACY_BRIDGE_ENABLED!=='1')return noStore('Legacy compatibility is disabled by default.',403);
  if(process.env.NODE_ENV==='production')return noStore('Ticket legacy writes disabled in production.',403);
  // Two independent explicit switches: the shared bridge also requires its own
  // SOURCEINDIA_LEGACY_COMPAT_WRITES=1. Set these ONLY on an isolated QA database.

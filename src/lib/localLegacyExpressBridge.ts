@@ -71,6 +71,9 @@ const blockedResponseHeaders = new Set([
 ]);
 
 export async function legacyExpressBridgeRequest(request: Request): Promise<Response> {
+  // BULK225_LEGACY_DEFAULT_DENY: block *all* direct callers unless explicitly opted in.
+  if (process.env.SOURCEINDIA_LEGACY_BRIDGE_ENABLED !== '1')
+    return safeJson('Legacy compatibility is disabled by default.', 404);
   const url = new URL(request.url);
   if (!url.pathname.startsWith('/v2/api/') && url.pathname !== '/v2/')
     return safeJson('Unknown compatibility route.', 404);

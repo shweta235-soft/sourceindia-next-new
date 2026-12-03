@@ -1,0 +1,20 @@
+{
+  "batch": "BULK225",
+  "time": "2026-12-03T08:05:23.603Z",
+  "mode": "legacy default-deny with explicit QA opt-in",
+  "changedFiles": [
+    "src/app/v2/api/[...legacy]/route.ts",
+    "src/lib/localLegacyExpressBridge.ts",
+    "src/lib/localBulk121TicketWriteBridge.ts",
+    "scripts/bulk225-contract.test.mjs",
+    "scripts/check-bulk225-http.mjs",
+    "scripts/compare-bulk225-readonly.mjs"
+  ],
+  "bridgeFlag": "SOURCEINDIA_LEGACY_BRIDGE_ENABLED=1",
+  "safeHttpProbe": "7 methods against unregistered /v2/api/__bulk225_unregistered_safe_probe__",
+  "contractTests": "PASS",
+  "sourceScan": "PASS",
+  "authenticatedRuntimeParity": "NOT_VERIFIED",
+  "allNativeRoutesProven": "NOT_VERIFIED",
+  "productionReady": "NOT_CERTIFIED"
+}
