@@ -1,3 +1,4 @@
+import { lifecycleFetch } from "@/lib/lifecycleFetch";
 /* BULK223_NATIVE_API_ORIGIN: browser fixed same-origin, server explicit Next.js origin only. */
 const nativeApiPath = "/v2/api";
 function serverNativeApiBase(): string {
@@ -17,7 +18,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   const base = getApiBaseUrl();
   if (!base) throw new Error('SOURCEINDIA_NEXT_ORIGIN must be set to the Next.js server origin for server-side API calls');
   const url = base + '/' + path.replace(/^\/+/, '');
-  const response = await fetch(url, { ...init, cache: init.cache ?? "no-store" });
+  const response = await lifecycleFetch(url, { ...init, cache: init.cache ?? "no-store" });
   if (!response.ok) throw new Error(`API ${response.status}: ${path}`);
   return response.json() as Promise<T>;
 }

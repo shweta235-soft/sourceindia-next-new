@@ -33,8 +33,8 @@ async function detail(number:string):Promise<Response>{
  tu.user_id AS t_id,tu.email AS t_email,tu.mobile AS t_mobile,tu.company_id AS t_company_id,tu.fname AS t_fname,tu.lname AS t_lname,
  tc.company_id AS t_c_id,tc.organization_name AS t_org
  FROM enquiries e LEFT JOIN users fu ON fu.user_id=e.user_id
- LEFT JOIN company_info fc ON fc.company_id=fu.company_id LEFT JOIN core_activities ca ON ca.core_activity_id=fc.core_activity
- LEFT JOIN activities a ON a.activity_id=fc.activity
+ LEFT JOIN company_info fc ON fc.company_id=fu.company_id LEFT JOIN core_activities ca ON ca.core_activity_id=CAST(fc.core_activity AS UNSIGNED)
+ LEFT JOIN activities a ON a.activity_id=CAST(fc.activity AS UNSIGNED)
  LEFT JOIN users tu ON tu.user_id=e.company_id LEFT JOIN company_info tc ON tc.company_id=tu.company_id
  WHERE e.enquiry_number=? ORDER BY e.enquiry_id LIMIT 1`,[number]);
  if(!rows.length)return response({message:'Enquiry not found'},404);

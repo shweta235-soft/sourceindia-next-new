@@ -2,12 +2,15 @@
  * Never enables writes in production; no schema migrations; mails sent only to local QA sink.
  */
 import 'server-only';
+import {productionWritesEnabled} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection,ResultSetHeader,RowDataPacket} from 'mysql2/promise';
 import {randomBytes,randomInt,randomUUID,createHmac,timingSafeEqual} from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import {localAccountDatabase} from '@/lib/localAccountDatabase';
 import {adminSessionCookie,readAdminSession} from '@/lib/adminSession';
+import {issueLocalAuthToken,localAuthSecret} from '@/lib/localAuthToken';
+import {ownBearer} from '@/lib/localBulk183UsersCore';
 import {adminEmail,deliverQaMail,emailTemplate,qaSmtpReady} from '@/lib/localBulk181EnquiriesMail';
 
 type Action='delete'|'delete_status'|'account_status'|'verify'|'resend-otp'|'submit-otp'|'store';
@@ -22,11 +25,11 @@ const error=(code:string,status=400)=>response({message:code},status);
 const secret=()=>{const s=process.env.BULK181_OTP_SECRET??'';return s.length>=32&&s.length<=512&&!/change.?me|placeholder|example|default/i.test(s)?s:null;};
 function gate(req:NextRequest,action:Action):Response|null{
  const p=process.env,name=(p.DB_NAME??'').trim(),host=(p.DB_HOST??'').trim().toLowerCase();
- if(p.NODE_ENV==='production'||p.BULK181_WRITES_ENABLED!=='1'||p.BULK181_QA_DB_ACK!==name||!/(?:^|[_-])(qa|test|sandbox)(?:[_-]|$)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host))return response({message:'Enquiry writes disabled outside isolated QA database'},403);
+ if(!productionWritesEnabled()&&(p.NODE_ENV==='production'||p.BULK181_WRITES_ENABLED!=='1'||p.BULK181_QA_DB_ACK!==name||!/(?:^|[_-])(qa|test|sandbox)(?:[_-]|$)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host)))return response({message:'Enquiry writes disabled outside isolated QA database'},403);
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('sec-fetch-site')==='cross-site')return response({message:'Same-origin request required'},403);
  if(action==='verify'||action==='resend-otp'||action==='submit-otp'||action==='store'){
-  if(p.BULK181_QA_PUBLIC_OTP_ENABLED!=='1')return response({message:'Public enquiry OTP flow disabled'},403);
-  if(!qaSmtpReady()||!secret()||!p.JWT_SECRET||p.JWT_SECRET.length<32)return response({message:'QA OTP, JWT or SMTP config unavailable'},503);
+  if(!productionWritesEnabled()&&p.BULK181_QA_PUBLIC_OTP_ENABLED!=='1')return response({message:'Public enquiry OTP flow disabled'},403);
+  if(!qaSmtpReady()||!secret()||!localAuthSecret(p.LOCAL_AUTH_JWT_SECRET))return response({message:'QA OTP, account auth or SMTP config unavailable'},503);
  }else if(!readAdminSession(req.cookies.get(adminSessionCookie)?.value))return response({message:'Valid admin session required'},401);
  return null;
 }
@@ -99,26 +102,17 @@ async function issueOtp(c:PoolConnection,email:string,allowCreate:boolean):Promi
   const company=await execute(c,'INSERT INTO company_info (uuid,company_email,is_verified,created_at,updated_at) VALUES (?,?,0,NOW(),NOW())',[randomUUID(),email]);companyId=company.insertId;
   const password=`SI${new Date().getFullYear()}${randomBytes(8).toString('hex')}`;const hashed=await bcrypt.hash(password,10);
   const inserted=await execute(c,`INSERT INTO users (company_id,fname,lname,email,otp,password,real_password,step,mode,country,state,city,address,remember_token,is_seller,status,payment_status,is_approve,is_email_verify,featured_company,is_intrest,website,products,request_admin,walkin_buyer,created_at,updated_at)
-   VALUES (?,'','',?,?,?,?,0,0,'','','','','',0,1,1,0,0,0,0,'','',0,1,NOW(),NOW())`,[companyId,email,otp.stored,hashed,password]);id=inserted.insertId;
+   VALUES (?,'','',?,?,?,?,0,0,'','','','','',0,1,1,0,0,0,0,'','',0,1,NOW(),NOW())`,[companyId,email,otp.stored,hashed,'']);id=inserted.insertId;
  }
  const full=user?`${user.fname??''} ${user.lname??''}`.trim():'User';const tpl=await emailTemplate(c,87,{USER_FNAME:full,OTP:otp.code,USER_OTP:otp.code},'Verify your email');
  // Mail to loopback QA SMTP sink BEFORE commit; rollback if delivery fails.
  await deliverQaMail({to:email,subject:tpl.subject,html:tpl.html});await c.commit();
  return allowCreate?response(user?{exists:true,otpSent:true,userId:id,message:'OTP sent to registered email'}:{exists:false,otpSent:true,userId:id,companyId,message:'User and company created successfully'}):response({message:'OTP resent'});
 }
-function jwt(email:string,id:number):string{
- const encoded=(s:string)=>Buffer.from(s).toString('base64url');const start=Math.floor(Date.now()/1000),payload={id,email,iat:start,exp:start+7*86400};
- const body=encoded(JSON.stringify({alg:'HS256',typ:'JWT'}))+'.'+encoded(JSON.stringify(payload));
- return body+'.'+createHmac('sha256',process.env.JWT_SECRET!).update(body).digest('base64url');
-}
-function verifiedUser(req:NextRequest,id:number):boolean{
- const token=/^Bearer\s+(\S+)$/i.exec(req.headers.get('authorization')??'')?.[1];if(!token)return false;
- const parts=token.split('.');if(parts.length!==3)return false;
- const expected=createHmac('sha256',process.env.JWT_SECRET!).update(parts[0]+'.'+parts[1]).digest();let given:Buffer;
- try{given=Buffer.from(parts[2],'base64url');if(given.length!==expected.length||!timingSafeEqual(given,expected))return false;
-  const raw=JSON.parse(Buffer.from(parts[1],'base64url').toString('utf8')) as Record<string,unknown>;
-  return raw.id===id&&typeof raw.email==='string'&&typeof raw.exp==='number'&&raw.exp>Math.floor(Date.now()/1000)&&typeof raw.iat==='number'&&raw.exp-raw.iat===7*86400;
- }catch{return false;}
+function verifiedSessionToken(email:string,id:number,isSeller:unknown):string{
+ const secret=localAuthSecret(process.env.LOCAL_AUTH_JWT_SECRET);
+ if(!secret)throw new Error('Local account authentication secret unavailable');
+ return issueLocalAuthToken({id,email,is_seller:Number(isSeller)===1?1:0},secret);
 }
 async function verifyOtp(c:PoolConnection,email:string,otp:string):Promise<Response>{
  const [user]=await rows(c,'SELECT * FROM users WHERE email=? LIMIT 1 FOR UPDATE',[email]);if(!user)return closeWith(c,{message:'Invalid OTP'},400);
@@ -134,7 +128,7 @@ async function verifyOtp(c:PoolConnection,email:string,otp:string):Promise<Respo
  await deliverQaMail({to:email,subject:template.subject,html:template.html});await c.commit();
  const safe=clean(user);delete safe.password;delete safe.real_password;delete safe.otp;delete safe.remember_token;delete safe.email_token;
  safe.id=user.user_id;delete safe.user_id;safe.is_otp=1;safe.is_email_verify=1;
- return response({verified:true,exists:true,token:jwt(email,Number(user.user_id)),user:safe});
+ return response({verified:true,exists:true,token:verifiedSessionToken(String(user.email),Number(user.user_id),user.is_seller),user:safe});
 }
 function slug(s:string){return s.toLowerCase().trim().replace(/[^a-z0-9\s-]/g,'').replace(/\s+/g,'-').replace(/-+/g,'-').slice(0,150)||'company';}
 async function uniqueSlug(c:PoolConnection,name:string):Promise<string>{let base=slug(name),candidate=base,index=1;while(index<200){const found=await rows(c,'SELECT company_id FROM company_info WHERE organization_slug=? LIMIT 1',[candidate]);if(!found.length)return candidate;candidate=base+'-'+index++;}throw new Error('COMPANY_SLUG_EXHAUSTED');}
@@ -142,8 +136,10 @@ async function store(c:PoolConnection,req:NextRequest,body:Obj):Promise<Response
  const userId=identifier(body.userId),productId=identifier(body.product_id),companyId=identifier(body.enq_company_id),quantity=identifier(body.quantity);
  const name=text(body.name,255),company=text(body.company,255),phone=text(body.phone,80),description=text(body.description,60000);
  if(userId===null||productId===null||companyId===null||quantity===null||!name||!company||!phone||!description)return closeWith(c,{message:'Invalid enquiry submission fields'},400);
- if(!verifiedUser(req,userId))return closeWith(c,{message:'Verified bearer token required for userId'},401);
+ const actor=await ownBearer(req);
+ if(!actor||actor.id!==userId)return closeWith(c,{message:'Valid account bearer token required for userId'},401);
  const [product]=await rows(c,'SELECT product_id AS id,user_id,company_id,sub_category,title FROM products WHERE product_id=? LIMIT 1',[productId]);if(!product)return closeWith(c,{message:'Product not found'},404);
+ if(Number(product.company_id)!==companyId)return closeWith(c,{message:'Product does not belong to the selected company'},422);
  const [sellerCo]=await rows(c,'SELECT organization_name FROM company_info WHERE company_id=?',[Number(product.company_id)]);
  const [user]=await rows(c,'SELECT * FROM users WHERE user_id=? LIMIT 1 FOR UPDATE',[userId]);if(!user)return closeWith(c,{message:'User not found'},404);
  const [buyerCo]=await rows(c,'SELECT company_id AS id FROM company_info WHERE company_id=? LIMIT 1 FOR UPDATE',[Number(user.company_id)]);if(!buyerCo)return closeWith(c,{message:'Company not found'},404);
@@ -157,9 +153,9 @@ async function store(c:PoolConnection,req:NextRequest,body:Obj):Promise<Response
  const enquiryNumber=randomBytes(5).toString('hex').slice(0,8).toUpperCase();
  const inserted=await execute(c,`INSERT INTO enquiries (uuid,enquiry_number,company_id,user_id,buyer_company_id,description,type,quantity,category,sub_category,category_name,sub_category_name,status,is_delete,is_approve,created_at,updated_at)
  VALUES (?,?,?,?,?,?,1,?,?,?,?,?,0,0,0,NOW(),NOW())`,[randomUUID(),enquiryNumber,Number(product.user_id),userId,Number(buyerCo.id),description,quantity,categoryIds,subIds,categoryNames,subNames]);
- await execute(c,'INSERT INTO enquiry_users (uuid,enquiry_id,company_id,product_id,product_name,enquiry_status,is_delete,created_at,updated_at) VALUES (?,?,?,?,?,0,0,NOW(),NOW())',[randomUUID(),inserted.insertId,companyId,productId,String(product.title)]);
+ await execute(c,'INSERT INTO enquiry_users (uuid,enquiry_id,company_id,product_id,product_name,enquiry_status,shortlist,is_delete,created_at,updated_at) VALUES (?,?,?,?,?,0,0,0,NOW(),NOW())',[randomUUID(),inserted.insertId,companyId,productId,String(product.title)]);
  const em=await execute(c,'INSERT INTO enquiry_messages (uuid,seller_company_id,enquiry_id,buyer_company_id,created_at,updated_at,is_delete) VALUES (?,?,?,?,NOW(),NOW(),0)',[randomUUID(),companyId,inserted.insertId,Number(buyerCo.id)]);
- await execute(c,'INSERT INTO user_messages (uuid,user_id,message,message_id,company_id,created_at,updated_at,is_delete) VALUES (?,?,?,?,?,NOW(),NOW(),0)',[randomUUID(),userId,description,em.insertId,Number(buyerCo.id)]);
+ await execute(c,'INSERT INTO user_messages (uuid,user_id,message,message_id,company_id,user_company_id,seller_id,read_message,created_at,updated_at,is_delete) VALUES (?,?,?,?,?,0,0,0,NOW(),NOW(),0)',[randomUUID(),userId,description,em.insertId,Number(buyerCo.id)]);
  const email=validEmail(user.email);if(!email)return closeWith(c,{message:'Invalid account email'},400);
  const buyerName=name;const buyerMobile=phone;const variables={ADMIN_NAME:'Admin',USER_FNAME:name,PRODUCT_TITLE:String(product.title),PRODUCT_QUANTITY:String(quantity),COMPANY_NAME:String(sellerCo?.organization_name??''),USER_NAME:buyerName,BUYER_EMAIL:email,BUYER_MOBILE:buyerMobile,ENQUIRY_NUMBER:enquiryNumber,USER_TYPE:Number(user.is_seller)===1?'Seller':'Buyer',ENQUIRY_DESCRIPTION:description};
  const [confirmation,adminTemplate,adminAddress]=await Promise.all([emailTemplate(c,98,variables,'Enquiry Received'),emailTemplate(c,120,variables,'New Enquiry Received'),adminEmail(c)]);

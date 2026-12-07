@@ -2,6 +2,7 @@
  * Compare with original Express controllers before enabling writes in an isolated test DB.
  * This module never sends emails, manages uploads or performs physical DELETE.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import {randomUUID} from 'node:crypto';
 import type {NextRequest} from 'next/server';
 import type {ResultSetHeader,RowDataPacket} from 'mysql2';
@@ -13,7 +14,7 @@ type Kind='email-templates'|'newsletter-circulars'|'registrations';
 type Action='list'|'count'|'detail'|'serverSide'|'create'|'update'|'clone'|'delete'|'userTypes'|'deleteStatus'|'deleteSelected';
 type Args=(number|string|Buffer|null)[];
 const send=(body:Record<string,unknown>,status=200)=>adminFaqResponse(body,status);
-const allowWrite=()=>process.env.LOCAL_ADMIN_BULK108_WRITES_ENABLED==='true';
+const allowWrite=()=>productionWritesEnabled()||process.env.LOCAL_ADMIN_BULK108_WRITES_ENABLED==='true';
 const cols={
  'email-templates':`e.email_id AS id, e.uuid, e.title, e.email_for, e.description, e.subject,
    e.is_seller_direct, CONVERT(e.message USING utf8mb4) AS message, e.status, e.created_at, e.updated_at`,

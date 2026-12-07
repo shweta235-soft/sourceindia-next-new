@@ -2,6 +2,7 @@
  * All write paths are disabled by default and restricted to an isolated, local QA database.
  * Existing BULK119 GET routes are not modified by this service.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection} from 'mysql2/promise';
 import type {RowDataPacket,ResultSetHeader} from 'mysql2';
@@ -21,6 +22,8 @@ const parseId=(v:unknown):number|null=>{
  const n=Number(raw);return Number.isSafeInteger(n)?n:null;
 };
 const enabled=():boolean=>{
+ if(productionWritesEnabled())return true;
+
  const host=(process.env.DB_HOST??'').trim().toLowerCase();
  const name=(process.env.DB_NAME??'').trim();
  return process.env.NODE_ENV!=='production'

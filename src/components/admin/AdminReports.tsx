@@ -1,4 +1,5 @@
 "use client";
+import { lifecycleFetch } from "@/lib/lifecycleFetch";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
@@ -23,7 +24,7 @@ const selectStyles: StylesConfig<ReportOption, false> = {
 };
 
 async function readRows(params: URLSearchParams, signal: AbortSignal): Promise<LeadRecord[]> {
-  const response = await fetch(`/admin/report-data?${params}`, { cache: "no-store", signal });
+  const response = await lifecycleFetch(`/admin/report-data?${params}`, { cache: "no-store", signal });
   if (!response.ok) {
     const error = await response.json().catch(() => null);
     throw new Error(error?.message || "Report data could not be loaded.");

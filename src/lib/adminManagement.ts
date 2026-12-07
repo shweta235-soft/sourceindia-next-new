@@ -1,3 +1,4 @@
+import { lifecycleFetch } from "@/lib/lifecycleFetch";
 export const managementLists = {
   roles: {
     title: "Roles",
@@ -29,7 +30,7 @@ export async function readManagementData<T>(kind: ManagementList, action: "list"
   query = new URLSearchParams(), signal?: AbortSignal): Promise<T> {
   query.set("kind", kind);
   query.set("action", action);
-  const response = await fetch(`/admin/management-data?${query}`, { cache: "no-store", signal });
+  const response = await lifecycleFetch(`/admin/management-data?${query}`, { cache: "no-store", signal });
   if (!response.ok) {
     const error = await response.json().catch(() => null);
     throw new Error(error?.message || "Management data could not be loaded.");

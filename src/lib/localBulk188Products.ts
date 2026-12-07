@@ -2,6 +2,7 @@
  * Database and original React source remain untouched at installation.
  * Mutations require explicit isolated QA environment and verified admin session.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import 'server-only';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection,ResultSetHeader,RowDataPacket} from 'mysql2/promise';
@@ -27,6 +28,8 @@ const db=()=>localAccountDatabase();
 const existsSession=(req:NextRequest)=>Boolean(readAdminSession(req.cookies.get(adminSessionCookie)?.value));
 const hostOk=()=>['127.0.0.1','localhost','::1'].includes((process.env.DB_HOST??'').trim().toLowerCase());
 export function qaGuard(req:NextRequest,extra=false):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  const name=(process.env.DB_NAME??'').trim();
  if(process.env.NODE_ENV==='production'||process.env.BULK188_WRITES_ENABLED!=='1'||!hostOk()||
    !/(^|[-_])(qa|test|sandbox)([-_]|$)/i.test(name)||process.env.BULK188_QA_DB_ACK!==name)
@@ -188,8 +191,8 @@ export async function filteredCompanies(req:NextRequest){
  try{
   const companyRows=await rows(pool,`SELECT ci.company_id AS id,ci.organization_name,ci.company_location,ci.contact_person,ci.brief_company,
   co.name AS coreactivity_name,ac.name AS activity_name,ci.created_at
-  FROM company_info ci LEFT JOIN core_activities co ON co.core_activity_id=ci.core_activity
-  LEFT JOIN activities ac ON ac.activity_id=ci.activity
+  FROM company_info ci LEFT JOIN core_activities co ON co.core_activity_id=CAST(ci.core_activity AS UNSIGNED)
+  LEFT JOIN activities ac ON ac.activity_id=CAST(ci.activity AS UNSIGNED)
   WHERE ${conditions.join(' AND ')} ORDER BY ci.company_id DESC`,values);
   return json(companyRows.map(x=>({...x,coreactivity_name:x.coreactivity_name||'NA',activity_name:x.activity_name||'NA'})));
  }catch{return fail();}

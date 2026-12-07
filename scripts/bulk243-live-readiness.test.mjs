@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {isLoopbackHost,isValidLoopbackOrigin,evaluateEnv,requiredTables} from './bulk243-live-readiness.mjs';
+test('loopback only',()=>{assert.ok(isLoopbackHost('127.0.0.1'));assert.ok(isLoopbackHost('localhost'));assert.ok(!isLoopbackHost('example.com'))});
+test('remote origins and embedded credentials fail closed',()=>{assert.ok(isValidLoopbackOrigin('http://127.0.0.1:3000/'));assert.ok(!isValidLoopbackOrigin('http://example.com/'));assert.ok(!isValidLoopbackOrigin('http://user:pass@localhost:3000/'));assert.ok(!isValidLoopbackOrigin('http://localhost:3000/admin'))});
+test('flag is default OFF and case sensitive',()=>{assert.equal(evaluateEnv({}).flag,false);assert.equal(evaluateEnv({SOURCEINDIA_ENABLE_PRODUCTION_WRITES:'TRUE'}).flag,false);assert.equal(evaluateEnv({SOURCEINDIA_ENABLE_PRODUCTION_WRITES:'true'}).flag,true)});
+test('remote SMTP requires auth and standard TLS port',()=>{const base={SOURCEINDIA_ENABLE_PRODUCTION_WRITES:'true',SOURCEINDIA_SMTP_HOST:'smtp.example.com',SOURCEINDIA_SMTP_PORT:'587',SOURCEINDIA_SMTP_FROM:'qa@example.com'};assert.equal(evaluateEnv(base).smtpConfigured,false);assert.equal(evaluateEnv({...base,SOURCEINDIA_SMTP_USER:'abc',SOURCEINDIA_SMTP_PASSWORD:'secret'}).smtpConfigured,true);assert.equal(evaluateEnv({...base,SOURCEINDIA_SMTP_PORT:'25',SOURCEINDIA_SMTP_USER:'abc',SOURCEINDIA_SMTP_PASSWORD:'secret'}).smtpConfigured,false)});
+test('required schema tables are explicit',()=>{assert.ok(requiredTables.includes('enquiries'));assert.ok(requiredTables.includes('password_resets'))});
+test('runner has no mutation or email send calls',()=>{const s=readFileSync(new URL('./bulk243-live-readiness.mjs',import.meta.url),'utf8');assert.ok(!/\.sendMail\s*\(/.test(s));assert.ok(!/\b(?:INSERT|UPDATE|DELETE|DROP|TRUNCATE)\s+\b/i.test(s.replaceAll(/\/\/[^\n]*/g,'')));assert.ok(s.includes("method:'GET'"))});

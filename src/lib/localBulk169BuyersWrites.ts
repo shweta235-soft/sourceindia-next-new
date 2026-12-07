@@ -8,7 +8,8 @@
 import type { NextRequest } from 'next/server';
 import type { RowDataPacket, ResultSetHeader } from 'mysql2';
 import type { PoolConnection } from 'mysql2/promise';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, randomBytes } from 'node:crypto';
+import { productionWritesEnabled } from '@/lib/sourceindiaProductionWrites';
 import { promises as fs } from 'node:fs';
 import { isAbsolute, resolve, join, sep } from 'node:path';
 import bcrypt from 'bcryptjs';
@@ -30,6 +31,7 @@ const emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const str=(val:unknown,max=255)=>typeof val==='string'&&val.length<=max&&!/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(val)?val.trim():null;
 const slug=(name:string)=>name.toLowerCase().trim().replace(/[^a-z0-9\s-]/g,'').replace(/\s+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'');
 const envQA=()=>{
+ if (productionWritesEnabled()) return true;
  const host=(process.env.DB_HOST??'').trim().toLowerCase();
  const name=(process.env.DB_NAME??'').trim();
  return process.env.NODE_ENV!=='production'&&process.env.BULK169_BUYER_WRITES_ENABLED==='true'
@@ -43,12 +45,12 @@ const auth=(req:NextRequest)=>{
  return id(adminId);
 };
 function qaStorageRoot(){
- const configured=process.env.BULK169_QA_UPLOAD_ROOT;
+ const configured=productionWritesEnabled()?process.env.SOURCEINDIA_UPLOAD_ROOT:process.env.BULK169_QA_UPLOAD_ROOT;
  if(!configured||!isAbsolute(configured))return null;
  const root=resolve(configured);
  // Explicit QA path, never the project root / upload / public and never their subtrees.
  const pieces=root.split(/[\\/]/).filter(Boolean);
- if(!pieces.some(x=>/^(qa|test|sandbox)(?:[-_].*)?$/i.test(x)))return null;
+ if(!productionWritesEnabled()&&!pieces.some(x=>/^(qa|test|sandbox)(?:[-_].*)?$/i.test(x)))return null;
  const cwd=resolve(process.cwd());
  if(root===cwd||root===resolve(cwd,'public')||root===resolve(cwd,'upload')||root.startsWith(resolve(cwd,'public')+sep)||root.startsWith(resolve(cwd,'upload')+sep))return null;
  if(root===resolve('/')||root.length<12)return null;
@@ -156,7 +158,7 @@ export async function bulk169CreateBuyer(req:NextRequest):Promise<Response>{
   const folder=join(storage,'users');await fs.mkdir(folder,{recursive:true});
   const storedIds:number[]=[];
   for(const f of [profile,logo]){
-   const name=randomUUID()+f.extension;
+   const name='si183-'+randomBytes(16).toString('hex')+f.extension;
    const absolute=join(folder,name);
    await fs.writeFile(absolute,f.buffer,{flag:'wx',mode:0o600});written.push(absolute);
    const [out]=await conn.execute<ResultSetHeader>(`INSERT INTO upload_images (uuid,file,created_at,updated_at) VALUES (?,?,NOW(),NOW())`,[randomUUID(),absolute]);
@@ -193,12 +195,12 @@ async function bulk201ReplaceImages(
  await fs.mkdir(directory,{recursive:true});
  const actualRoot=await fs.realpath(storage),actualDir=await fs.realpath(directory);
  const qaSegments=actualRoot.split(/[\\/]/).filter(Boolean);
- if(!qaSegments.some(part=>/^(qa|test|sandbox)(?:[-_].*)?$/i.test(part)) || !actualDir.startsWith(actualRoot+sep)){
+ if((!productionWritesEnabled()&&!qaSegments.some(part=>/^(qa|test|sandbox)(?:[-_].*)?$/i.test(part))) || !actualDir.startsWith(actualRoot+sep)){
   throw new Error('QA image storage path invalid');
  }
  for(const field of ['file','company_file'] as const){
   const image=images[field];if(!image)continue;
-  const target=join(actualDir,'bulk201-'+randomUUID()+image.extension);
+  const target=join(actualDir,'si183-'+randomBytes(16).toString('hex')+image.extension);
   await fs.writeFile(target,image.buffer,{flag:'wx',mode:0o600});written.push(target);
   const [created]=await conn.execute<ResultSetHeader>(
    'INSERT INTO upload_images (uuid,file,created_at,updated_at) VALUES (?,?,NOW(),NOW())',

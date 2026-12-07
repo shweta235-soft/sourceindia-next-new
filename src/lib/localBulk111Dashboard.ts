@@ -2,6 +2,7 @@
  * Only local, signed bearer tokens are accepted. All reads are owned by the token
  * subject. Existing frontend is NOT silently switched to these endpoints.
  */
+import {productionWritesEnabled, productionAdminWriteGate} from '@/lib/sourceindiaProductionWrites';
 import {randomUUID} from 'node:crypto';
 import type {RowDataPacket} from 'mysql2';
 import type {PoolConnection} from 'mysql2/promise';
@@ -137,7 +138,7 @@ export async function bulk111Write(req:Request,action:PostAction):Promise<Respon
  const identity=await loggedBuyer(req);if(identity instanceof Response)return identity;
  if(!sameOrigin(req))return fail('Origin mismatch.',403);
  // No writes to existing live database by default. Never opt in on production.
- if(process.env.LOCAL_BUYER_DASHBOARD_WRITES_ENABLED!=='true')return fail('Buyer dashboard writes disabled. Use a disposable local test database for write verification.',503);
+ if(!productionWritesEnabled()&&process.env.LOCAL_BUYER_DASHBOARD_WRITES_ENABLED!=='true')return fail('Buyer dashboard writes disabled. Use a disposable local test database for write verification.',503);
  if(!/^application\/json(?:\s*;|\s*$)/i.test(req.headers.get('content-type')||''))return fail('JSON content-type required.',415);
  if(Number(req.headers.get('content-length')||0)>16384)return fail('Payload too large.',413);
  let input:unknown;try{const raw=await req.text();if(Buffer.byteLength(raw,'utf8')>16384)return fail('Payload too large.',413);input=JSON.parse(raw);}catch{return fail('Invalid JSON payload.',400);}

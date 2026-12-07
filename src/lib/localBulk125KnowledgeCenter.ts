@@ -3,6 +3,7 @@
  * isolated local QA database and explicit secret. File-bearing write paths are
  * intentionally not enabled until multipart/filesystem/email parity is proved.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket,ResultSetHeader,PoolConnection} from 'mysql2/promise';
 import {timingSafeEqual, randomBytes} from 'node:crypto';
@@ -74,6 +75,8 @@ export async function gridKnowledge(req:NextRequest):Promise<Response>{
 /** Gate denies every mutation on live/production database, including any request
  * with a file. No QA test should make destructive changes to a real database. */
 export function writeGate(req:NextRequest,env:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(env.NODE_ENV==='production'||env.SOURCEINDIA_KNOWLEDGE_WRITES_ENABLED!=='1')return reply({message:'Knowledge Center writes disabled.'},403);
  if(!['localhost','127.0.0.1','::1'].includes((env.DB_HOST??'').toLowerCase()))return reply({message:'Isolated QA database required.'},403);
  const db=env.DB_NAME??'';

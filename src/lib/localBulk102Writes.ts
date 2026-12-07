@@ -1,6 +1,7 @@
 /** Bulk102: strict JSON management inputs; writes remain opt-in. */
+import {productionWritesEnabled, productionAdminWriteGate} from '@/lib/sourceindiaProductionWrites';
 import {randomUUID} from 'node:crypto';
-export function bulk102Enabled(){return process.env.LOCAL_ADMIN_BULK102_WRITES_ENABLED==='true';}
+export function bulk102Enabled(){return productionWritesEnabled()||process.env.LOCAL_ADMIN_BULK102_WRITES_ENABLED==='true';}
 export function bulk102Uuid(){return randomUUID();}
 export type Bulk102Kind='ticket-categories'|'interest-categories'|'seo-pages';
 export function bulk102Object(value:unknown):value is Record<string,unknown>{return !!value&&typeof value==='object'&&!Array.isArray(value);}

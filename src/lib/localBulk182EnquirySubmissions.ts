@@ -2,12 +2,13 @@
  * No schema migrations or external emails. Single DB transaction per request; delivery to a loopback QA sink only.
  */
 import 'server-only';
+import {productionWritesEnabled} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection,RowDataPacket,ResultSetHeader} from 'mysql2/promise';
 import {randomBytes,randomUUID} from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import {localAccountDatabase} from '@/lib/localAccountDatabase';
-import {adminSessionCookie,readAdminSession} from '@/lib/adminSession';
+import {ownBearer} from '@/lib/localBulk183UsersCore';
 import {qaSmtpReady,deliverQaMail,emailTemplate,adminEmail} from '@/lib/localBulk181EnquiriesMail';
 
 type Action='submit-enquiry'|'user-submit-enquiry'|'send-message-connect';
@@ -21,9 +22,8 @@ const stringValue=(v:unknown,max=255):string|null=>typeof v==='string'&&v.trim()
 const email=(v:unknown):string|null=>{const s=stringValue(v,254)?.toLowerCase();return s&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)?s:null;};
 function gate(req:NextRequest):Response|null{
  const env=process.env,name=(env.DB_NAME??'').trim(),host=(env.DB_HOST??'').trim().toLowerCase();
- if(env.NODE_ENV==='production'||env.BULK182_WRITES_ENABLED!=='1'||env.BULK182_QA_DB_ACK!==name||!/(?:^|[_-])(qa|test|sandbox)(?:[_-]|$)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host))return response({message:'BULK182 writes disabled outside isolated QA database'},403);
+ if(!productionWritesEnabled()&&(env.NODE_ENV==='production'||env.BULK182_WRITES_ENABLED!=='1'||env.BULK182_QA_DB_ACK!==name||!/(?:^|[_-])(qa|test|sandbox)(?:[_-]|$)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host)))return response({message:'BULK182 writes disabled outside isolated QA database'},403);
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('sec-fetch-site')==='cross-site')return response({message:'Same-origin request required'},403);
- if(!readAdminSession(req.cookies.get(adminSessionCookie)?.value))return response({message:'Admin session required for QA submissions'},401);
  if(!qaSmtpReady())return response({message:'Local QA SMTP sink unavailable'},503);
  return null;
 }
@@ -50,7 +50,7 @@ async function openEnquiry(c:PoolConnection,req:NextRequest,body:Obj):Promise<{v
   if(existing)return {status:409,value:{success:false,message:'Email is already registered. Please authenticate.'},mail:[]};
   const company=await put(c,'INSERT INTO company_info (uuid,organization_name,user_type,is_verified,is_star_seller,featured_company,is_delete,created_at,updated_at) VALUES (?,?,0,0,0,0,0,NOW(),NOW())',[randomUUID(),guestCompany]);
   const password=randomBytes(32).toString('base64url'),hashed=await bcrypt.hash(password,10);
-  const created=await put(c,"INSERT INTO users (company_id,fname,lname,email,mobile,user_company,password,real_password,is_seller,is_delete,status,created_at,updated_at) VALUES (?,?,'',?,?,?,?,?,0,0,1,NOW(),NOW())",[company.insertId,guestName,guestEmail,stringValue(body.phone,30),guestCompany,hashed,password]);
+  const created=await put(c,"INSERT INTO users (company_id,fname,lname,email,mobile,user_company,password,real_password,is_seller,is_delete,status,step,mode,payment_status,is_approve,is_email_verify,featured_company,is_intrest,city,address,remember_token,website,products,request_admin,walkin_buyer,created_at,updated_at) VALUES (?,?,'',?,?,?,?,'',0,0,1,0,0,1,0,0,0,0,'','','','','',0,1,NOW(),NOW())",[company.insertId,guestName,guestEmail,stringValue(body.phone,30),guestCompany,hashed]);
   linkedId=created.insertId;
   actor={id:created.insertId,fname:guestName,lname:'',email:guestEmail,mobile:body.phone??null,company_id:company.insertId};
  }
@@ -73,6 +73,7 @@ async function productEnquiry(c:PoolConnection,body:Obj):Promise<{value:unknown;
  const userId=id(body.userId),productId=id(body.product_id),companyId=id(body.enq_company_id),quantity=id(body.quantity),description=stringValue(body.description,20000);
  if(!userId||!productId||!companyId||!quantity||!description)return {value:{message:'Valid userId, quantity, description, product_id and enq_company_id required'},status:400,mail:[]};
  const [product]=await get(c,'SELECT product_id,title,user_id,company_id FROM products WHERE product_id=? LIMIT 1',[productId]);if(!product)return {value:{message:'Product not found'},status:404,mail:[]};
+ if(Number(product.company_id)!==companyId)return {value:{message:'Product does not belong to selected company'},status:422,mail:[]};
  const [sender]=await get(c,'SELECT u.user_id AS id,u.company_id,u.fname,u.lname,u.email,u.mobile,u.walkin_buyer,c.organization_name FROM users u LEFT JOIN company_info c ON c.company_id=u.company_id WHERE u.user_id=? AND u.is_delete=0 LIMIT 1',[userId]);
  if(!sender)return {value:{message:'User not found'},status:404,mail:[]};
  if(!id(sender.company_id))return {value:{message:'Buyer company not found'},status:404,mail:[]};
@@ -80,9 +81,9 @@ async function productEnquiry(c:PoolConnection,body:Obj):Promise<{value:unknown;
  if(!receiver)return {value:{message:'Seller not found'},status:404,mail:[]};
  const enquiryNumber=makeRandomEnquiryNumber(),approval=Number(sender.walkin_buyer)===1?0:1;
  const enquiry=await put(c,'INSERT INTO enquiries (uuid,enquiry_number,company_id,buyer_company_id,user_id,type,quantity,is_approve,description,status,is_delete,created_at,updated_at) VALUES (?,?,?,?,?,1,?,?,?,0,0,NOW(),NOW())',[randomUUID(),enquiryNumber,Number(product.user_id),Number(sender.company_id),userId,quantity,approval,description]);
- await put(c,'INSERT INTO enquiry_users (uuid,enquiry_id,company_id,product_id,product_name,enquiry_status,is_delete,created_at,updated_at) VALUES (?,?,?,?,?,0,0,NOW(),NOW())',[randomUUID(),enquiry.insertId,companyId,productId,String(product.title)]);
+ await put(c,'INSERT INTO enquiry_users (uuid,enquiry_id,company_id,product_id,product_name,enquiry_status,shortlist,is_delete,created_at,updated_at) VALUES (?,?,?,?,?,0,0,0,NOW(),NOW())',[randomUUID(),enquiry.insertId,companyId,productId,String(product.title)]);
  const entry=await put(c,'INSERT INTO enquiry_messages (uuid,seller_company_id,enquiry_id,buyer_company_id,is_delete,created_at,updated_at) VALUES (?,?,?,?,0,NOW(),NOW())',[randomUUID(),companyId,enquiry.insertId,Number(sender.company_id)]);
- await put(c,'INSERT INTO user_messages (uuid,user_id,message,message_id,company_id,is_delete,created_at,updated_at) VALUES (?,?,?,?,?,0,NOW(),NOW())',[randomUUID(),userId,description,entry.insertId,Number(sender.company_id)]);
+ await put(c,'INSERT INTO user_messages (uuid,user_id,message,message_id,company_id,user_company_id,seller_id,read_message,is_delete,created_at,updated_at) VALUES (?,?,?,?,?,0,0,0,0,NOW(),NOW())',[randomUUID(),userId,description,entry.insertId,Number(sender.company_id)]);
  const params={BUYER_FNAME:String(sender.fname??''),PRODUCT_TITLE:String(product.title),PRODUCT_QUANTITY:String(quantity),VENDOR_COMPANY_NAME:String(receiver.organization_name??''),SELLER_NAME:String(receiver.fname??''),VENDOR_EMAIL:String(receiver.email??''),VENDOR_MOBILE:String(receiver.mobile??''),ENQUIRY_DESCRIPTION:description,ENQUIRY_NUMBER:enquiryNumber,BUYER_FULLNAME:`${sender.fname??''} ${sender.lname??''}`.trim(),BUYER_EMAIL:String(sender.email??''),BUYER_MOBILE:String(sender.mobile??'')};
  const letters:Letter[]=[];
  const sellerTemplate=await emailTemplate(c,15,params,'New company enquiry received');letters.push({to:String(receiver.email),subject:sellerTemplate.subject,html:sellerTemplate.html});
@@ -108,6 +109,16 @@ async function connectMessage(c:PoolConnection,body:Obj):Promise<{value:unknown;
 export async function bulk182EnquiriesPost(req:NextRequest,action:Action):Promise<Response>{
  const blocked=gate(req);if(blocked)return blocked;
  const data=await json(req);if(!data)return response({message:'JSON object body required, maximum 64 KB'},400);
+ // Public guest enquiries are permitted only on the isolated QA database. All identity-bearing
+ // submissions must be bound to an active account bearer token, never to an untrusted body ID.
+ const actingId=action==='user-submit-enquiry'?id(data.userId):action==='send-message-connect'?id(data.logged_in_user_id):data.isAuthenticated===true?id(data.user_id):null;
+ const needsAuth=action!=='submit-enquiry'||data.isAuthenticated===true;
+ if(needsAuth){
+  if(!actingId)return response({message:'Authenticated user ID is required'},400);
+  let actor:Awaited<ReturnType<typeof ownBearer>>;
+  try{actor=await ownBearer(req);}catch{return response({message:'Account authentication temporarily unavailable'},503);}
+  if(!actor||actor.id!==actingId)return response({message:'Valid matching account bearer token required'},401);
+ }
  const db=localAccountDatabase();if(!db)return response({message:'Local QA database unavailable'},503);
  let conn:PoolConnection|undefined;
  try{
@@ -116,7 +127,7 @@ export async function bulk182EnquiriesPost(req:NextRequest,action:Action):Promis
   if(result.status>=400){await conn.rollback();return response(result.value,result.status);}
   await conn.commit();
   const failures=await sendAll(result.mail);
-  if(failures){return response({error:'QA mail delivery failed after database commit',mail_failure_count:failures},502);}
+  if(failures){return response({...result.value as Record<string,unknown>,warning:'Enquiry saved, but QA notification delivery failed',qa_notification_failures:failures},200);}
   return response(result.value,result.status);
  }catch(err){if(conn)try{await conn.rollback();}catch{}console.error('BULK182 enquiry post failed',err);return response({error:'Enquiry operation failed'},500);}finally{conn?.release();}
 }

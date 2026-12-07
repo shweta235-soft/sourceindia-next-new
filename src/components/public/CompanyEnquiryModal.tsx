@@ -6,7 +6,10 @@ import {assetUrl} from "@/lib/asset";
 import {useAuth} from "@/context/AuthContext";
 type Product={id?:number;product_id?:number;title?:string;file_name?:string;image?:string};
 type Props={companyId?:number;companyName?:string;initialProducts?:Product[];onClose:()=>void};
-async function post(path:string,body:Record<string,unknown>){const base=nativeBrowserApiPath;if(!base)throw new Error("API URL is not configured");const response=await fetch(`${base}/${path}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const result=await response.json().catch(()=>({}));if(!response.ok||result?.success===false)throw new Error(result?.message||result?.error||`Request failed (${response.status})`);return result;}
+async function post(path:string,body:Record<string,unknown>){const base=nativeBrowserApiPath;if(!base)throw new Error("API URL is not configured");const requiresAccount=path==="enquiries/store"||path==="enquiries/user-submit-enquiry";
+ const bearer=requiresAccount?window.localStorage.getItem("user_token"):null;
+ if(requiresAccount&&!bearer)throw new Error("Please verify your email or sign in before submitting");
+ const response=await fetch(`${base}/${path}`,{method:"POST",headers:{"Content-Type":"application/json",...(bearer?{Authorization:`Bearer ${bearer}`}:{})},body:JSON.stringify(body)});const result=await response.json().catch(()=>({}));if(!response.ok||result?.success===false)throw new Error(result?.message||result?.error||`Request failed (${response.status})`);return result;}
 export default function CompanyEnquiryModal({companyId,companyName,initialProducts=[],onClose}:Props){
  const {user,login,setUser}=useAuth();const loggedIn=Boolean(user?.id&&user?.walkin_buyer!==1);const [step,setStep]=useState(loggedIn?3:1);
  const [products,setProducts]=useState<Product[]>(initialProducts);const [selectedId,setSelectedId]=useState("");const [email,setEmail]=useState("");const [otp,setOtp]=useState("");const [quantity,setQuantity]=useState("");const [name,setName]=useState("");const [company,setCompany]=useState("");const [phone,setPhone]=useState("");const [description,setDescription]=useState("");const [verifiedId,setVerifiedId]=useState<string|number|null>(null);const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [message,setMessage]=useState("");

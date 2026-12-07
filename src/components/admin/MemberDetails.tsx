@@ -7,6 +7,7 @@ import { leadDate, leadText } from "@/lib/adminEnquiries";
 import { getAdminMemberData, type Member, type MemberKind } from "@/lib/adminMembers";
 import styles from "./catalog-master.module.css";
 import memberStyles from "./member-list.module.css";
+import MemberBuyerForm from "./MemberBuyerForm";
 
 type Field = [label: string, key: string, type?: string, required?: boolean];
 type Category = { category_name?: string; subcategory_name?: string; category_id?: number; subcategory_id?: number };
@@ -52,14 +53,14 @@ function FormField({ field: [label, key, type = "text", required], row }: { fiel
   const options = choices[key] ?? choices[type];
   return <div className={type === "textarea" ? "col-12" : "col-md-4"}>
     <label htmlFor={type === "category" ? undefined : key} className={`form-label ${required ? "required" : ""}`}>{label}</label>
-    {type === "category" ? <CategoryList row={row} /> : type === "textarea" ? <textarea readOnly id={key} className="form-control" rows={3} value={value} placeholder={label} /> :
+    {type === "category" ? <CategoryList row={row} /> : type === "textarea" ? <textarea id={key} className="form-control" rows={3} value={value} placeholder={label} /> :
       (options || type === "select") ? <select disabled id={key} value={value} className="form-select">
         <option value="">Select {label}</option>
         {(options ?? (value ? [[value, value]] : [])).map(([option, text]) => <option value={option} key={option}>{text}</option>)}
       </select> : type === "file" ? <>
         <input type="file" disabled id={key} className="form-control" />
         {leadText(row[`${key}_name`]) && <small>{leadText(row[`${key}_name`])}</small>}
-      </> : <input id={key} type={type} readOnly className="form-control" value={value} placeholder={label} />}
+      </> : <input id={key} type={type} className="form-control" value={value} placeholder={label} />}
   </div>;
 }
 
@@ -150,8 +151,8 @@ export default function MemberDetails({ kind, mode, id = "" }: { kind: MemberKin
       </ol></nav>
       <Link className="btn btn-primary" href={`/admin/${kind}`}>Back</Link>
     </div>
-    {mode === "add" ? <FormPreview row={{}} buyers={buyers} edit={false} /> : !record ? <p role="status">Loading...</p> :
+    {mode === "add" ? (buyers ? <MemberBuyerForm /> : <FormPreview row={{}} buyers={buyers} edit={false} />) : !record ? <p role="status">Loading...</p> :
       record.error || !record.row ? <p className="text-danger" role="alert">{record.error || "Member not found."}</p> :
-      mode === "profile" ? <Profile row={record.row} id={id} buyers={buyers} /> : <FormPreview row={record.row} buyers={buyers} edit />}
+      mode === "profile" ? <Profile row={record.row} id={id} buyers={buyers} /> : buyers ? <MemberBuyerForm key={id} id={id} initial={record.row} /> : <FormPreview row={record.row} buyers={buyers} edit />}
   </div>;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { apiFetch } from "@/lib/api";
+import { adminDashboardFetch as apiFetch } from "@/lib/adminDashboardFetch"; // BULK234_COOKIE_SCOPED_ADMIN_GATEWAY
 import styles from "./dashboard-sections.module.css";
 
 type ChartRow = { date?: string; [field: string]: unknown };
@@ -247,8 +247,12 @@ function DashboardStockChart({ config }: { config: (typeof chartConfigs)[number]
       setStatus("");
     }
 
-    void renderChart().catch(() => {
-      if (!controller.signal.aborted) setStatus("Chart could not be loaded.");
+    // React dev effect replay should not initiate an API request that will be canceled.
+    queueMicrotask(() => {
+      if (controller.signal.aborted) return;
+      void renderChart().catch(() => {
+        if (!controller.signal.aborted) setStatus("Chart could not be loaded.");
+      });
     });
     return () => {
       controller.abort();

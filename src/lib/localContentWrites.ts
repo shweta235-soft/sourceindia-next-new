@@ -1,7 +1,8 @@
 /** Bulk99: schema-compatible validated SQL operations; no schema migration. */
+import {productionWritesEnabled, productionAdminWriteGate} from '@/lib/sourceindiaProductionWrites';
 import {randomUUID} from 'node:crypto';
 export const CONTENT_WRITE_FLAG = 'LOCAL_ADMIN_CONTENT_WRITES_ENABLED';
-export function enabledContentWrites(){return process.env.LOCAL_ADMIN_CONTENT_WRITES_ENABLED === 'true';}
+export function enabledContentWrites(){return productionWritesEnabled()||process.env.LOCAL_ADMIN_CONTENT_WRITES_ENABLED === 'true';}
 export type KnowledgeInput={name:string;video_url:string;file_id:number;status:0|1};
 export type MenuInput={parent_id:number;name:string;link:string;is_show:0|1;status:0|1;type:1|2;position:number};
 function object(x:unknown):x is Record<string,unknown>{return !!x&&typeof x==='object'&&!Array.isArray(x);}

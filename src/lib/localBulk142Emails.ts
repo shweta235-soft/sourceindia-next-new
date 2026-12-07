@@ -2,6 +2,7 @@
  * Based on legacy/sourceindia-express/routes/emailsRoutes.js and controllers/emailsController.js.
  * Authorized write parity is deferred. Writes are isolated-QA-only, never live DB.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket,ResultSetHeader,PoolConnection} from 'mysql2/promise';
 import {randomUUID,timingSafeEqual} from 'node:crypto';
@@ -21,6 +22,8 @@ const asDetail=(r:EmailRow)=>({...r,message:asBytes(r.message)?.toString('utf8')
 const asServer=(r:EmailRow)=>({id:r.id,title:r.title,email_for:r.email_for,subject:r.subject,description:r.description,is_seller_direct:r.is_seller_direct,message:asBytes(r.message)?.toString('utf8')||null,status:Number(r.status)===1?'Active':'Inactive',created_at:r.created_at,updated_at:r.updated_at});
 
 export function emailsQaGate(req:NextRequest,env:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(env.NODE_ENV==='production'||env.SOURCEINDIA_EMAILS_QA_WRITES_ENABLED!=='1')return respond({message:'Email writes disabled.'},403);
  const name=env.DB_NAME??'',host=(env.DB_HOST??'').toLowerCase();
  if(!name||name!==env.SOURCEINDIA_EMAILS_QA_DB_NAME||!/(qa|test|sandbox)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host))return respond({message:'Isolated QA database required.'},403);

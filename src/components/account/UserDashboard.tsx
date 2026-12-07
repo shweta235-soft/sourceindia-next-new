@@ -90,11 +90,11 @@ export default function UserDashboard() {
       .then((data) => apply({ count: displayText(data.totalOpenEnquiries ?? 0) }))
       .catch(() => apply({ countFailed: true }));
     if (seller) {
-      void accountRead<{ data?: { message?: string } }>(`sellers/seller-message/${id}`, signal)
+      void accountRead<{ data?: { message?: string } }>(`sellers/me/message`, signal)
         .then((data) => apply({ message: displayText(data.data?.message).replace(/<[^>]*>/g, " ").trim() }))
         .catch(() => {});
     }
-    for (const [key, path] of [["products", "get-products"], ["companies", "get-seller-company"]] as const) {
+    if (!seller) for (const [key, path] of [["products", "get-products"], ["companies", "get-seller-company"]] as const) {
       void accountRead<{ data?: LeadRecord[] }>(`dashboard/${path}?userId=${id}`, signal)
         .then(({ data }) => { if (Array.isArray(data)) apply({ [key]: data }); })
         .catch(() => {});
@@ -126,7 +126,7 @@ export default function UserDashboard() {
       </div>
     </div></div>
     {!seller && <div className="mt-4"><MyEnquiriesTable key={id} /></div>}
-    <Recommendations items={current?.products ?? []} />
-    <Recommendations sellers items={current?.companies ?? []} />
+    {!seller && <Recommendations items={current?.products ?? []} />}
+    {!seller && <Recommendations sellers items={current?.companies ?? []} />}
   </>;
 }

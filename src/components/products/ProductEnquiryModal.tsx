@@ -10,7 +10,10 @@ type Props={product:ProductInfo;quantity?:string;unit?:string;onClose:()=>void};
 async function post(path:string,body:Record<string,unknown>){
  const base=nativeBrowserApiPath;
  if(!base)throw new Error("API URL is not configured");
- const response=await fetch(`${base}/${path}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const requiresAccount=path==="enquiries/store"||path==="enquiries/user-submit-enquiry";
+ const bearer=requiresAccount?window.localStorage.getItem("user_token"):null;
+ if(requiresAccount&&!bearer)throw new Error("Please verify your email or sign in before submitting");
+ const response=await fetch(`${base}/${path}`,{method:"POST",headers:{"Content-Type":"application/json",...(bearer?{Authorization:`Bearer ${bearer}`}:{})},body:JSON.stringify(body)});
  const result=await response.json().catch(()=>({}));
  if(!response.ok||result?.success===false)throw new Error(result?.message||result?.error||`Request failed (${response.status})`);
  return result;

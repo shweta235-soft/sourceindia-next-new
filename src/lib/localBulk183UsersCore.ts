@@ -3,6 +3,7 @@
  * OTP writes + registration run only against a loopback QA DB and a loopback SMTP sink.
  */
 import 'server-only';
+import {productionWritesEnabled} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection, RowDataPacket, ResultSetHeader} from 'mysql2/promise';
 import {createHmac,randomBytes,randomInt,randomUUID,timingSafeEqual} from 'node:crypto';
@@ -39,8 +40,8 @@ export async function body(req:NextRequest):Promise<Data|null>{
 }
 export function qaGate(req:NextRequest,{smtp=false,admin=false}:{smtp?:boolean;admin?:boolean}={}):Response|null{
  const name=(process.env.DB_NAME??'').trim(),host=(process.env.DB_HOST??'').trim().toLowerCase();
- if(process.env.NODE_ENV==='production'||process.env.BULK183_WRITES_ENABLED!=='1'||!name||process.env.BULK183_QA_DB_ACK!==name||
-   !/(?:^|[_-])(qa|test|sandbox)(?:[_-]|$)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host))
+ if(!productionWritesEnabled()&&(process.env.NODE_ENV==='production'||process.env.BULK183_WRITES_ENABLED!=='1'||!name||process.env.BULK183_QA_DB_ACK!==name||
+   !/(?:^|[_-])(qa|test|sandbox)(?:[_-]|$)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host)))
   return reply({message:'BULK183 mutations disabled outside isolated QA database'},403);
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('sec-fetch-site')==='cross-site')return reply({message:'Same-origin request required'},403);
  if(admin&&!readAdminSession(req.cookies.get(adminSessionCookie)?.value))return reply({message:'Admin session required'},401);
@@ -247,7 +248,8 @@ async function changePassword(req:NextRequest):Promise<Response>{
    await conn.rollback();return reply({message:'Old password is incorrect.'},401);
   }
   const hashed=await bcrypt.hash(next,10);
-  await sqlWrite(conn,'UPDATE users SET password=?,real_password=?,updated_at=NOW() WHERE user_id=?',[hashed,'',actor.id]);
+  const changed=await sqlWrite(conn,'UPDATE users SET password=?,real_password=?,updated_at=NOW() WHERE user_id=?',[hashed,'',actor.id]);
+  if(changed.affectedRows!==1)throw Error('Password update affected an unexpected number of rows');
   await conn.commit();return reply({message:'Password changed successfully.'});
  }catch(err){if(conn)try{await conn.rollback();}catch{}console.error('BULK183 password change',err instanceof Error?err.message:'unknown');return dataFail();}finally{conn?.release();}
 }

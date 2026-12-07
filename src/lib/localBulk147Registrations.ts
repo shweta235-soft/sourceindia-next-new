@@ -2,6 +2,7 @@
  * Original source: legacy/sourceindia-express/controllers/registrationsController.js
  * Writes are disabled against the original database; authorized QA parity is deferred.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket, PoolConnection} from 'mysql2/promise';
 import {timingSafeEqual} from 'node:crypto';
@@ -17,6 +18,8 @@ interface RegistrationRow extends RowDataPacket { id:number; category:string; na
 interface CountRow extends RowDataPacket { total:number; }
 
 function gate(req:NextRequest, env:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(env.NODE_ENV==='production'||env.SOURCEINDIA_REGISTRATIONS_QA_WRITES_ENABLED!=='1')return respond({message:'Registration writes disabled.'},403);
  const name=env.DB_NAME??'',host=(env.DB_HOST??'').toLowerCase();
  if(!name||name!==env.SOURCEINDIA_REGISTRATIONS_QA_DB_NAME||!/(qa|test|sandbox)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host))return respond({message:'Isolated QA database required.'},403);

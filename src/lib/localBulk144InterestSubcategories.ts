@@ -1,6 +1,7 @@
 /** BULK144: interest_sub_categories, 11 Express routes. GET parity checked against legacy;
  * authenticated writes intentionally restricted to a separately configured local QA database.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket, ResultSetHeader, PoolConnection} from 'mysql2/promise';
 import {randomUUID,timingSafeEqual} from 'node:crypto';
@@ -18,6 +19,8 @@ const join=`${table} LEFT JOIN interest_categories c ON c.interest_category_id=s
 type SubRow=RowDataPacket & {id:number; uuid:string; name:string; interest_category_id:number; status:number; created_at:string|null; updated_at:string|null; category_name?:string|null};
 
 export function interestSubcategoriesQaGate(req:NextRequest,env:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(env.NODE_ENV==='production'||env.SOURCEINDIA_INTEREST_SUBCATEGORIES_QA_WRITES_ENABLED!=='1')return reply({message:'Interest subcategory writes disabled.'},403);
  const name=env.DB_NAME??'',host=(env.DB_HOST??'').toLowerCase();
  if(!name||name!==env.SOURCEINDIA_INTEREST_SUBCATEGORIES_QA_DB_NAME||!/(qa|test|sandbox)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host))return reply({message:'Isolated local QA database required.'},403);

@@ -4,6 +4,7 @@
  * and password/remember_token credentials are NEVER returned. Anonymous GET parity is intentionally not offered.
  * Writes are compiled but disabled outside explicit isolated QA; authorized write parity is deferred.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket,ResultSetHeader,PoolConnection} from 'mysql2/promise';
 import {randomUUID,timingSafeEqual} from 'node:crypto';
@@ -36,6 +37,8 @@ export function subAdminReadGate(req:NextRequest,env:NodeJS.ProcessEnv=process.e
  return send({message:'Admin authentication required.'},401);
 }
 export function subAdminWriteGate(req:NextRequest,env:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(!qaDb(env)||env.SOURCEINDIA_SUBADMIN_QA_WRITES_ENABLED!=='1')return send({message:'Sub Admin writes disabled outside isolated QA.'},403);
  if(!originAllowed(req))return send({message:'Origin denied.'},403);
  if(!qaToken(req,env))return send({message:'QA authorization required.'},401);
@@ -64,7 +67,7 @@ async function transaction<T>(fn:(c:PoolConnection)=>Promise<T>):Promise<T>{
  const pool=db();if(!pool)throw Error('NO_DB');const c=await pool.getConnection();
  try{
   const [identity]=await c.query<RowDataPacket[]>('SELECT DATABASE() AS name');
-  if(identity[0]?.name!==process.env.SOURCEINDIA_SUBADMIN_QA_DB_NAME)throw Error('QA_DATABASE_MISMATCH');
+  if(identity[0]?.name!==(productionWritesEnabled()?process.env.DB_NAME:process.env.SOURCEINDIA_SUBADMIN_QA_DB_NAME))throw Error('QA_DATABASE_MISMATCH');
   await c.beginTransaction();
   try{const result=await fn(c);await c.commit();return result;}
   catch(e){await c.rollback();throw e;}
@@ -141,14 +144,15 @@ export async function createSubAdmin(req:NextRequest){
  const input=common(data),password=field(data.password,128);
  if(!input||!password||password.length<8)return send({message:'Invalid Sub Admin fields.'},400);
  const postcode=integer(data.postcode??0),state=integer(data.state??0),seller=integer(data.is_seller??0);
+ const country=data.country===undefined?'':typeof data.country==='string'&&data.country.length<=255?data.country:null;
  const address=data.address===undefined?'':typeof data.address==='string'&&data.address.length<=255?data.address:null;
  const about=data.about===undefined?'':typeof data.about==='string'&&data.about.length<=10000?data.about:null;
- if(postcode===null||state===null||seller===null||address===null||about===null)return send({message:'Invalid Sub Admin fields.'},400);
+ if(postcode===null||state===null||seller===null||country===null||address===null||about===null)return send({message:'Invalid Sub Admin fields.'},400);
  try{
   const hash=await bcrypt.hash(password,10);
   await transaction(async c=>{
-   await c.execute<ResultSetHeader>(`INSERT INTO admins (uuid,name,email,password,mobile,role,status,postcode,address,state,is_seller,about,created_at,updated_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,NOW(),NOW())`,[randomUUID(),input.name,input.email,hash,input.mobile,input.role,input.status,postcode,address,state,seller,about]);
+   await c.execute<ResultSetHeader>(`INSERT INTO admins (uuid,name,email,password,mobile,role,status,postcode,address,state,country,is_seller,about,created_at,updated_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,NOW(),NOW())`,[randomUUID(),input.name,input.email,hash,input.mobile,input.role,input.status,postcode,address,state,country,seller,about]);
   });
   return send({message:'Sub Admin created',subAdmin:{name:input.name,email:input.email,mobile:input.mobile,role:input.role,status:input.status}},201);
  }catch(e){return dbError(e);}

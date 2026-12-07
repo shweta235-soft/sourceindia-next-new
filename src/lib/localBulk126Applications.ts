@@ -2,6 +2,7 @@
  * GET endpoints mirror legacy response shapes. Writes are QA-only; file-bearing
  * writes and destructive filesystem operations remain deliberately disabled.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection,RowDataPacket,ResultSetHeader} from 'mysql2/promise';
 import {timingSafeEqual, randomUUID} from 'node:crypto';
@@ -60,6 +61,8 @@ export async function gridApplications(req:NextRequest):Promise<Response>{
 }
 /** Explicit isolated QA opt-in, denied on production even with credentials. */
 export function applicationsWriteGate(req:NextRequest,env:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(env.NODE_ENV==='production'||env.SOURCEINDIA_APPLICATION_WRITES_ENABLED!=='1')return json({message:'Application writes disabled.'},403);
  if(!['localhost','127.0.0.1','::1'].includes((env.DB_HOST??'').toLowerCase()))return json({message:'Isolated QA database required.'},403);
  const db=env.DB_NAME??'';

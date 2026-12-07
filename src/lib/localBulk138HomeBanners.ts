@@ -2,6 +2,7 @@
  * Source: legacy/sourceindia-express/controllers/homeBannerController.js.
  * Image-create/update/delete parity is not enabled against the original database.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket,ResultSetHeader,PoolConnection} from 'mysql2/promise';
 import {timingSafeEqual} from 'node:crypto';
@@ -20,6 +21,8 @@ const percent=(s:string)=>s.replace(/[\\%_]/g,'\\$&');
 function rowPublic(row:RowDataPacket){const {file_name,...rest}=row;return {...rest,file_name:file_name??null};}
 
 export function bannerQaGate(req:NextRequest,env:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(env.NODE_ENV==='production'||env.SOURCEINDIA_BANNERS_QA_WRITES_ENABLED!=='1')return json({message:'Home banner writes disabled.'},403);
  const db=env.DB_NAME??'',host=(env.DB_HOST??'').toLowerCase();
  if(!db||db!==env.SOURCEINDIA_BANNERS_QA_DB_NAME||!/(qa|test|sandbox)/i.test(db)||!['localhost','127.0.0.1','::1'].includes(host))return json({message:'Isolated QA database required.'},403);

@@ -1,5 +1,6 @@
 import {nativeAccountRequest} from "@/lib/localBulk222NativeAccount";
 import { validatePasswordChange, type PasswordFields } from "@/lib/accountPassword";
+import {resolveNativePasswordResponse} from "@/lib/accountPasswordResponse";
 
 function reply(status: number, message: string) {
   return Response.json({ success: status === 200, message }, {
@@ -42,16 +43,8 @@ export async function POST(request: Request) {
       if (timeout.aborted || request.signal.aborted) throw error;
       return null;
     });
-    const message = typeof result?.message === "string" ? result.message.trim().toLowerCase().replace(/[.!]$/, "") : "";
-    if (upstream.ok && result?.success !== false && !result?.error && (result?.success === true || message === "password changed successfully")) {
-      return reply(200, "Password changed successfully.");
-    }
-    if ((upstream.status === 400 || upstream.status === 401) && message === "old password is incorrect") {
-      return reply(422, "Old password is incorrect.");
-    }
-    if (upstream.status === 401 || upstream.status === 403) return reply(401, "Please sign in again.");
-    if (upstream.status === 429) return reply(429, "Too many attempts. Wait before trying again.");
-    return reply(502, "The password service did not confirm the change. Try signing in with your new password before retrying.");
+    const resolution = resolveNativePasswordResponse(upstream.status,result);
+    return reply(resolution.status,resolution.message);
   } catch {
     return timeout.aborted
       ? reply(504, "The password service took too long to respond. Try signing in with your new password before retrying.")

@@ -1,4 +1,5 @@
 "use client";
+import { lifecycleFetch } from "@/lib/lifecycleFetch";
 import Link from "next/link";import {usePathname,useRouter,useSearchParams} from "next/navigation";import {useEffect,useState,type FormEvent} from "react";
 import {useAuth} from "@/context/AuthContext";import {useSiteSettings,type MenuItem} from "@/context/SiteSettingsContext";import {assetUrl} from "@/lib/asset";import {apiFetch} from "@/lib/api";
 type Suggestion={name:string;url?:string};
@@ -9,7 +10,7 @@ export default function FrontHeader(){const router=useRouter(),pathname=usePathn
  useEffect(()=>{
   if(showLoggedIn){setAdminAuthenticated(false);return;}
   const controller=new AbortController();
-  fetch("/admin/session-status",{credentials:"same-origin",cache:"no-store",signal:controller.signal})
+  lifecycleFetch("/admin/session-status",{credentials:"same-origin",cache:"no-store",signal:controller.signal})
    .then(response=>response.ok?response.json():null)
    .then(data=>{if(!controller.signal.aborted)setAdminAuthenticated(data?.authenticated===true)})
    .catch(()=>{if(!controller.signal.aborted)setAdminAuthenticated(false)});

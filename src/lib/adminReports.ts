@@ -7,6 +7,7 @@ export const reportSources = {
   ] },
   products: { path: "products", listKey: "products", fields: ["title", "code", "article_number", "product_service"] },
   enquiries: { path: "enquiries", fields: ["enquiry_number", "category_name", "sub_category_name"] },
+  countries: { path: "location/countries", fields: ["id", "name"] },
   states: { path: "location/states/101", fields: ["id", "name"] },
   cities: { path: "location/cities", parent: true, fields: ["id", "name"] },
   categories: { path: "categories", fields: ["id", "name"] },

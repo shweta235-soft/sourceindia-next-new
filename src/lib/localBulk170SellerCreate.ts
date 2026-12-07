@@ -2,6 +2,7 @@
  * Uses single MySQL transaction for user/company/category/upload metadata.
  * Files written before commit are removed on rollback. No React files touched.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket,ResultSetHeader} from 'mysql2';
 import type {PoolConnection} from 'mysql2/promise';
@@ -26,7 +27,9 @@ const numeric=['status','is_approve','is_trading','elcina_member','featured_comp
 const extras=['password','categories','subcategory_ids'];
 const permitted=new Set([...filesAllowed,...userStrings,...companyStrings,...numeric,...extras]);
 const maxUpload=3*1024*1024;
-function qa(){const host=(process.env.DB_HOST??'').trim().toLowerCase(),db=(process.env.DB_NAME??'').trim();return process.env.NODE_ENV!=='production'&&process.env.BULK170_SELLER_WRITES_ENABLED==='true'&&process.env.BULK170_QA_DATA_ACK==='I_ACCEPT_QA_WRITES'&&['localhost','127.0.0.1','::1'].includes(host)&&/(^|[_-])(qa|test|sandbox)([_-]|$)/i.test(db);}
+function qa(){
+ if(productionWritesEnabled())return true;
+const host=(process.env.DB_HOST??'').trim().toLowerCase(),db=(process.env.DB_NAME??'').trim();return process.env.NODE_ENV!=='production'&&process.env.BULK170_SELLER_WRITES_ENABLED==='true'&&process.env.BULK170_QA_DATA_ACK==='I_ACCEPT_QA_WRITES'&&['localhost','127.0.0.1','::1'].includes(host)&&/(^|[_-])(qa|test|sandbox)([_-]|$)/i.test(db);}
 function uploadRoot(){const raw=process.env.BULK170_QA_UPLOAD_ROOT;if(!raw||!isAbsolute(raw))return null;const root=resolve(raw),cwd=resolve(process.cwd());if(!root.split(/[\\/]/).filter(Boolean).some(x=>/^(qa|test|sandbox)(?:[-_].*)?$/i.test(x)))return null;if(root.length<12||root===resolve('/')||root===cwd||root===resolve(cwd,'public')||root===resolve(cwd,'upload')||root.startsWith(resolve(cwd,'public')+sep)||root.startsWith(resolve(cwd,'upload')+sep))return null;return root;}
 function ids(input:unknown):number[]|null{if(input===undefined||input===null||input==='')return [];if(typeof input!=='string'||input.length>4000)return null;const values=input.split(',').map(v=>v.trim());if(values.length>100||values.some(v=>intId(v)===null))return null;return [...new Set(values.map(Number))];}
 async function requestBody(req:NextRequest):Promise<{data:Record<string,unknown>,files:Record<string,File>}|null>{

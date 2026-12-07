@@ -2,6 +2,7 @@
  * Intentional safety deviations: authenticated admin, same-origin, deny production/remote DB,
  * and no delete/update of unowned product media. No stub handlers.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import 'server-only';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection,RowDataPacket,ResultSetHeader} from 'mysql2/promise';
@@ -23,6 +24,8 @@ const exec=async(c:PoolConnection,s:string,a:V[]=[]):Promise<ResultSetHeader>=>{
 const unavailable=()=>respond({message:'Local QA database unavailable'},503);
 const error=(err:unknown)=>{console.error('BULK189 product operation failed',err instanceof Error?err.message:'Unknown');return respond({message:'Product service error'},500);};
 export function guard(req:NextRequest,mail=false):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  const name=(process.env.DB_NAME??'').trim(),host=(process.env.DB_HOST??'').trim().toLowerCase();
  if(process.env.NODE_ENV==='production'||process.env.BULK189_WRITES_ENABLED!=='1'||process.env.BULK189_QA_DB_ACK!==name||!/(?:^|[-_])(qa|test|sandbox)(?:[-_]|$)/i.test(name)||!['127.0.0.1','localhost','::1'].includes(host))return respond({message:'BULK189 mutations disabled outside isolated QA database'},403);
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('sec-fetch-site')==='cross-site')return respond({message:'Same-origin request required'},403);
@@ -35,15 +38,18 @@ async function json(req:NextRequest):Promise<Record<string,unknown>|null>{
  try{const b:unknown=await req.json();return b&&typeof b==='object'&&!Array.isArray(b)?b as Record<string,unknown>:null;}catch{return null;}
 }
 function qaRoot():string|null{
- const raw=(process.env.BULK189_QA_UPLOAD_ROOT??'').trim();if(!isAbsolute(raw))return null;
+ const raw=(productionWritesEnabled()?process.env.SOURCEINDIA_UPLOAD_ROOT:process.env.BULK189_QA_UPLOAD_ROOT)?.trim()??'';
+ if(!raw||!isAbsolute(raw))return null;
  const root=resolve(raw),project=resolve(process.cwd());
- if(root.length<12||root===project||root.startsWith(project+sep)||!root.split(/[\\/]/).some(part=>/^(qa|test|sandbox)([-_].*)?$/i.test(part)))return null;
+ if(root.length<12||root===project||root.startsWith(project+sep)||root===resolve('/'))return null;
+ if(!productionWritesEnabled()&&!root.split(/[\\/]/).some(part=>/^(qa|test|sandbox)([-_].*)?$/i.test(part)))return null;
  return root;
 }
 type Upload={name:string;data:Buffer;destination:string;filePath:string};
 async function imageParts(form:FormData,limit=10):Promise<Upload[]>{
- const root=qaRoot();if(!root)throw Error('Isolated QA upload root required');
  const all=form.getAll('files');if(all.length>limit)throw Error('Too many image files');
+ if(!all.length)return [];
+ const root=qaRoot();if(!root)throw Error('Upload storage is not configured (SOURCEINDIA_UPLOAD_ROOT).');
  const result:Upload[]=[];
  for(const entry of all){if(!(entry instanceof File))throw Error('Invalid image upload');
   if(entry.size<1||entry.size>5*1024*1024)throw Error('Image must be 1 byte–5 MB');

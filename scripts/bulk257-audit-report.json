@@ -1,0 +1,352 @@
+{
+  "summary": {
+    "routeFiles": 821,
+    "writeRouteFiles": 338,
+    "sourceFilesScanned": 462,
+    "literalApiCalls": 36,
+    "dynamicApiCalls": 71,
+    "missingRouteCalls": 0,
+    "methodMismatches": 0,
+    "disabledFocusButtons": 48
+  },
+  "features": [
+    {
+      "name": "Product",
+      "uiPresent": true,
+      "routes": [
+        {
+          "path": "/admin/product-write",
+          "exists": true
+        },
+        {
+          "path": "/admin/product-actions",
+          "exists": true
+        },
+        {
+          "path": "/v2/api/products",
+          "exists": true
+        }
+      ],
+      "unwiredControls": 0
+    },
+    {
+      "name": "Sub Admin",
+      "uiPresent": true,
+      "routes": [
+        {
+          "path": "/admin/management-write",
+          "exists": true
+        },
+        {
+          "path": "/v2/api/sub_admin",
+          "exists": true
+        }
+      ],
+      "unwiredControls": 0
+    },
+    {
+      "name": "Buyer",
+      "uiPresent": true,
+      "routes": [
+        {
+          "path": "/admin/buyer-write",
+          "exists": true
+        },
+        {
+          "path": "/v2/api/buyers",
+          "exists": true
+        }
+      ],
+      "unwiredControls": 0
+    },
+    {
+      "name": "Profile",
+      "uiPresent": true,
+      "routes": [
+        {
+          "path": "/v2/api/signup/update-profile",
+          "exists": true
+        },
+        {
+          "path": "/v2/api/users/update-profile",
+          "exists": true
+        }
+      ],
+      "unwiredControls": 0
+    },
+    {
+      "name": "Password",
+      "uiPresent": true,
+      "routes": [
+        {
+          "path": "/api/account/change-password",
+          "exists": true
+        },
+        {
+          "path": "/v2/api/signup/change-password",
+          "exists": true
+        }
+      ],
+      "unwiredControls": 0
+    },
+    {
+      "name": "SEO",
+      "uiPresent": true,
+      "routes": [
+        {
+          "path": "/v2/api/seo_pages",
+          "exists": true
+        }
+      ],
+      "unwiredControls": 2
+    }
+  ],
+  "findings": [],
+  "disabled": [
+    {
+      "file": "src/components/admin/AdminContentMaster.tsx",
+      "line": 134,
+      "preview": "<button className=\"btn btn-sm btn-primary\" type=\"submit\" disabled>{row ? \"Update\" : \"Save\"}</button> </div> </form>; } function CategoryEditDialog({ row, close }: { row: "
+    },
+    {
+      "file": "src/components/admin/AdminContentMaster.tsx",
+      "line": 294,
+      "preview": "<button className=\"btn btn-sm btn-danger\" type=\"button\" disabled> <i className=\"bx bx-trash me-1\" aria-hidden=\"true\" />Delete Selected </button>} {config.deletedRoute &&"
+    },
+    {
+      "file": "src/components/admin/AdminContentMaster.tsx",
+      "line": 362,
+      "preview": "<button type=\"button\" className=\"dropdown-item\" disabled><i className=\"bx bx-windows me-2\" />Restore</button></li> : <li><button type=\"button\" className=\"dropdow"
+    },
+    {
+      "file": "src/components/admin/AdminContentMaster.tsx",
+      "line": 364,
+      "preview": "<button type=\"button\" className=\"dropdown-item text-danger\" disabled><i className=\"bx bx-trash me-2\" />Delete</button></li> </ul> </div></td> "
+    },
+    {
+      "file": "src/components/admin/AdminEmailForm.tsx",
+      "line": 78,
+      "preview": "<button className=\"btn btn-primary btn-sm px-5\" type=\"submit\" disabled>{emailID ? \"Update Email\" : \"Save Email\"}</button> </div> </form>} </div></div> </div></div> </>; }"
+    },
+    {
+      "file": "src/components/admin/AdminEmailList.tsx",
+      "line": 34,
+      "preview": "<button className={`btn ${action === \"Delete\" ? \"btn-danger\" : \"btn-primary\"}`} type=\"button\" disabled>{action}</button> </div> </div></div> </dialog>; } const displayedF"
+    },
+    {
+      "file": "src/components/admin/AdminEnquiryDetail.tsx",
+      "line": 158,
+      "preview": "<button type=\"button\" className=\"btn btn-success\" disabled>Approve</button> <button type=\"button\" className=\"btn btn-danger\" disabled>Delete</button> {previous && <Link c"
+    },
+    {
+      "file": "src/components/admin/AdminEnquiryDetail.tsx",
+      "line": 159,
+      "preview": "<button type=\"button\" className=\"btn btn-danger\" disabled>Delete</button> {previous && <Link className=\"btn btn-secondary\" href={detailHref(previous)}><i className=\"bx bx"
+    },
+    {
+      "file": "src/components/admin/AdminEnquiryList.tsx",
+      "line": 143,
+      "preview": "<button className=\"dropdown-item\" type=\"button\" disabled><i className=\"bx bx-windows me-2\" />Restore</button></li>} <li><button className=\"dropdown-item text-danger\" type"
+    },
+    {
+      "file": "src/components/admin/AdminEnquiryList.tsx",
+      "line": 144,
+      "preview": "<button className=\"dropdown-item text-danger\" type=\"button\" disabled><i className=\"bx bx-trash me-2\" />Delete</button></li> {open && !deleted && <> <li><button className="
+    },
+    {
+      "file": "src/components/admin/AdminEnquiryList.tsx",
+      "line": 146,
+      "preview": "<button className=\"dropdown-item\" type=\"button\" disabled><i className=\"bx bx-envelope me-2\" />Mail</button></li> <li><Link className=\"dropdown-item\" href={`/admin/open-en"
+    },
+    {
+      "file": "src/components/admin/AdminEnquiryList.tsx",
+      "line": 274,
+      "preview": "<button className=\"btn btn-sm btn-danger\" type=\"button\" disabled><i className=\"bx bx-trash me-1\" />Delete Selected</button>} <Link className=\"btn btn-sm btn-primary\" href"
+    },
+    {
+      "file": "src/components/admin/AdminEnquiryList.tsx",
+      "line": 360,
+      "preview": "<button className=\"btn btn-sm btn-success\" type=\"button\" disabled>Approve</button></td>} {!buyer && <td><RowActions row={row} open={open} deleted={deleted} /></td>} </tr>"
+    },
+    {
+      "file": "src/components/admin/AdminLegalPage.tsx",
+      "line": 53,
+      "preview": "<button type=\"submit\" className=\"btn btn-primary\" disabled>Update</button> </form>} </div></div> </div>; } "
+    },
+    {
+      "file": "src/components/admin/AdminMailHistoryDetails.tsx",
+      "line": 45,
+      "preview": "<button className=\"btn btn-sm btn-outline-success\" type=\"button\" aria-label=\"Resend email\" disabled> <i className=\"bx bx-mail-send\" aria-hidden=\"true\" /> </button>} </div"
+    },
+    {
+      "file": "src/components/admin/AdminMailHistoryDetails.tsx",
+      "line": 68,
+      "preview": "<button className=\"btn btn-sm btn-outline-danger\" type=\"button\" disabled>Resend Failed</button>} </div> </div> </div></div></div> <MailHistoryCounters values={summary} />"
+    },
+    {
+      "file": "src/components/admin/AdminMenuSettings.tsx",
+      "line": 69,
+      "preview": "<button type=\"button\" className={`btn btn-sm btn-success${adding ? \"\" : \" me-2\"}`} aria-label={`Save ${prefix.toLowerCase()}`} disabled> <i className={`bx bx-save${adding"
+    },
+    {
+      "file": "src/components/admin/AdminMenuSettings.tsx",
+      "line": 161,
+      "preview": "<button type=\"button\" className=\"btn btn-danger\" disabled>Delete</button> </div> </>}</MenuDialog>} </>; } export default function AdminMenuSettings({ kind }: { kind: Men"
+    },
+    {
+      "file": "src/components/admin/AdminSeoPages.tsx",
+      "line": 93,
+      "preview": "<button type=\"submit\" className=\"btn btn-primary btn-sm\" disabled>{row ? \"Update\" : \"Save\"}</button> </div> </form>; } const metadataColumns = [ [\"title\", \"Title\"], [\"slu"
+    },
+    {
+      "file": "src/components/admin/AdminSeoPages.tsx",
+      "line": 151,
+      "preview": "<button type=\"button\" className=\"dropdown-item text-danger\" disabled> <i className=\"bx bx-trash me-2\" aria-hidden=\"true\" />Delete </button></li> </ul> </div> }, ]; re"
+    },
+    {
+      "file": "src/components/admin/AdminSettings.tsx",
+      "line": 153,
+      "preview": "<button type=\"submit\" className=\"btn btn-primary btn-sm px-4\" disabled>Update</button> </div> </form> </>} </div> ))} "
+    },
+    {
+      "file": "src/components/admin/AdminSubmissionList.tsx",
+      "line": 73,
+      "preview": "<button type=\"button\" className={`btn ${deleting ? \"btn-danger\" : \"btn-warning\"}`} disabled>{changingStatus ? \"Yes, Change\" : action}</button> </div> </div></div> </dialo"
+    },
+    {
+      "file": "src/components/admin/AdminSupport.tsx",
+      "line": 113,
+      "preview": "<button type=\"submit\" className=\"btn btn-primary btn-sm\" disabled>{editing ? \"Update\" : \"Save\"}</button> </div> </div> </form>; } export default function AdminSupport({ k"
+    },
+    {
+      "file": "src/components/admin/AdminTicketDetail.tsx",
+      "line": 85,
+      "preview": "<button className=\"btn btn-primary\" type=\"submit\" disabled>Post</button> </form> </div></div> <h5 className=\"text-dark mb-3\">Conversation</h5> {rep"
+    },
+    {
+      "file": "src/components/admin/AdminUserHistory.tsx",
+      "line": 39,
+      "preview": "<button type=\"button\" className=\"btn btn-warning\" disabled>Yes, Change</button> </div> </div></div> </dialog>; } function CompanyInfo({ row }: { row: LeadRecord }) { cons"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 202,
+      "preview": "<button type=\"submit\" className=\"btn btn-primary\" disabled>{row ? \"Update\" : \"Save\"}</button> <button type=\"button\" className=\"btn btn-secondary\" onClick={reset}>Cancel</"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 344,
+      "preview": "<button className=\"btn btn-sm btn-danger\" type=\"button\" disabled><i className=\"bx bx-trash me-1\" aria-hidden=\"true\" />Delete Selected</button>} {master.deletedRoute && <L"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 440,
+      "preview": "<button className=\"btn btn-sm btn-success\" aria-label=\"Import item sub categories\" type=\"button\" disabled><i className=\"bx bx-upload\" /></button>} <div className=\"dropdow"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 447,
+      "preview": "<button className=\"dropdown-item\" type=\"button\" disabled><i className={`bx ${deleted ? \"bx-undo\" : \"bx-trash\"} me-2`} />{deleted ? \"Restore\" : \"Delete\"}</button></li> "
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 448,
+      "preview": "<button className=\"dropdown-item text-danger\" type=\"button\" disabled><i className=\"bx bx-trash me-2\" />Delete</button></li>} </ul> </div> "
+    },
+    {
+      "file": "src/components/admin/CircularDeleteDialog.tsx",
+      "line": 24,
+      "preview": "<button className=\"btn btn-danger\" type=\"button\" disabled>{bulk ? \"Delete Selected\" : \"Delete\"}</button> </div> </div></div> </dialog>; } "
+    },
+    {
+      "file": "src/components/admin/EmailCircularDetails.tsx",
+      "line": 31,
+      "preview": "<button className=\"btn btn-primary btn-sm\" type=\"button\" disabled>Resend</button> }, ]; export default function EmailCircularDetails({ circularID }: { circularID: string "
+    },
+    {
+      "file": "src/components/admin/EmailCircularForm.tsx",
+      "line": 107,
+      "preview": "<button type=\"submit\" className=\"btn btn-sm btn-primary px-4 mt-3\" disabled> {circularID ? \"Update\" : \"Save\"} </button></div> </form>} {confirm && <CircularDeleteDialog i"
+    },
+    {
+      "file": "src/components/admin/MemberDetails.tsx",
+      "line": 81,
+      "preview": "<button disabled type=\"button\" className=\"btn btn-primary\">{button}</button></div>} </div></div> </section>)} </>; } function Profile({ row, buyers, id }: { row: Member; "
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 58,
+      "preview": "<button className={`dropdown-item ${name === \"Delete\" ? \"text-danger\" : \"\"}`} type=\"button\" disabled>{icons(symbol)} {name}</button></li>; const login = disabled(\"Login\","
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 193,
+      "preview": "<button type=\"button\" className=\"badge bg-dark rounded-pill p-2 border-0\" disabled aria-label=\"View decline reason\">{icons(\"bx-question-mark\")}</button> : <div className="
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 194,
+      "preview": "<button type=\"button\" className=\"badge bg-success py-2 border-0\" disabled aria-label=\"Accept\">{icons(\"bx-check\")}</button><button type=\"button\" className=\"badge bg-danger"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 194,
+      "preview": "<button type=\"button\" className=\"badge bg-danger py-2 border-0\" disabled aria-label=\"Decline\">{icons(\"bx-x\")}</button></div> }); columns.push( { key: \"organization_name\","
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 257,
+      "preview": "<button type=\"button\" className=\"btn btn-sm btn-primary\" disabled>{buyer ? \"Mail to Selected User\" : \"Selected Mail\"}</button>} {((buyer && !deleted) || showSelectedMail)"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 258,
+      "preview": "<button type=\"button\" className=\"btn btn-sm btn-primary\" disabled>All Mail</button>} <button type=\"button\" className=\"btn btn-sm btn-primary\" disabled={loading || exporti"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 261,
+      "preview": "<button type=\"button\" className=\"btn btn-sm btn-danger\" disabled>{icons(\"bx-trash\")} Delete Selected</button> <Link className=\"btn btn-primary\" href={`/admin/add_${profil"
+    },
+    {
+      "file": "src/components/admin/MembershipPlanForm.tsx",
+      "line": 81,
+      "preview": "<button type=\"submit\" className=\"btn btn-primary btn-sm\" disabled>{planID ? \"Update\" : \"Save\"}</button> </div> </form>} </div> </div></div> </dialog>; } "
+    },
+    {
+      "file": "src/components/admin/ProductKeywords.tsx",
+      "line": 60,
+      "preview": "<button type=\"submit\" className=\"btn btn-sm btn-primary\" disabled>Save</button> </div> </form> </div>; } function KeywordList({ category, add, close }: { category: Subcat"
+    },
+    {
+      "file": "src/components/admin/ProductKeywords.tsx",
+      "line": 90,
+      "preview": "<button type=\"button\" className=\"btn btn-sm btn-success\" disabled><i className=\"bx bx-upload me-1\" aria-hidden=\"true\" />Import Keywords</button> </div> <input className={"
+    },
+    {
+      "file": "src/components/admin/ProductKeywords.tsx",
+      "line": 108,
+      "preview": "<button type=\"button\" className=\"btn btn-sm btn-success me-1\" aria-label=\"Save keyword\" disabled><i className=\"bx bx-check\" aria-hidden=\"true\" /></button> <button type=\"b"
+    },
+    {
+      "file": "src/components/admin/ProductKeywords.tsx",
+      "line": 111,
+      "preview": "<button type=\"button\" className=\"btn btn-sm text-danger\" aria-label=\"Delete keyword\" disabled> <i className=\"bx bx-trash\" aria-hidden=\"true\" /></button>}</>}</td> </tr>; "
+    },
+    {
+      "file": "src/components/admin/ProductKeywords.tsx",
+      "line": 188,
+      "preview": "<button type=\"button\" className=\"btn btn-sm btn-danger\" disabled><i className=\"bx bx-trash me-1\" aria-hidden=\"true\" />Delete Selected</button> </div> </div> {exportError "
+    },
+    {
+      "file": "src/components/admin/SupportDialog.tsx",
+      "line": 31,
+      "preview": "<button type=\"button\" className={`btn btn-sm ${deleting ? \"btn-danger\" : \"btn-warning\"}`} disabled> {deleting ? \"Delete\" : \"Yes\"} </button> </div> </div> </div> </dialog>"
+    }
+  ],
+  "notes": [
+    "Static literal-call analysis; dynamic URLs and indirection cannot be verified.",
+    "Disabled controls are wiring gaps, not necessarily backend errors.",
+    "No HTTP requests or database writes were executed."
+  ]
+}

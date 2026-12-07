@@ -1,5 +1,6 @@
 /** BULK145: newsletter circulars, ten Express methods. Reads use original tables;
  * writes require isolated QA database/storage and never send mail. */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket,PoolConnection,ResultSetHeader} from 'mysql2/promise';
 import {randomUUID,timingSafeEqual} from 'node:crypto';
@@ -20,6 +21,8 @@ type NewsletterRow=RowDataPacket&{id:number;attachment:string|null;user_category
 
 function qaStorage(env:NodeJS.ProcessEnv=process.env){const input=env.SOURCEINDIA_NEWSLETTERS_QA_STORAGE_ROOT;if(!input||!isAbsolute(input))return null;const dir=resolve(input);if(!/(^|[\\/])(qa|test|sandbox)([\\/]|$)/i.test(dir))return null;const cwd=process.cwd();if([cwd,resolve(cwd,'public'),resolve(cwd,'upload')].includes(dir))return null;return dir;}
 export function newslettersQaGate(req:NextRequest,env:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(env.NODE_ENV==='production'||env.SOURCEINDIA_NEWSLETTERS_QA_WRITES_ENABLED!=='1')return respond({message:'Newsletter writes disabled.'},403);
  const name=env.DB_NAME??'',host=(env.DB_HOST??'').toLowerCase();
  if(!name||name!==env.SOURCEINDIA_NEWSLETTERS_QA_DB_NAME||!/(qa|test|sandbox)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host)||!qaStorage(env))return respond({message:'Isolated local QA database and storage required.'},403);

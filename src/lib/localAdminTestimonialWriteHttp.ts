@@ -1,3 +1,4 @@
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {Pool,RowDataPacket} from 'mysql2/promise';
 import {adminFaqResponse,adminFaqSameOrigin,authorizedAdminFaq} from '@/lib/localAdminFaqAuth';
@@ -6,7 +7,7 @@ import {TESTIMONIAL_IMAGE_EXISTS} from '@/lib/localAdminTestimonialWrite';
 export function denyTestimonialWrite(req:NextRequest):Response|null {
   if(!authorizedAdminFaq(req))return adminFaqResponse({message:'Admin session required.'},401);
   if(!adminFaqSameOrigin(req))return adminFaqResponse({message:'Request origin is not allowed.'},403);
-  if(process.env.LOCAL_ADMIN_TESTIMONIAL_WRITES_ENABLED!=='true')return adminFaqResponse({message:'Testimonial write operations disabled.'},503);
+  if((!productionWritesEnabled()&&process.env.LOCAL_ADMIN_TESTIMONIAL_WRITES_ENABLED!=='true'))return adminFaqResponse({message:'Testimonial write operations disabled.'},503);
   return null;
 }
 export async function readTestimonialBody(req:NextRequest):Promise<unknown>{

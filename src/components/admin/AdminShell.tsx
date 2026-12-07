@@ -62,6 +62,7 @@ export default function AdminShell({children, expires}:{children:React.ReactNode
     </div>
    </header>
    <main className={styles.content}>{children}</main>
+   <footer className={styles.adminFooter}><p className="mb-0">Copyright © 2026. All right reserved.</p></footer>
   </div>
  </div>;
 }

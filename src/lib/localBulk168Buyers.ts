@@ -199,11 +199,15 @@ export async function bulk168Read(req:NextRequest,which:Read,rawId?:string):Prom
    return json({data:[...grouped.values()]});
   }
   if(which==='chart'){
-   if(!paramPlan(req,['startDate','endDate']))return error(400,'Invalid query.');
+   // BULK233_AUTO_BUYER_CHART_COMPAT: align the chart query contract with Seller ALLACTIVE.
+    if(!paramPlan(req,['startDate','endDate','type']))return error(400,'Invalid query.');
+    const chartType=q.get('type');if(chartType!==null&&chartType!=='ALLACTIVE')return error(400,'Invalid chart type.');
    const [earliest]=await db.query<RowDataPacket[]>(`SELECT DATE_FORMAT(MIN(created_at),'%Y-%m-%d') AS first FROM users WHERE is_seller=0`);
-   const today=istToday(),start=q.get('startDate')?day(q.get('startDate')):(earliest[0]?.first??addDays(today,-365));
+   let today=istToday(),start=q.get('startDate')?day(q.get('startDate')):(earliest[0]?.first??addDays(today,-365));
    const end=q.get('endDate')?day(q.get('endDate')):today;
-   if(!start||!end||start>end||(new Date(end+'T00:00:00Z').getTime()-new Date(start+'T00:00:00Z').getTime())/86400000>3660)return error(400,'Invalid chart date range (max 10 years).');
+   // BULK233_BUYER_DEFAULT_DATE_AST: bound only implicit history; preserve explicit dates.
+    if(!q.has('startDate') && start && end){const minStart=addDays(end,-365);if(start<minStart)start=minStart;}
+    if(!start||!end||start>end||(new Date(end+'T00:00:00Z').getTime()-new Date(start+'T00:00:00Z').getTime())/86400000>3660)return error(400,'Invalid chart date range (max 10 years).');
    const [rows]=await db.query<RowDataPacket[]>(`SELECT DATE_FORMAT(created_at,'%Y-%m-%d') AS date,
     SUM(status=1 AND is_delete=0 AND is_approve=1) AS Active,
     SUM(status=0 AND is_delete=0) AS Inactive,
@@ -215,7 +219,7 @@ export async function bulk168Read(req:NextRequest,which:Read,rawId?:string):Prom
     const r:RowDataPacket=m.get(d)??({} as RowDataPacket);const Active=Number(r.Active??0),Inactive=Number(r.Inactive??0),NotApproved=Number(r.NotApproved??0),Deleted=Number(r.Deleted??0);
     result.push({date:d,Active,Inactive,NotApproved,Deleted,Total:Active+Inactive+NotApproved+Deleted});
    }
-   return json(result);
+   return json(chartType==='ALLACTIVE'?result.map(x=>({date:x.date,value:x.Total,volume:x.Total})):result);
   }
   return error(404,'No matching route.');
  }catch{ return error(503,'Buyer data unavailable.'); }

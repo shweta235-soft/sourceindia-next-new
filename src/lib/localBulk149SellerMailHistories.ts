@@ -3,6 +3,7 @@
  * Real recipients, production writes and tracking side effects stay disabled.
  * QA-only outbound email is restricted to a loopback SMTP capture server.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket,ResultSetHeader,PoolConnection} from 'mysql2/promise';
 import {timingSafeEqual,randomBytes} from 'node:crypto';
@@ -112,6 +113,8 @@ export async function sellerMailDetails(req:NextRequest,mailCode:string){
 /** Real production database is not write-authorized; a separate QA database and token are mandatory. */
 function qaDatabase(env:NodeJS.ProcessEnv=process.env){const name=env.DB_NAME??'',host=(env.DB_HOST??'').toLowerCase();return env.NODE_ENV!=='production'&&env.SOURCEINDIA_SELLER_MAIL_QA_WRITES_ENABLED==='1'&&name.length>0&&name===env.SOURCEINDIA_SELLER_MAIL_QA_DB_NAME&&/(qa|test|sandbox)/i.test(name)&&['localhost','127.0.0.1','::1'].includes(host);}
 export function sellerMailQaGate(req:NextRequest,env:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(!qaDatabase(env))return response({message:'Seller mail history writes disabled.'},403);
  const secret=env.SOURCEINDIA_SELLER_MAIL_QA_TOKEN??'',header=req.headers.get('authorization')??'',token=header.startsWith('Bearer ')?header.slice(7):'';
  if(secret.length<32||Buffer.byteLength(secret)!==Buffer.byteLength(token)||!timingSafeEqual(Buffer.from(secret),Buffer.from(token)))return response({message:'QA authorization required.'},401);

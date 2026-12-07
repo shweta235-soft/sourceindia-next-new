@@ -219,7 +219,7 @@ export async function getGrid(req:Request,kind:GridKind):Promise<Response> {
   const db=localAccountDatabase();if(!db)return unavailable();
   const alias=kind==='activity'?'a':kind==='core'?'ca':'f';
   const from=kind==='activity'?'FROM activities a LEFT JOIN core_activities ca ON ca.core_activity_id=a.coreactivity':
-    kind==='core'?'FROM core_activities ca LEFT JOIN colors cl ON cl.color_id=ca.color LEFT JOIN upload_images ui ON ui.upload_image_id=ca.file_id':
+    kind==='core'?'FROM core_activities ca LEFT JOIN colors cl ON cl.color_id=CAST(ca.color AS UNSIGNED) LEFT JOIN upload_images ui ON ui.upload_image_id=ca.file_id':
     'FROM faqcategories f';
   const where=kind==='faq'?'':'WHERE '+alias+'.is_delete=?';
   const args:(number|string|Date)[]=kind==='faq'?[]:[grid.deleted];

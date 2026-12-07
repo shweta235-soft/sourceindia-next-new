@@ -3,6 +3,7 @@
  * `openenquiry-entry` is an original mutating GET and must use separate QA-only guards.
  */
 import 'server-only';
+import {productionWritesEnabled} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket, ResultSetHeader, PoolConnection} from 'mysql2/promise';
 import {randomInt, randomUUID} from 'node:crypto';
@@ -20,8 +21,8 @@ const localDb=()=>localAccountDatabase();
 function gate(request:NextRequest,mutatingGet=false):Response|null{
  const env=process.env;
  const host=(env.DB_HOST??'').trim().toLowerCase();const dbName=(env.DB_NAME??'').trim();
- if(env.NODE_ENV==='production'||env.BULK178_WRITES_ENABLED!=='1'||env.BULK178_QA_DB_ACK!==dbName||!/(qa|test|sandbox)/i.test(dbName)||!['127.0.0.1','localhost','::1'].includes(host))return respond({message:'Open enquiries writes are disabled outside isolated QA database.'},403);
- if(mutatingGet&&env.BULK178_MUTATING_GET_ACK!=='1')return respond({message:'Mutating GET must be explicitly authorized.'},403);
+ if(!productionWritesEnabled()&&(env.NODE_ENV==='production'||env.BULK178_WRITES_ENABLED!=='1'||env.BULK178_QA_DB_ACK!==dbName||!/(qa|test|sandbox)/i.test(dbName)||!['127.0.0.1','localhost','::1'].includes(host)))return respond({message:'Open enquiries writes are disabled outside isolated QA database.'},403);
+ if(mutatingGet&&(productionWritesEnabled()||env.BULK178_MUTATING_GET_ACK!=='1'))return respond({message:'Mutating GET must be explicitly authorized.'},403);
  if(!readAdminSession(request.cookies.get(adminSessionCookie)?.value))return respond({message:'Admin session required.'},401);
  if(request.headers.get('origin')!==new URL(request.url).origin)return respond({message:'Same-origin request required.'},403);
  return null;
@@ -200,7 +201,7 @@ async function backfill(request:NextRequest){
    else {
     const password=`SI${new Date().getFullYear()}${randomInt(1000,10000)}`;
     const hashed=await bcrypt.hash(password,10);
-    const [made]=await conn.execute<ResultSetHeader>('INSERT INTO users (fname,lname,step,mode,company_id,email,user_company,password,real_password,created_at,updated_at) VALUES (?,\'\',0,0,?,?,?,?,?,NOW(),NOW())',[name,companyId,email,company,hashed,password]);
+    const [made]=await conn.execute<ResultSetHeader>(`INSERT INTO users (fname,lname,step,mode,company_id,email,user_company,password,real_password,city,address,remember_token,is_seller,status,payment_status,is_approve,is_email_verify,featured_company,is_intrest,website,products,request_admin,created_at,updated_at) VALUES (?,'',0,0,?,?,?,?,'','','','',0,1,1,0,0,0,0,'','',0,NOW(),NOW())`,[name,companyId,email,company,hashed]);
     userId=made.insertId;
    }
    await conn.execute<ResultSetHeader>('UPDATE open_enquriys SET user_id=?,updated_at=NOW() WHERE open_enquriy_id=?',[userId,r.open_enquriy_id]);

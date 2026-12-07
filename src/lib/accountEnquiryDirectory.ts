@@ -1,3 +1,4 @@
+import { lifecycleFetch } from "@/lib/lifecycleFetch";
 import { accountFlag } from "./userDashboard";
 
 export function canBrowseOpenEnquiries(user: Record<string, unknown>) {
@@ -16,7 +17,7 @@ export function canReadConnects(user: Record<string, unknown>) {
 export async function readEnquiryDirectory<T>(query: URLSearchParams, signal: AbortSignal): Promise<T> {
   const token = localStorage.getItem("user_token");
   if (!token) throw new Error("Please sign in again.");
-  const response = await fetch(`/api/account/enquiry-directory?${query}`, {
+  const response = await lifecycleFetch(`/api/account/enquiry-directory?${query}`, {
     cache: "no-store", signal, headers: { Authorization: `Bearer ${token}` },
   });
   const body = await response.json().catch(() => null);

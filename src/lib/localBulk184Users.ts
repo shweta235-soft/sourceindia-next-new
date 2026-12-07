@@ -3,6 +3,7 @@
  * No schema migration. All side effects are disabled outside an explicitly acknowledged local QA database.
  */
 import 'server-only';
+import {productionWritesEnabled} from '@/lib/sourceindiaProductionWrites';
 import {createHmac,randomBytes,randomInt,timingSafeEqual,randomUUID} from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import type {NextRequest} from 'next/server';
@@ -21,9 +22,9 @@ const now=()=>Math.floor(Date.now()/1000);
 const dbError=()=>reply({message:'Service temporarily unavailable'},503);
 const knownQa=()=>{
  const name=(process.env.DB_NAME??'').trim();const host=(process.env.DB_HOST??'').trim().toLowerCase();
- return process.env.NODE_ENV!=='production'&&process.env.BULK184_WRITES_ENABLED==='1'&&name.length>0&&
+ return productionWritesEnabled()||(process.env.NODE_ENV!=='production'&&process.env.BULK184_WRITES_ENABLED==='1'&&name.length>0&&
  process.env.BULK184_QA_DB_ACK===name&&/(?:^|[_-])(qa|test|sandbox)(?:[_-]|$)/i.test(name)&&
- ['localhost','127.0.0.1','::1'].includes(host);
+ ['localhost','127.0.0.1','::1'].includes(host));
 };
 function gate(req:NextRequest,{admin=false,smtp=false,mass=false}:{admin?:boolean;smtp?:boolean;mass?:boolean}={}):Response|null{
  if(!knownQa())return reply({message:'BULK184 writes disabled outside isolated QA database'},403);
@@ -180,6 +181,15 @@ const parseIds=(input:unknown):number[]|null=>{
 async function fromCompany(req:NextRequest):Promise<Response>{
  const blocked=gate(req,{admin:true,mass:true});if(blocked)return blocked;
  return writeAction(async c=>{
+  // Uploaded sourceindia_next schema has neither of these legacy source columns.
+  // Validate metadata before building a destructive replacement plan; no writes on mismatch.
+  const sourceColumns=await sqlRows(c,`SELECT COLUMN_NAME FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='company_info'
+      AND COLUMN_NAME IN ('category_sell','sub_category')`);
+  const names=new Set(sourceColumns.map(row=>String(row.COLUMN_NAME)));
+  if(!names.has('category_sell')||!names.has('sub_category'))
+   return reply({success:false,code:'LEGACY_COMPANY_CATEGORY_COLUMNS_ABSENT',
+    message:'Company category source columns are absent from this database. Existing seller_categories records were preserved; bulk replacement was not attempted.'},409);
   const companies=await sqlRows(c,`SELECT u.user_id AS user_id,ci.category_sell,ci.sub_category FROM company_info ci
    INNER JOIN users u ON u.company_id=ci.company_id WHERE ci.category_sell IS NOT NULL ORDER BY u.user_id LIMIT 10001 FOR UPDATE`);
   if(!companies.length)return reply({success:false,message:'No company records found.'});

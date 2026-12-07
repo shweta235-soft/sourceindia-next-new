@@ -2,6 +2,7 @@
  * No incoming route writes to production, and no direct storage operations.
  * Multipart upload/replacement and destructive hard-delete are fail-closed.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket,ResultSetHeader} from 'mysql2';
 import {randomUUID} from 'node:crypto';
@@ -74,7 +75,9 @@ export async function bulk171SellerGet(req:NextRequest,which:Seller171Get,rawId?
    const end=dateValue(q.get('endDate'))??nowDay();if(q.has('endDate')&&!dateValue(q.get('endDate')))return sellerError(400,'Invalid endDate.');
    if(q.has('startDate')&&!start)return sellerError(400,'Invalid startDate.');
    if(!start){const [earliest]=await db.query<RowDataPacket[]>(`SELECT MIN(created_at) AS earliest FROM users WHERE is_seller=1`);const value=earliest[0]?.earliest;if(value)start=utcDay(new Date(value));else{const d=new Date(end+'T00:00:00Z');d.setUTCFullYear(d.getUTCFullYear()-1);start=utcDay(d);}}
-   const delta=(new Date(end+'T00:00:00Z').getTime()-new Date(start+'T00:00:00Z').getTime())/86400000;
+   // BULK233_AUTO_CHART_RANGE_GUARD: auto-selected history may exceed 10 years; keep explicit date-range errors.
+    if(!q.has('startDate')){const recent=plusDays(end,-365);if(start<recent)start=recent;}
+    const delta=(new Date(end+'T00:00:00Z').getTime()-new Date(start+'T00:00:00Z').getTime())/86400000;
    if(delta<0||delta>3660)return sellerError(400,'Chart range must be 0-3660 days.');
    const [rows]=await db.query<RowDataPacket[]>(`SELECT DATE(created_at) AS day,
     SUM(CASE WHEN status=1 AND is_delete=0 AND member_role=1 AND is_complete=1 AND is_approve=1 THEN 1 ELSE 0 END) AS Active,
@@ -130,6 +133,8 @@ async function guardWrite(req:NextRequest,rawId:string):Promise<{id:number,body:
  return {id,body};
 }
 function seller171Enabled():boolean {
+ if(productionWritesEnabled())return true;
+
  return sellerQAEnabled() && process.env.BULK171_SELLER_WRITES_ENABLED==='true' && process.env.BULK171_QA_DATA_ACK==='I_ACCEPT_QA_WRITES';
 }
 function isGuard(v:{id:number,body:Record<string,unknown>}|Response):v is {id:number,body:Record<string,unknown>}{return !(v instanceof Response);}

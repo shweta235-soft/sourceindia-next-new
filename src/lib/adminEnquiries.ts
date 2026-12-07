@@ -1,3 +1,4 @@
+import { lifecycleFetch } from "@/lib/lifecycleFetch";
 export const leadViews = ["leads", "approved", "pending", "public", "deleted"] as const;
 export const openViews = ["open", "open-deleted"] as const;
 export type EnquiryGroup = (typeof leadViews)[number] | (typeof openViews)[number] | "buyer";
@@ -44,7 +45,7 @@ export function leadDate(value: unknown) {
 }
 
 export async function getAdminEnquiryData<T>(params: URLSearchParams, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`/admin/enquiry-data?${params}`, { cache: "no-store", signal });
+  const response = await lifecycleFetch(`/admin/enquiry-data?${params}`, { cache: "no-store", signal });
   if (!response.ok) {
     const error = await response.json().catch(() => null);
     throw new Error(error?.message || "Enquiry data could not be loaded.");

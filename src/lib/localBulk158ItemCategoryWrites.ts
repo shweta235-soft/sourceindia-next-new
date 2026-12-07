@@ -1,3 +1,4 @@
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import 'server-only';
 import type {NextRequest} from 'next/server';
 import {randomUUID,timingSafeEqual} from 'node:crypto';
@@ -10,6 +11,8 @@ const numeric=(raw:unknown)=>typeof raw==='string'||typeof raw==='number'?(/^[1-
 const slug=(s:string)=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,240);
 const normalized=(s:string)=>s.trim().toLowerCase();
 export function gate(req:NextRequest,env:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(env.NODE_ENV==='production'||env.SOURCEINDIA_ITEM_CATEGORY_WRITES_ENABLED!=='1')return result({message:'Item category writes disabled.'},403);
  if(!['localhost','127.0.0.1','::1'].includes((env.DB_HOST??'').toLowerCase()))return result({message:'Isolated QA database required.'},403);
  const dbname=env.DB_NAME??'';

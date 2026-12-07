@@ -1,6 +1,7 @@
 /** BULK152 Sub Categories (Part 2/2). Original Express source: subCategoryController.js.
  * Mutations use BULK151 QA-only gate and cannot execute against production database.
  */
+import {productionWritesEnabled, productionAdminWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection,RowDataPacket,ResultSetHeader} from 'mysql2/promise';
 import {randomUUID} from 'node:crypto';
@@ -22,10 +23,10 @@ async function qaTransaction<T>(work:(c:PoolConnection)=>Promise<T>):Promise<T>{
  catch(e){await c.rollback().catch(()=>{});throw e;}finally{c.release();}
 }
 function storageRoot(){
- const path=process.env.SOURCEINDIA_SUBCATEGORIES_QA_STORAGE_ROOT;
+ const path=productionWritesEnabled()?process.env.SOURCEINDIA_UPLOAD_ROOT:process.env.SOURCEINDIA_SUBCATEGORIES_QA_STORAGE_ROOT;
  if(!path||!isAbsolute(path))return null;
  const abs=resolve(path);
- return /(^|[\\/])(qa|test|sandbox)([\\/]|$)/i.test(abs)?abs:null;
+ return (productionWritesEnabled()||/(^|[\\/])(qa|test|sandbox)([\\/]|$)/i.test(abs))?abs:null;
 }
 const formats:Record<string,string>={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp'};
 function imageExt(file:File,bytes:Uint8Array){

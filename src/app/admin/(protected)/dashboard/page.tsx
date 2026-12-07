@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { apiFetch } from "@/lib/api";
+import { adminDashboardFetch as apiFetch } from "@/lib/adminDashboardFetch"; // BULK234_COOKIE_SCOPED_ADMIN_GATEWAY
 import DashboardSections from "@/components/admin/DashboardSections";
 import styles from "@/components/admin/dashboard-sections.module.css";
 import { downloadCategoryMaster } from "@/components/admin/exportCategoryMaster";
@@ -35,7 +35,7 @@ const stats: Stat[] = [
   {label:"Total Sub Category",source:"subCategories",field:"total",href:"/admin/product_sub_categories"},
   {label:"Item Category",source:"itemCategories",field:"total",href:"/admin/item_category"},
   {label:"Item Sub Category",source:"itemSubCategories",field:"total",href:"/admin/item_sub_category"},
-  {label:"Items",source:"items",field:"total",href:"/admin/new_items"},
+  {label:"Items",source:"items",field:"items",href:"/admin/new_items"},
   {label:"Total Products",source:"products",field:"total",href:"/admin/products"},
   {label:"Total Public Products",source:"products",field:"statusPublic",href:"/admin/approve-product-list"},
   {label:"Total Draft Products",source:"products",field:"statusDraft",href:"/admin/notapprove-product-list"},
@@ -85,15 +85,20 @@ export default function AdminDashboard() {
   useEffect(() => {
     const controller = new AbortController();
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]);
-    const requests = endpoints.map(({ key, path }) => apiFetch<Counts>(path, { signal })
-      .then((counts) => {
-        if (!counts || typeof counts !== "object" || Array.isArray(counts)) throw new Error("Invalid counts");
-        if (!controller.signal.aborted) setData((previous) => ({ ...previous, [key]: counts }));
-      }));
-    void Promise.allSettled(requests).then((results) => {
+    // React dev Strict Mode replays effects; don't start I/O for the discarded setup.
+    // AbortController cleanup remains active for real navigations and request changes.
+    queueMicrotask(() => {
       if (controller.signal.aborted) return;
-      setFailed(results.some((result) => result.status === "rejected"));
-      setLoading(false);
+      const requests = endpoints.map(({ key, path }) => apiFetch<Counts>(path, { signal })
+        .then((counts) => {
+          if (!counts || typeof counts !== "object" || Array.isArray(counts)) throw new Error("Invalid counts");
+          if (!controller.signal.aborted) setData((previous) => ({ ...previous, [key]: counts }));
+        }));
+      void Promise.allSettled(requests).then((results) => {
+        if (controller.signal.aborted) return;
+        setFailed(results.some((result) => result.status === "rejected"));
+        setLoading(false);
+      });
     });
     return () => controller.abort();
   }, [attempt]);

@@ -2,6 +2,7 @@
  * All writes require explicit isolated QA DB, active admin session, origin and opt-in.
  */
 import 'server-only';
+import {productionWritesEnabled} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket, ResultSetHeader} from 'mysql2/promise';
 import {randomUUID} from 'node:crypto';
@@ -13,7 +14,7 @@ const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache
 const id=(raw:unknown)=>typeof raw==='string'&&/^[1-9]\d{0,14}$/.test(raw)&&Number.isSafeInteger(Number(raw))?Number(raw):null;
 function writeGate(req:NextRequest):Response|null{
  const e=process.env,name=(e.DB_NAME||'').trim(),host=(e.DB_HOST||'').trim().toLowerCase();
- if(e.NODE_ENV==='production'||e.BULK179_WRITES_ENABLED!=='1'||e.BULK179_QA_DB_ACK!==name||!/(?:^|[_-])(qa|test|sandbox)(?:[_-]|$)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host))return json({message:'Open Enquiries writes disabled outside isolated QA database'},403);
+ if(!productionWritesEnabled()&&(e.NODE_ENV==='production'||e.BULK179_WRITES_ENABLED!=='1'||e.BULK179_QA_DB_ACK!==name||!/(?:^|[_-])(qa|test|sandbox)(?:[_-]|$)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host)))return json({message:'Open Enquiries writes disabled outside isolated QA database'},403);
  if(!readAdminSession(req.cookies.get(adminSessionCookie)?.value))return json({message:'Admin session required'},401);
  if(req.headers.get('origin')!==new URL(req.url).origin)return json({message:'Same-origin required'},403);
  return null;

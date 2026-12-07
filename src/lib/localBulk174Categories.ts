@@ -1,4 +1,5 @@
 /** BULK174 Categories Part 1. Only original GET list/count/grid/detail and QA-gated status mutations. */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type { NextRequest } from 'next/server';
 import type { RowDataPacket, ResultSetHeader } from 'mysql2/promise';
 import { localAccountDatabase } from '@/lib/localAccountDatabase';
@@ -29,7 +30,9 @@ export async function categoryGrid(req:NextRequest){const q=req.nextUrl.searchPa
  try{const [totalRows]=await pool.query<RowDataPacket[]>(`SELECT COUNT(*) AS n FROM categories c ${whereBase}`,args);const [filteredRows]=await pool.query<RowDataPacket[]>(`SELECT COUNT(*) AS n FROM categories c ${where}`,filteredArgs);
  const [rows]=await pool.query<RowDataPacket[]>(`SELECT ${columns},ui.file AS image_file,(SELECT COUNT(*) FROM products p WHERE p.category=c.category_id AND p.is_delete=0) AS product_count ${join} ${where} ORDER BY ${sortField} ${direction} LIMIT ? OFFSET ?`,[...filteredArgs,limit,(page-1)*limit]);
  return respond({data:rows.map(r=>({id:r.id,name:r.name,top_category:r.top_category,cat_file_id:r.cat_file_id,file_name:r.image_file??null,status:r.status,is_delete:r.is_delete,product_count:Number(r.product_count),created_at:r.created_at,updated_at:r.updated_at})),totalRecords:Number(totalRows[0]?.n??0),filteredRecords:Number(filteredRows[0]?.n??0)});}catch{return missing();}}
-async function gate(req:NextRequest){const e=process.env;const name=e.DB_NAME??'';if(e.NODE_ENV==='production'||e.BULK174_CATEGORY_WRITES_ENABLED!=='1'||e.BULK174_QA_DB_ACK!==name||!/(qa|test|sandbox)/i.test(name)||!['127.0.0.1','localhost','::1'].includes((e.DB_HOST??'').toLowerCase()))return respond({message:'Categories writes disabled outside isolated QA.'},403);
+async function gate(req:NextRequest){
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+const e=process.env;const name=e.DB_NAME??'';if(e.NODE_ENV==='production'||e.BULK174_CATEGORY_WRITES_ENABLED!=='1'||e.BULK174_QA_DB_ACK!==name||!/(qa|test|sandbox)/i.test(name)||!['127.0.0.1','localhost','::1'].includes((e.DB_HOST??'').toLowerCase()))return respond({message:'Categories writes disabled outside isolated QA.'},403);
  const session=readAdminSession(req.cookies.get(adminSessionCookie)?.value);if(!session)return respond({message:'Admin session required.'},401);
  const origin=req.headers.get('origin');if(!origin||origin!==new URL(req.url).origin)return respond({message:'Same-origin request required.'},403);
  return null;}

@@ -1,7 +1,10 @@
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import {authorizedAdminFaq,adminFaqSameOrigin,adminFaqResponse} from '@/lib/localAdminFaqAuth';
 import {bulk102Enabled} from '@/lib/localBulk102Writes';
 export function bulk102WriteGuard(req:NextRequest):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(!authorizedAdminFaq(req))return adminFaqResponse({message:'Admin session required.'},401);
  if(!adminFaqSameOrigin(req))return adminFaqResponse({message:'Request origin is not allowed.'},403);
  if(!bulk102Enabled())return adminFaqResponse({message:'Bulk102 database writes disabled.'},503);

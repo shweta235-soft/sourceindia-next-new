@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api";
+import { adminCrud, idsForDelete } from "@/lib/adminBulk259Crud";
 import { assetUrl } from "@/lib/asset";
 import { leadDate } from "@/lib/adminEnquiries";
 import CatalogDateFilter from "./CatalogDateFilter";
@@ -138,7 +139,9 @@ function ParentSelect({ field, title, endpoint, value, onChange, nameField = "na
   );
 }
 
-function CatalogForm({ master, row, reset }: { master: Master; row?: Row; reset: () => void }) {
+function CatalogForm({ master, row, reset, saved }: { master: Master; row?: Row; reset: () => void; saved: (message: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [values, setValues] = useState(() => Object.fromEntries(master.parents.map(([field]) => [field, label(row?.[field])])));
   const [lookupValue, setLookupValue] = useState(label(master.lookup && row?.[master.lookup.field]));
   const [imagePreview, setImagePreview] = useState("");
@@ -156,19 +159,44 @@ function CatalogForm({ master, row, reset }: { master: Master; row?: Row; reset:
   const status = (
     <div className="mb-3">
       <label className="form-label required" htmlFor="catalog-status">Status</label>
-      <select id="catalog-status" className="form-select" defaultValue={label(row?.status ?? 1)}>
+      <select id="catalog-status" name="catalog-status" className="form-select" defaultValue={label(row?.status ?? 1)}>
         <option value="1">Active</option><option value="0">Inactive</option>
       </select>
     </div>
   );
 
+  async function save(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const name = (form.elements.namedItem("catalog-name") as HTMLInputElement).value.trim();
+    const status = Number((form.elements.namedItem("catalog-status") as HTMLSelectElement).value);
+    if (!name || ![0, 1].includes(status)) { setError("Name and status are required."); return; }
+    const data: Record<string, unknown> = { name, status };
+    for (const [field] of master.parents) {
+      const value = values[field];
+      if (!value) { setError("Please select all required parent categories."); return; }
+      data[field] = Number(value);
+    }
+    if (master.lookup && lookupValue) data[master.lookup.field] = /^\d+$/.test(lookupValue) ? Number(lookupValue) : lookupValue;
+    const top = form.elements.namedItem("catalog-top") as HTMLSelectElement | null;
+    if (top) data.top_category = Number(top.value);
+    const image = (form.elements.namedItem("catalog-image") as HTMLInputElement | null)?.files?.[0];
+    let payload: Record<string, unknown> | FormData = data;
+    if (image) { const multipart = new FormData(); for (const [key, value] of Object.entries(data)) multipart.append(key, String(value)); multipart.append("file", image); payload = multipart; }
+    setBusy(true); setError("");
+    try {
+      await adminCrud(`${master.endpoint}${row ? `/${encodeURIComponent(String(row.id))}` : ""}`, row ? "PUT" : "POST", payload);
+      saved(`${master.formTitle} ${row ? "updated" : "saved"} successfully.`);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Save failed."); }
+    finally { setBusy(false); }
+  }
   return (
     <div className="card"><div className="card-body">
       <h5 className="card-title mb-3">{row ? "Edit" : "Add"} {master.formTitle}</h5>
-      <form onSubmit={(event) => event.preventDefault()}>
+      <form onSubmit={(event) => void save(event)}>
         <div className="mb-3">
           <label className="form-label required" htmlFor="catalog-name">Name</label>
-          <input id="catalog-name" className="form-control" defaultValue={label(row?.name)} />
+          <input id="catalog-name" name="catalog-name" className="form-control" defaultValue={label(row?.name)} />
         </div>
         {master.parents.map(([field, title], index) => (
           <ParentSelect key={field} field={field} title={title} endpoint={endpoints[index]} value={values[field]}
@@ -181,14 +209,14 @@ function CatalogForm({ master, row, reset }: { master: Master; row?: Row; reset:
         {master.topLabel && status}
         {master.top && <div className="mb-3">
           <label className="form-label" htmlFor="catalog-top">{master.topLabel ?? "Top Category"}</label>
-          <select id="catalog-top" className="form-select" defaultValue={label(row?.top_category ?? 0)}>
+          <select id="catalog-top" name="catalog-top" className="form-select" defaultValue={label(row?.top_category ?? 0)}>
             <option value="1">Yes</option><option value="0">No</option>
           </select>
         </div>}
         {!master.imageLabel && !master.topLabel && status}
         {(!master.omitImage || master.editDialog) && <div className="mb-3">
           <label className="form-label" htmlFor="catalog-image">{master.imageLabel ?? `${master.editDialog ? master.formTitle : master.title} Image`}</label>
-          <input id="catalog-image" type="file" className="form-control" accept="image/*" onChange={master.details ? (event) => {
+          <input id="catalog-image" name="catalog-image" type="file" className="form-control" accept="image/*" onChange={master.details ? (event) => {
             if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
             const file = event.target.files?.[0];
             objectUrl.current = file ? URL.createObjectURL(file) : "";
@@ -198,8 +226,9 @@ function CatalogForm({ master, row, reset }: { master: Master; row?: Row; reset:
             width={150} height={150} className={`mt-3 ${styles.image}`} alt="Image preview" /> : null}
         </div>}
         {master.imageLabel && status}
+        {error && <p className="alert alert-danger" role="alert">{error}</p>}
         <div className="d-flex gap-2">
-          <button type="submit" className="btn btn-primary" disabled>{row ? "Update" : "Save"}</button>
+          <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Saving..." : row ? "Update" : "Save"}</button>
           <button type="button" className="btn btn-secondary" onClick={reset}>Cancel</button>
         </div>
       </form>
@@ -229,6 +258,27 @@ export default function CatalogMaster({ kind, deleted = false }: { kind: string;
   const [formKey, setFormKey] = useState(0);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  const [mutationBusy, setMutationBusy] = useState(false);
+  const [mutationError, setMutationError] = useState("");
+  const [mutationNotice, setMutationNotice] = useState("");
+  function changed(message: string) {
+    setMutationError(""); setMutationNotice(message); setSelected(new Set()); setRefresh(n => n + 1);
+    setEditing(undefined); setFormKey(n => n + 1); formDialog.current?.close();
+  }
+  async function mutate(action: "delete" | "restore" | "bulk", row?: Row) {
+    const ids = action === "bulk" ? idsForDelete(Array.from(selected)) : idsForDelete(row ? [row.id] : []);
+    if (!ids.length || !window.confirm(`${action === "restore" ? "Restore" : "Delete"} ${ids.length} ${master.title} record(s)?`)) return;
+    setMutationBusy(true); setMutationError(""); setMutationNotice("");
+    try {
+      if (action === "bulk") await adminCrud(`${master.endpoint}/delete-selected`, "DELETE", { ids: ids.map(Number) });
+      else if (action === "restore") await adminCrud(`${master.endpoint}/${encodeURIComponent(ids[0])}/delete_status`, "PATCH", { is_delete: 0 });
+      else if (master.deletedRoute) await adminCrud(`${master.endpoint}/${encodeURIComponent(ids[0])}/delete_status`, "PATCH", { is_delete: 1 });
+      else await adminCrud(`${master.endpoint}/${encodeURIComponent(ids[0])}`, "DELETE");
+      changed(`${master.title}: ${action === "restore" ? "restored" : "deleted"} successfully.`);
+    } catch (error) { setMutationError(error instanceof Error ? error.message : "Action failed."); }
+    finally { setMutationBusy(false); }
+  }
 
   const filters = new URLSearchParams(master.deletedRoute ? { getDeleted: String(deleted) } : {});
   for (const key of master.excludeFlags) filters.set(key, "false");
@@ -250,7 +300,7 @@ export default function CatalogMaster({ kind, deleted = false }: { kind: string;
         if (!controller.signal.aborted) setResult({ key: request, error: true });
       });
     return () => controller.abort();
-  }, [request]);
+  }, [request, refresh]);
 
   const current = result?.key === request ? result : undefined;
   const rows = Array.isArray(current?.payload?.data) ? current.payload.data : [];
@@ -318,7 +368,7 @@ export default function CatalogMaster({ kind, deleted = false }: { kind: string;
   const formContent = <>
     {detailStatus === "error" && <p role="alert">Record details could not be loaded.</p>}
     {detailStatus === "loading" ? <div className="card"><div className="card-body" role="status">Loading record details...</div></div> :
-      <CatalogForm key={formKey} master={master} row={editing} reset={() => {
+      <CatalogForm key={formKey} master={master} row={editing} saved={changed} reset={() => {
         if (master.editDialog) formDialog.current?.close();
         else openForm();
       }} />}
@@ -341,7 +391,7 @@ export default function CatalogMaster({ kind, deleted = false }: { kind: string;
           <button type="button" className="btn btn-sm btn-primary" disabled={exporting} onClick={() => void exportRows()}>
             <i className="bx bx-download me-1" aria-hidden="true" />{exporting ? "Exporting…" : "Excel"}
           </button>
-          {!deleted && <button className="btn btn-sm btn-danger" type="button" disabled><i className="bx bx-trash me-1" aria-hidden="true" />Delete Selected</button>}
+          {!deleted && <button className="btn btn-sm btn-danger" type="button" disabled={mutationBusy || selected.size === 0} onClick={() => void mutate("bulk")}><i className="bx bx-trash me-1" aria-hidden="true" />Delete Selected</button>}
           {master.deletedRoute && <Link className="btn btn-sm btn-primary" href={`/admin/${deleted ? master.route : master.deletedRoute}`}>
             {deleted ? "Back" : `Recently Deleted ${master.title}`}
           </Link>}
@@ -351,6 +401,8 @@ export default function CatalogMaster({ kind, deleted = false }: { kind: string;
         </div>}
       </div>
       {exportError && <p className="alert alert-danger" role="alert">The Excel export could not be loaded.</p>}
+      {mutationError && <p className="alert alert-danger" role="alert">{mutationError}</p>}
+      {mutationNotice && <p className="alert alert-success" role="status">{mutationNotice}</p>}
       <div className="row gy-3">
         {!deleted && !master.editDialog && <div className="col-md-4">{formContent}</div>}
         {master.editDialog && <dialog ref={formDialog} className={styles.editDialog} aria-label={`Edit ${master.formTitle}`}
@@ -444,7 +496,7 @@ export default function CatalogMaster({ kind, deleted = false }: { kind: string;
                           </button>
                           <ul className="dropdown-menu">
                             {!deleted && <li><button className="dropdown-item" type="button" onClick={() => openForm(row)}><i className="bx bx-edit me-2" />Edit</button></li>}
-                            <li><button className="dropdown-item" type="button" disabled><i className={`bx ${deleted ? "bx-undo" : "bx-trash"} me-2`} />{deleted ? "Restore" : "Delete"}</button></li>
+                            <li><button className="dropdown-item" type="button" disabled={mutationBusy} onClick={() => void mutate(deleted ? "restore" : "delete", row)}><i className={`bx ${deleted ? "bx-undo" : "bx-trash"} me-2`} />{deleted ? "Restore" : "Delete"}</button></li>
                             {deleted && master.section && <li><button className="dropdown-item text-danger" type="button" disabled><i className="bx bx-trash me-2" />Delete</button></li>}
                           </ul>
                         </div>

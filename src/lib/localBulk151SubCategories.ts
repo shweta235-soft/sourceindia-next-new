@@ -2,6 +2,7 @@
  * Original reference: legacy/sourceindia-express/controllers/subCategoryController.js.
  * Reads operate on the configured database; write mutations require a separate isolated QA database.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection,ResultSetHeader,RowDataPacket} from 'mysql2/promise';
 import {randomUUID,timingSafeEqual} from 'node:crypto';
@@ -138,6 +139,8 @@ function qaRoot(env:NodeJS.ProcessEnv=process.env){
  return path;
 }
 export function subCategoriesQaGate(req:NextRequest,env:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(env.NODE_ENV==='production'||env.SOURCEINDIA_SUBCATEGORIES_QA_WRITES_ENABLED!=='1')return json({message:'Sub category writes disabled.'},403);
  const name=env.DB_NAME??'',host=(env.DB_HOST??'').toLowerCase();
  if(!name||name!==env.SOURCEINDIA_SUBCATEGORIES_QA_DB_NAME||!/(qa|test|sandbox)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host)||!qaRoot(env))return json({message:'Isolated QA database and image storage required.'},403);

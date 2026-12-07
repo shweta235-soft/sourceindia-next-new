@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api";
+import { adminCrud, idsForDelete } from "@/lib/adminBulk259Crud";
 import { assetUrl } from "@/lib/asset";
 import { ProductSelect, text } from "./ProductFields";
 import { downloadAdminWorkbook } from "./exportCategoryMaster";
@@ -68,7 +69,9 @@ function ContentImage({ file, preview, size, testimonialImageId }: { file: unkno
     }} />;
 }
 
-function ContentForm({ kind, row, reset }: { kind: Kind; row?: Row; reset: () => void }) {
+function ContentForm({ kind, row, reset, saved }: { kind: Kind; row?: Row; reset: () => void; saved: (message: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [category, setCategory] = useState(text(row?.category));
   const [file, setFile] = useState<File>();
   const [preview, setPreview] = useState("");
@@ -87,19 +90,39 @@ function ContentForm({ kind, row, reset }: { kind: Kind; row?: Row; reset: () =>
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  return <form onSubmit={(event) => event.preventDefault()}>
+  async function save(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const get = (id: string) => (form.elements.namedItem(id) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null)?.value?.trim() ?? "";
+    const value = get("content-name");
+    if (!value) { setError("Name/title is required."); return; }
+    const body: Record<string, unknown> = { [mainField]: value, status: Number(get("content-status")) };
+    if (hasDescription) body.description = get("content-description");
+    if (kind === "faq") { if (!category) { setError("FAQ category is required."); return; } body.category = Number(category); }
+    if (kind === "banner") { body.sub_title = get("content-sub-title"); body.button_text = get("content-button_text"); body.button_url = get("content-button_url"); }
+    if (kind === "knowledge") body.video_url = get("content-video");
+    let payload: Record<string, unknown> | FormData = body;
+    if (file) { const multi = new FormData(); for (const [key, entry] of Object.entries(body)) multi.append(key, String(entry)); multi.append("file", file); payload = multi; }
+    setBusy(true); setError("");
+    try {
+      await adminCrud(`${masters[kind].endpoint}${row ? `/${encodeURIComponent(String(row.id))}` : ""}`, row ? "PUT" : "POST", payload);
+      saved(`${masters[kind].singular} ${row ? "updated" : "saved"} successfully.`);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Save failed."); }
+    finally { setBusy(false); }
+  }
+  return <form onSubmit={(event) => void save(event)}>
     <h5 className="card-title mb-3">{title}</h5>
     <div className="mb-3">
       <label htmlFor="content-name" className="form-label required">{mainField === "title" ? "Title" : "Name"}</label>
-      <input id="content-name" className="form-control" defaultValue={text(row?.[mainField])} required />
+      <input id="content-name" name="content-name" className="form-control" defaultValue={text(row?.[mainField])} required />
     </div>
     {kind === "banner" && <div className="mb-3">
       <label htmlFor="content-sub-title" className="form-label required">Sub Title</label>
-      <input id="content-sub-title" className="form-control" defaultValue={text(row?.sub_title)} required />
+      <input id="content-sub-title" name="content-sub-title" className="form-control" defaultValue={text(row?.sub_title)} required />
     </div>}
     {hasDescription && <div className="mb-3">
       <label htmlFor="content-description" className="form-label required">Description</label>
-      <textarea id="content-description" className="form-control" rows={kind === "testimonial" ? 2 : 5}
+      <textarea id="content-description" name="content-description" className="form-control" rows={kind === "testimonial" ? 2 : 5}
         placeholder={kind === "testimonial" ? "Description" : undefined} required defaultValue={visibleDescription} />
     </div>}
     {kind === "banner" && ([["button_text", "Button Text"], ["button_url", "Button Url"]] as const).map(([field, label]) =>
@@ -111,11 +134,11 @@ function ContentForm({ kind, row, reset }: { kind: Kind; row?: Row; reset: () =>
       onChange={setCategory} emptyLabel="Select Category" required /></div>}
     {kind === "knowledge" && <div className="mb-3">
       <label htmlFor="content-video" className="form-label required">Video Url</label>
-      <input id="content-video" className="form-control" type="url" defaultValue={text(row?.video_url)} required />
+      <input id="content-video" name="content-video" className="form-control" type="url" defaultValue={text(row?.video_url)} required />
     </div>}
     <div className="mb-3">
       <label htmlFor="content-status" className="form-label required">Status</label>
-      <select id="content-status" className="form-select" defaultValue={text(row?.status ?? 1)} required>
+      <select id="content-status" name="content-status" className="form-select" defaultValue={text(row?.status ?? 1)} required>
         <option value="1">Active</option><option value="0">Inactive</option>
       </select>
     </div>
@@ -129,18 +152,19 @@ function ContentForm({ kind, row, reset }: { kind: Kind; row?: Row; reset: () =>
       }} />
       {(preview || row?.file_name) ? <div className="mt-3"><ContentImage file={row?.file_name} preview={preview} size={150} testimonialImageId={kind === "testimonial" ? row?.file_id : undefined} /></div> : null}
     </div>}
+    {error && <p className="alert alert-danger" role="alert">{error}</p>}
     <div className="d-flex justify-content-between">
       <button className="btn btn-sm btn-secondary" type="button" onClick={reset}>{row ? "Cancel" : "Reset"}</button>
-      <button className="btn btn-sm btn-primary" type="submit" disabled>{row ? "Update" : "Save"}</button>
+      <button className="btn btn-sm btn-primary" type="submit" disabled={busy}>{busy ? "Saving..." : row ? "Update" : "Save"}</button>
     </div>
   </form>;
 }
 
-function CategoryEditDialog({ row, close }: { row: Row; close: () => void }) {
+function CategoryEditDialog({ row, close, saved }: { row: Row; close: () => void; saved: (message: string) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { dialog.current?.showModal(); }, []);
   return <dialog ref={dialog} className="rounded border-0 p-4 w-auto" aria-label="Edit FAQ Category" onClose={close}>
-    <ContentForm kind="faqCategory" row={row} reset={close} />
+    <ContentForm kind="faqCategory" row={row} reset={close} saved={saved} />
   </dialog>;
 }
 
@@ -188,6 +212,26 @@ export default function AdminContentMaster({ kind, deleted = false }: { kind: Ki
   const [formKey, setFormKey] = useState(0);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  const [mutationBusy, setMutationBusy] = useState(false);
+  const [mutationError, setMutationError] = useState("");
+  const [mutationNotice, setMutationNotice] = useState("");
+  function changed(message: string) {
+    setMutationError(""); setMutationNotice(message); setSelected(new Set()); setRefresh(n => n + 1); openForm();
+  }
+  async function mutate(action: "delete" | "restore" | "bulk", row?: Row) {
+    const ids = action === "bulk" ? idsForDelete(Array.from(selected)) : idsForDelete(row ? [row.id] : []);
+    if (!ids.length || !window.confirm(`${action === "restore" ? "Restore" : "Delete"} ${ids.length} ${config.singular} record(s)?`)) return;
+    setMutationBusy(true); setMutationError(""); setMutationNotice("");
+    try {
+      if (action === "bulk") await adminCrud(`${config.endpoint}/delete-selected`, "DELETE", { ids: ids.map(Number) });
+      else if (config.deletedRoute && action !== "delete") await adminCrud(`${config.endpoint}/${encodeURIComponent(ids[0])}/delete_status`, "PATCH", { is_delete: 0 });
+      else if (config.deletedRoute && !deleted) await adminCrud(`${config.endpoint}/${encodeURIComponent(ids[0])}/delete_status`, "PATCH", { is_delete: 1 });
+      else await adminCrud(`${config.endpoint}/${encodeURIComponent(ids[0])}`, "DELETE");
+      changed(`${config.singular} ${action === "restore" ? "restored" : "deleted"} successfully.`);
+    } catch (error) { setMutationError(error instanceof Error ? error.message : "Action failed."); }
+    finally { setMutationBusy(false); }
+  }
   const query = new URLSearchParams({
     page: String(page), limit: String(limit), search, sortBy: sort.field, sort: sort.direction,
   });
@@ -210,7 +254,7 @@ export default function AdminContentMaster({ kind, deleted = false }: { kind: Ki
         if (!controller.signal.aborted) setState({ query: request, error: true });
       });
     return () => controller.abort();
-  }, [request]);
+  }, [request, refresh]);
 
   const current = state?.query === request ? state : undefined;
   const rows = current?.response?.data ?? [];
@@ -291,7 +335,7 @@ export default function AdminContentMaster({ kind, deleted = false }: { kind: Ki
         {config.exportName && <button className="btn btn-sm btn-primary" type="button" disabled={exporting} onClick={() => void exportRows()}>
           <i className="bx bx-download me-1" aria-hidden="true" />{exporting ? "Exporting…" : "Excel"}
         </button>}
-        {hasSelection && <button className="btn btn-sm btn-danger" type="button" disabled>
+        {hasSelection && <button className="btn btn-sm btn-danger" type="button" disabled={mutationBusy || selected.size === 0} onClick={() => void mutate("bulk")}>
           <i className="bx bx-trash me-1" aria-hidden="true" />Delete Selected
         </button>}
         {config.deletedRoute && <Link className="btn btn-sm btn-primary" href={`/admin/${deleted ? config.route : config.deletedRoute}`}>
@@ -303,9 +347,11 @@ export default function AdminContentMaster({ kind, deleted = false }: { kind: Ki
       </div>}
     </div>
     {exportError && <p className="alert alert-danger" role="alert">Excel export could not be loaded.</p>}
+    {mutationError && <p className="alert alert-danger" role="alert">{mutationError}</p>}
+    {mutationNotice && <p className="alert alert-success" role="status">{mutationNotice}</p>}
     <div className="row gy-3">
       {hasForm && <div className="col-md-4"><div className="card"><div className="card-body">
-        <ContentForm key={formKey} kind={kind} row={editing} reset={() => openForm()} />
+        <ContentForm key={formKey} kind={kind} row={editing} saved={changed} reset={() => openForm()} />
       </div></div></div>}
       <div className={hasForm ? "col-md-8" : "col-12"}>
         {deleted && <DeletedFilters title={title} dates={dates} apply={(range) => { setPage(1); setDates(range); }} />}
@@ -359,9 +405,9 @@ export default function AdminContentMaster({ kind, deleted = false }: { kind: Ki
                         <i className="bx bx-dots-vertical-rounded" aria-hidden="true" />
                       </button>
                       <ul className="dropdown-menu">
-                        {deleted ? <li><button type="button" className="dropdown-item" disabled><i className="bx bx-windows me-2" />Restore</button></li>
+                        {deleted ? <li><button type="button" className="dropdown-item" disabled={mutationBusy} onClick={() => void mutate("restore", row)}><i className="bx bx-windows me-2" />Restore</button></li>
                           : <li><button type="button" className="dropdown-item" onClick={() => openForm(row)}><i className="bx bx-edit me-2" />Edit</button></li>}
-                        <li><button type="button" className="dropdown-item text-danger" disabled><i className="bx bx-trash me-2" />Delete</button></li>
+                        <li><button type="button" className="dropdown-item text-danger" disabled={mutationBusy} onClick={() => void mutate("delete", row)}><i className="bx bx-trash me-2" />Delete</button></li>
                       </ul>
                     </div></td>
                   </tr>;
@@ -383,6 +429,6 @@ export default function AdminContentMaster({ kind, deleted = false }: { kind: Ki
         </div></div>
       </div>
     </div>
-    {categoryList && editing && <CategoryEditDialog key={formKey} row={editing} close={() => openForm()} />}
+    {categoryList && editing && <CategoryEditDialog key={formKey} row={editing} saved={changed} close={() => openForm()} />}
   </div>;
 }

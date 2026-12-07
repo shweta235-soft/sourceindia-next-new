@@ -3,6 +3,7 @@
  * Its native route fails closed until an audited sender and retry/locking system exists.
  * QA-only queue and seller-message writes never send SMTP or external notifications.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket,ResultSetHeader} from 'mysql2';
 import {randomUUID,randomBytes} from 'node:crypto';
@@ -11,6 +12,8 @@ import {adminFaqSameOrigin} from '@/lib/localAdminFaqAuth';
 import {sellerAdmin,sellerId,sellerJson,sellerError} from '@/lib/localBulk170Sellers';
 
 function qaMailWritesAllowed():boolean{
+ if(productionWritesEnabled())return true;
+
  const host=(process.env.DB_HOST??'').trim().toLowerCase();
  const name=(process.env.DB_NAME??'').trim();
  return process.env.NODE_ENV!=='production'

@@ -3,6 +3,7 @@
  * models/TicketCategory.js. Writes are gated to an explicit isolated QA database.
  * GET parity requires same-DB Express-vs-Next comparison, not just source tests.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket,ResultSetHeader,PoolConnection} from 'mysql2/promise';
 import {randomUUID, timingSafeEqual} from 'node:crypto';
@@ -58,6 +59,8 @@ export async function getCategoryGrid(req:NextRequest):Promise<Response>{
 /** No admin session cookie can reach /v2/api (cookie path /admin). Require a
  * dedicated QA token for writes on legacy paths. Never enable in production. */
 export function categoryWriteGate(req:NextRequest,env:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(env.NODE_ENV==='production')return reply({message:'Ticket category writes disabled.'},403);
  if(env.SOURCEINDIA_TICKET_CATEGORY_WRITES_ENABLED!=='1')return reply({message:'Ticket category writes disabled.'},403);
  if(!['localhost','127.0.0.1','::1'].includes((env.DB_HOST??'').toLowerCase()))return reply({message:'Isolated QA database required.'},403);

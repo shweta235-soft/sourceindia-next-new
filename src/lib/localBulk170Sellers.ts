@@ -4,6 +4,7 @@
  * that behavior is intentionally not replicated.
  * Production database writes are never enabled.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type { NextRequest } from 'next/server';
 import type { RowDataPacket, ResultSetHeader } from 'mysql2';
 import { adminSessionCookie, readAdminSession } from '@/lib/adminSession';
@@ -20,6 +21,8 @@ export function sellerAdmin(req:NextRequest):number|null {
  return sellerId(session?.id===undefined?null:String(session.id));
 }
 export function sellerQAEnabled():boolean {
+ if(productionWritesEnabled())return true;
+
  const host=(process.env.DB_HOST??'').trim().toLowerCase();const db=(process.env.DB_NAME??'').trim();
  return process.env.NODE_ENV!=='production' && process.env.BULK170_SELLER_WRITES_ENABLED==='true'
  &&process.env.BULK170_QA_DATA_ACK==='I_ACCEPT_QA_WRITES'

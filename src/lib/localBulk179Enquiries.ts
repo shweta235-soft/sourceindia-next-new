@@ -74,7 +74,7 @@ function searchParams(sp:URLSearchParams,filtered=false){
 }
 async function counts(){
  const rs=await query(`SELECT
- SUM(is_delete=0) AS total,COUNT(*) AS all,
+ SUM(is_delete=0) AS total,COUNT(*) AS \`all\`,
  SUM(status=1) AS status1,SUM(status=2) AS status2,SUM(status=0) AS status0,
  SUM(user_id IS NULL AND is_delete=0) AS getPublic,
  SUM(is_approve=1 AND is_delete=0) AS getApprove,

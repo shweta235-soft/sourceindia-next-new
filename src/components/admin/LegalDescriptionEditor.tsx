@@ -5,12 +5,14 @@ import type ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 import EmailSourceDialog from "./EmailSourceDialog";
 import styles from "./admin-legal-page.module.css";
 
-export default function LegalDescriptionEditor({ description, label = "Description", showSource = false }: {
-  description: string; label?: string; showSource?: boolean;
+export default function LegalDescriptionEditor({ description, label = "Description", showSource = false, onChange }: {
+  description: string; label?: string; showSource?: boolean; onChange?: (value: string) => void;
 }) {
   const labelId = useId();
   const [html, setHTML] = useState<string>();
   const activeEditor = useRef<ClassicEditor | null>(null);
+  const onChangeRef = useRef(onChange);
+  useEffect(() => { onChangeRef.current = onChange; }, [onChange]);
   const host = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [attempt, setAttempt] = useState(0);
@@ -33,6 +35,13 @@ export default function LegalDescriptionEditor({ description, label = "Descripti
         return;
       }
       activeEditor.current = editor;
+      onChangeRef.current?.(editor.getData());
+      // The classic build exposes model at runtime, but its published TS type omits it.
+      // Narrow only the event subscription surface instead of changing editor behavior.
+      const changeDocument = (editor as unknown as {
+        model: { document: { on: (event: "change:data", callback: () => void) => void } };
+      }).model.document;
+      changeDocument.on("change:data", () => onChangeRef.current?.(editor.getData()));
       if (showSource && editor.ui.view.toolbar.element) {
         const button = document.createElement("button");
         button.type = "button";

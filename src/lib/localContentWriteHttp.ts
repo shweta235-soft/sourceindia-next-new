@@ -1,3 +1,4 @@
+import {productionWritesEnabled, productionAdminWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {Pool,RowDataPacket} from 'mysql2/promise';
 import {adminFaqResponse,adminFaqSameOrigin,authorizedAdminFaq} from '@/lib/localAdminFaqAuth';
@@ -5,7 +6,7 @@ import {enabledContentWrites,KNOWLEDGE_FILE,MENU_PARENT} from '@/lib/localConten
 export function authorizeContent(req:NextRequest):Response|null{
  if(!authorizedAdminFaq(req))return adminFaqResponse({message:'Admin session required.'},401);
  if(!adminFaqSameOrigin(req))return adminFaqResponse({message:'Request origin is not allowed.'},403);
- if(!enabledContentWrites())return adminFaqResponse({message:'Content writes disabled.'},503);
+ if(!productionWritesEnabled()&&!enabledContentWrites())return adminFaqResponse({message:'Content writes disabled.'},503);
  return null;
 }
 export async function contentBody(req:NextRequest):Promise<unknown>{

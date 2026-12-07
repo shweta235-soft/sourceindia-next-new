@@ -2,6 +2,7 @@
  * Original: legacy/sourceindia-express/routes/membershipPlanRoutes.js and controllers/membershipPlanController.js.
  * All writes are implemented but fail closed on the existing primary database. Authorized write parity is deferred.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket,ResultSetHeader,PoolConnection} from 'mysql2/promise';
 import {randomUUID,timingSafeEqual} from 'node:crypto';
@@ -22,6 +23,8 @@ const required=new Set<Field>(['name','price','user','category','product','expir
 
 /** Never enable mutation on production or a database that is not explicitly isolated and local. */
 export function membershipQaGate(req:NextRequest,env:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(env.NODE_ENV==='production'||env.SOURCEINDIA_MEMBERSHIP_QA_WRITES_ENABLED!=='1')return answer({message:'Membership plan writes disabled.'},403);
  const database=env.DB_NAME??'',host=(env.DB_HOST??'').toLowerCase();
  if(!database||database!==env.SOURCEINDIA_MEMBERSHIP_QA_DB_NAME||!/(qa|test|sandbox)/i.test(database)||!['127.0.0.1','localhost','::1'].includes(host))return answer({message:'Isolated QA database required.'},403);

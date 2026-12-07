@@ -1,3 +1,4 @@
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {Pool,RowDataPacket} from 'mysql2/promise';
 import {adminFaqResponse,adminFaqSameOrigin,adminFaqWriteEnabled,authorizedAdminFaq} from '@/lib/localAdminFaqAuth';
@@ -5,6 +6,8 @@ import {ADMIN_FAQ_CATEGORY_EXISTS} from '@/lib/localAdminFaqWrite';
 
 /** Return Response on denied request; null if admin write is allowed. */
 export function authorizeFaqWrite(req:NextRequest):Response|null {
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(!authorizedAdminFaq(req))return adminFaqResponse({message:'Admin session required.'},401);
  if(!adminFaqSameOrigin(req))return adminFaqResponse({message:'Request origin is not allowed.'},403);
  if(!adminFaqWriteEnabled())return adminFaqResponse({message:'FAQ write operations are disabled.'},503);

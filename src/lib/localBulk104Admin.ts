@@ -3,6 +3,7 @@
  * All database mutations require LOCAL_ADMIN_BULK104_WRITES_ENABLED=true.
  * Hard-deletes, external file uploads and email sends are not implemented.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import { randomUUID } from 'node:crypto';
 import type { NextRequest } from 'next/server';
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
@@ -72,7 +73,9 @@ export type Bulk104Action = 'list'|'count'|'serverSide'|'detail'|'create'|'updat
 export function bulk104Kind(input:string): Bulk104Kind | null {
   return Object.prototype.hasOwnProperty.call(BULK104_RESOURCES,input) ? input as Bulk104Kind : null;
 }
-export function bulk104WriteEnabled():boolean {return process.env.LOCAL_ADMIN_BULK104_WRITES_ENABLED === 'true';}
+export function bulk104WriteEnabled():boolean {
+ if(productionWritesEnabled())return true;
+return process.env.LOCAL_ADMIN_BULK104_WRITES_ENABLED === 'true';}
 // Identifiers are selected only from compiled-in schema configs, never from request input.
 function q(column:string):string {return '`'+column+'`';}
 export function bulk104SelectSql(kind:Bulk104Kind) {

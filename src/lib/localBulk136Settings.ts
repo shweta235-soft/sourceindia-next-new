@@ -3,7 +3,9 @@
  * Original /site exposes SMTP secrets without auth: intentionally require a private bearer token.
  * Multipart upload / filesystem side effects are explicitly not enabled in this batch.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
+import {adminSessionCookie, readAdminSession} from '@/lib/adminSession';
 import type {RowDataPacket, PoolConnection, ResultSetHeader} from 'mysql2/promise';
 import {timingSafeEqual,randomUUID} from 'node:crypto';
 import {localAccountDatabase} from '@/lib/localAccountDatabase';
@@ -56,6 +58,8 @@ export async function getFrontSite(){try{
 }catch{return unavailable();}}
 export async function getHome(){try{return reply(await formatted('home_settings'));}catch{return unavailable();}}
 export function writeGate(req:NextRequest,env:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(env.NODE_ENV==='production'||env.SOURCEINDIA_SETTINGS_QA_WRITES_ENABLED!=='1')return reply({message:'Settings writes disabled.'},403);
  const name=env.DB_NAME??'',host=(env.DB_HOST??'').toLowerCase();
  if(!/(qa|test|sandbox)/i.test(name)||name!==env.SOURCEINDIA_SETTINGS_QA_DB_NAME||!['localhost','127.0.0.1','::1'].includes(host))return reply({message:'Isolated QA database required.'},403);
@@ -92,4 +96,14 @@ export async function updateSettings(req:NextRequest,table:'site_settings'|'home
   if(String(existing.popup_banner_url??'')!==values.popup_banner_url.trim())values.popup_banner_session_id=randomUUID();
  }
  try{await transaction(async conn=>{for(const [k,v] of Object.entries(values))await upsert(conn,table,k,v);});return reply({message:table==='site_settings'?'Site settings updated successfully':'Home settings updated successfully'});}catch{return unavailable();}
+}
+/** BULK232_REPAIR: Server-side Admin-only settings read; public getSite retains its bearer gate. */
+export async function getSiteForSignedAdmin(req:NextRequest):Promise<Response>{
+  if(!readAdminSession(req.cookies.get(adminSessionCookie)?.value))
+    return Response.json({message:'Admin authorization required.'},{status:401,headers:{'Cache-Control':'private, no-store'}});
+  try {
+    return Response.json(await formatted('site_settings'),{headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
+  } catch {
+    return Response.json({message:'Native site settings unavailable.'},{status:503,headers:{'Cache-Control':'private, no-store'}});
+  }
 }

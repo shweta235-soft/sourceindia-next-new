@@ -1,3 +1,4 @@
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket, ResultSetHeader, PoolConnection} from 'mysql2/promise';
 import {timingSafeEqual} from 'node:crypto';
@@ -88,6 +89,8 @@ export async function itemsSelected(req:NextRequest):Promise<Response>{
  }catch{return issue();}
 }
 export function itemWriteGate(req:NextRequest, env:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(env.NODE_ENV==='production'||env.SOURCEINDIA_ITEMS_QA_WRITES!=='1')return issue('Items writes disabled.',403);
  if(!['127.0.0.1','localhost','::1'].includes((env.DB_HOST??'').toLowerCase()))return issue('Isolated QA database required.',403);
  const name=env.DB_NAME??'';

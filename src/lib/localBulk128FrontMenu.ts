@@ -1,6 +1,7 @@
 /** BULK128: native Front Menu read/write routes; original Express is read-only reference.
  * Mutations require an isolated QA database and a dedicated, long bearer token.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket,ResultSetHeader,PoolConnection} from 'mysql2/promise';
 import {randomUUID,timingSafeEqual} from 'node:crypto';
@@ -61,6 +62,8 @@ export async function getMenuGrid(req:NextRequest){
 }
 
 export function frontMenuWriteGate(req:NextRequest,e:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(e.NODE_ENV==='production'||e.SOURCEINDIA_FRONT_MENU_WRITES_ENABLED!=='1')return respond({message:'Front Menu writes disabled.'},403);
  if(!['localhost','127.0.0.1','::1'].includes((e.DB_HOST??'').toLowerCase()))return respond({message:'Isolated QA database required.'},403);
  const name=e.DB_NAME??'';

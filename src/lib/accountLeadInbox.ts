@@ -1,3 +1,4 @@
+import { lifecycleFetch } from "@/lib/lifecycleFetch";
 import { accountFlag as flag } from "./userDashboard";
 
 export function canReadLeads(user: Record<string, unknown>) {
@@ -23,7 +24,7 @@ export type InboxMessage = { id: string; message: string; date: string; name: st
 export async function readLeadInbox<T>(query: URLSearchParams, signal: AbortSignal): Promise<T> {
   const token = localStorage.getItem("user_token");
   if (!token) throw new Error("Please sign in again.");
-  const response = await fetch(`/api/account/lead-inbox?${query}`, {
+  const response = await lifecycleFetch(`/api/account/lead-inbox?${query}`, {
     signal, cache: "no-store", headers: { Authorization: `Bearer ${token}` },
   });
   const data = await response.json().catch(() => null);

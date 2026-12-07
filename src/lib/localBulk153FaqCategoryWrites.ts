@@ -1,6 +1,7 @@
 /** BULK153: FAQ Categories writes. Legacy: faqCategoryController.js.
  * Native GET handlers from BULK118 remain untouched. Database writes default to DENY.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection,ResultSetHeader,RowDataPacket} from 'mysql2/promise';
 import {randomUUID,timingSafeEqual} from 'node:crypto';
@@ -13,6 +14,8 @@ const idOf=(id:string)=>/^[1-9]\d{0,14}$/.test(id)&&Number.isSafeInteger(Number(
 
 /** Protect original data: a separate loopback QA database AND secret are mandatory. */
 export function faqCategoryQaGate(req:NextRequest,env:NodeJS.ProcessEnv=process.env){
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(env.NODE_ENV==='production'||env.SOURCEINDIA_FAQ_CATEGORIES_QA_WRITES_ENABLED!=='1')return reply({message:'FAQ category writes disabled.'},403);
  const dbName=env.DB_NAME??'',qaName=env.SOURCEINDIA_FAQ_CATEGORIES_QA_DB_NAME??'',host=(env.DB_HOST??'').toLowerCase();
  if(!dbName||dbName!==qaName||!/(?:^|_)(qa|test|sandbox)(?:_|$)/i.test(dbName)||!['127.0.0.1','localhost','::1'].includes(host))return reply({message:'Isolated QA database required.'},403);

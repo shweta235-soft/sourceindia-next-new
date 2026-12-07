@@ -1,6 +1,7 @@
 /** BULK183 profile read/update: whitelisted account fields, optional QA-only upload storage and
  * transactional company/seller category updates. Never exposes password, OTP or auth tokens.
  */
+import {productionWritesEnabled, productionAdminWriteGate} from '@/lib/sourceindiaProductionWrites';
 import 'server-only';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection,RowDataPacket,ResultSetHeader} from 'mysql2/promise';
@@ -70,9 +71,9 @@ export async function bulk183ProfileGet(req:NextRequest):Promise<Response>{
 
 // QA upload storage must be isolated from live/public data. No symlink traversal accepted.
 export function qaStorageRoot():string|null{
- const raw=(process.env.BULK183_QA_UPLOAD_ROOT??'').trim();if(!raw)return null;
+ const raw=(productionWritesEnabled()?(process.env.SOURCEINDIA_UPLOAD_ROOT??''):(process.env.BULK183_QA_UPLOAD_ROOT??'')).trim();if(!raw)return null;
  const root=resolve(raw),project=resolve(process.cwd());
- if(!root.split(/[\\/]/).some(s=>/^(qa|test|sandbox)(?:[-_].*)?$/i.test(s)))return null;
+ if(!productionWritesEnabled()&&!root.split(/[\\/]/).some(s=>/^(qa|test|sandbox)(?:[-_].*)?$/i.test(s)))return null;
  if(root===project||root===resolve(project,'public')||root===resolve(project,'upload')||root.startsWith(project+sep))return null;
  if(root.length<12||root===resolve('/'))return null;
  return root;
@@ -94,11 +95,12 @@ function safeMagic(ext:string,b:Buffer){
  return false;
 }
 export async function qaFiles(form:FormData):Promise<PreparedUpload[]>{
- const root=qaStorageRoot();if(!root)throw Error('QA storage not configured');
  const result:PreparedUpload[]=[];
+ const root=qaStorageRoot();
  for(const [field,spec] of Object.entries(specs)){
   const entries=form.getAll(field);if(entries.length>1)throw Error('Too many attachments for '+field);
-  const file=entries[0];if(!(file instanceof File))continue;
+  const file=entries[0];if(!(file instanceof File)||(file.size===0&&!file.name))continue;
+  if(!root)throw Error('File upload storage is not configured. Set SOURCEINDIA_UPLOAD_ROOT for uploads.');
   if(file.size===0||file.size>spec.size)throw Error('Invalid upload size for '+field);
   const ext=extname(file.name).toLowerCase();if(!spec.extensions.includes(ext))throw Error('Unsupported file type for '+field);
   const bytes=Buffer.from(await file.arrayBuffer());if(!safeMagic(ext,bytes))throw Error('Upload signature mismatch for '+field);

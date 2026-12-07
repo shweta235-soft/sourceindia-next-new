@@ -16,7 +16,8 @@ export default function CompanyConnectModal({companyId,companyName,receiverName,
   if(!user?.id||!companyId){setError("Company or login information is unavailable.");return}
   setLoading(true);setError("");
   try{
-   await apiFetch("/enquiries/send-message-connect",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({logged_in_user_id:user.id,company_id:companyId,title,message,receiver_name:receiverName})});
+   const bearer=window.localStorage.getItem("user_token");if(!bearer)throw new Error("Please log in before sending a message");
+   await apiFetch("/enquiries/send-message-connect",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${bearer}`},body:JSON.stringify({logged_in_user_id:user.id,company_id:companyId,title,message,receiver_name:receiverName})});
    setSuccess(true);closeTimer.current=setTimeout(handleClose,1000);
   }catch{setError("Error sending message")}finally{setLoading(false)}
  }

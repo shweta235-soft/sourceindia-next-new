@@ -1,5 +1,6 @@
 /* BULK224_NATIVE_ADMIN_NO_REMOTE: remote Express URL replaced by native registered GET; signed Admin guard preserved. */
 import {nativeAdminGet} from '@/lib/localBulk224NativeAdminGet';
+import {bulk233SellerBaseline} from '@/lib/localBulk233SellerBaseline';
 import { NextRequest, NextResponse } from "next/server";
 import { bulk168Read } from "@/lib/localBulk168Buyers";
 import { bulk170SellerGet } from "@/lib/localBulk170Sellers";
@@ -236,6 +237,11 @@ export async function GET(request: NextRequest) {
     }
     return json({ data, totalRecords: first.totalRecords, filteredRecords });
   } catch (error) {
+    // BULK233_NATIVE_SELLER_BASELINE_RECOVERY: only when rich native seller GET fails on server error.
+    // Preserve signed Admin guard, scoped filters, and real SQL counts; never forge rows/counts.
+    if(kind === 'sellers' && action === 'list' && error instanceof UpstreamError && error.status === 503){
+      try { const baseline=await bulk233SellerBaseline(input);if(baseline)return json(baseline); }catch{ /* original 502 remains when baseline also unavailable */ }
+    }
     if (error instanceof UpstreamError && error.status === 404 && action === "detail") return json({ message: "Member not found." }, 404);
     return json({ message: "Members could not be loaded from the SourceIndia API." }, 502);
   }

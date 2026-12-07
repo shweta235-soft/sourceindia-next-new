@@ -39,6 +39,35 @@ function ProductLink({ slug, path, children }: { slug: unknown; path: string; ch
   return slug ? <Link href={`/${path}/${encodeURIComponent(text(slug))}`} target="_blank" rel="noopener noreferrer">{children}</Link> : children;
 }
 
+/** /admin-scoped cookie does not reach /v2/api; use direct same-origin fetch. */
+function AdminCompanyFilter({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const [state, setState] = useState<{ data: { id: number; organization_name: string }[]; failed: boolean }>();
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/admin/product-companies", { signal: controller.signal, credentials: "same-origin", cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`Company options HTTP ${response.status}`);
+        const rows: unknown = await response.json();
+        if (!Array.isArray(rows) || !rows.every((r) => r && typeof r.id === "number" && typeof r.organization_name === "string"))
+          throw new Error("Invalid company option response");
+        return rows as { id: number; organization_name: string }[];
+      })
+      .then((data) => { if (!controller.signal.aborted) setState({ data, failed: false }); })
+      .catch(() => { if (!controller.signal.aborted) setState({ data: [], failed: true }); });
+    return () => controller.abort();
+  }, []);
+  return <>
+    <label className="form-label" htmlFor="admin-product-company-filter">Company</label>
+    <select id="admin-product-company-filter" className="form-select" value={value}
+      onChange={(event) => onChange(event.target.value)}>
+      <option value="">All</option>
+      {value && !state?.data.some((row) => String(row.id) === value) && <option value={value}>{value}</option>}
+      {state?.data.map((row) => <option key={row.id} value={row.id}>{row.organization_name}</option>)}
+    </select>
+    {state?.failed && <small className="text-danger" role="status">Company options could not be loaded. Check Admin session.</small>}
+  </>;
+}
+
 function Listing({ variant, userId, companyId }: { variant: Variant; userId: string; companyId: string }) {
   const deleted = variant === "deleted";
   const title = titles[variant];
@@ -53,6 +82,10 @@ function Listing({ variant, userId, companyId }: { variant: Variant; userId: str
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  const [busyAction, setBusyAction] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [actionNotice, setActionNotice] = useState("");
 
   const parameters = new URLSearchParams({
     page: String(page), limit: String(limit), search, sortBy: sort.field, sort: sort.direction,
@@ -75,7 +108,7 @@ function Listing({ variant, userId, companyId }: { variant: Variant; userId: str
       })
       .catch(() => { if (!controller.signal.aborted) setResult({ query, failed: true }); });
     return () => controller.abort();
-  }, [query]);
+  }, [query, refresh]);
 
   const state = result?.query === query ? result : undefined;
   const rows = state?.payload?.data ?? [];
@@ -98,18 +131,73 @@ function Listing({ variant, userId, companyId }: { variant: Variant; userId: str
     });
   }
 
+  function refreshList(message: string) {
+    setResult(undefined);
+    setSelected(new Set());
+    setRefresh((value) => value + 1);
+    setActionNotice(message);
+  }
+
+  async function changeProduct(id: string, kind: "status" | "approve" | "delete" | "restore", value: number, name: string) {
+    if (busyAction) return;
+    const verb = kind === "approve" ? (value ? "approve" : "unapprove") : kind === "status"
+      ? (value ? "activate" : "deactivate") : kind;
+    if (!window.confirm(`Are you sure you want to ${verb} ${name}?`)) return;
+    setActionError(""); setActionNotice(""); setBusyAction(id + kind);
+    try {
+      const field = kind === "approve" ? "is_approve" : kind === "status" ? "status" : "is_delete";
+      const response = await fetch(`/admin/product-actions?kind=${encodeURIComponent(kind)}&id=${encodeURIComponent(id)}`, {
+        method: "PATCH", credentials: "same-origin", cache: "no-store",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ [field]: value }),
+      });
+      if (!response.ok) {
+        const result: { message?: string } = await response.json().catch(() => ({}));
+        throw new Error(result.message || `Product action failed (HTTP ${response.status})`);
+      }
+      refreshList(`Product ${verb} completed.`);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Product action failed.");
+    } finally { setBusyAction(""); }
+  }
+
+  async function deleteSelectedProducts() {
+    if (!selected.size || busyAction) return;
+    const ids = [...selected].map((id) => Number(id));
+    if (!ids.every((id) => Number.isSafeInteger(id) && id > 0)) return;
+    if (!window.confirm(`Move ${ids.length} selected products to Recently Deleted?`)) return;
+    setActionError(""); setActionNotice(""); setBusyAction("selected");
+    try {
+      const response = await fetch("/admin/product-actions?kind=delete-selected", {
+        method: "DELETE", credentials: "same-origin", cache: "no-store",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids }),
+      });
+      if (!response.ok) {
+        const result: { message?: string } = await response.json().catch(() => ({}));
+        throw new Error(result.message || `Delete Selected failed (HTTP ${response.status})`);
+      }
+      refreshList(`${ids.length} selected products moved to Recently Deleted.`);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Delete Selected failed.");
+    } finally { setBusyAction(""); }
+  }
+
   async function exportProducts() {
     setExportError(false);
     setExporting(true);
     try {
+      const all: ProductRow[] = [];
       const fullQuery = new URLSearchParams(query);
-      fullQuery.set("limit", "100000");
-      fullQuery.set("page", "1");
-      const response = await apiFetch<ListResponse>(`products/server-side?${fullQuery}`);
-      downloadAdminWorkbook(response.data.map((row) => ({
-        ...row,
-        created_at: formatDate(row.created_at),
-        updated_at: formatDate(row.updated_at),
+      fullQuery.set("limit", "100"); // Server permits at most 100 per page.
+      for (let current = 1; current <= 50; current += 1) {
+        fullQuery.set("page", String(current));
+        const response = await apiFetch<ListResponse>(`products/server-side?${fullQuery}`);
+        if (!Array.isArray(response.data)) throw new Error("Invalid export response");
+        if (current === 1 && response.filteredRecords > 5000) throw new Error("Export limit exceeded");
+        all.push(...response.data);
+        if (all.length >= response.filteredRecords || response.data.length < 100) break;
+      }
+      downloadAdminWorkbook(all.map((row) => ({
+        ...row, created_at: formatDate(row.created_at), updated_at: formatDate(row.updated_at),
       })), exportColumns, `${exportTitles[variant]} Export.xlsx`);
     } catch {
       setExportError(true);
@@ -144,12 +232,14 @@ function Listing({ variant, userId, companyId }: { variant: Variant; userId: str
         <button className="btn btn-sm btn-primary" type="button" disabled={exporting} onClick={() => void exportProducts()}>
           <i className="bx bx-download me-1" aria-hidden="true" />{exporting ? "Exporting…" : "Excel"}
         </button>
-        {!deleted && <button className="btn btn-sm btn-danger" type="button" disabled><i className="bx bx-trash me-1" aria-hidden="true" />Delete Selected</button>}
+        {!deleted && <button className="btn btn-sm btn-danger" type="button" disabled={!selected.size || Boolean(busyAction)} onClick={() => void deleteSelectedProducts()}><i className="bx bx-trash me-1" aria-hidden="true" />Delete Selected</button>}
         <Link className="btn btn-sm btn-primary" href={deleted ? "/admin/products" : "/admin/product-remove"}>{deleted ? "Back" : "Recently Deleted Product"}</Link>
         {!deleted && <Link className="btn btn-primary" href="/admin/add_product"><i className="bx bxs-plus-square me-1" aria-hidden="true" />Add Product</Link>}
       </div>
     </div>
-    {exportError && <p className="alert alert-danger" role="alert">The Excel export could not be loaded.</p>}
+    {exportError && <p className="alert alert-danger" role="alert">Excel export failed (maximum 5,000 rows per export).</p>}
+    {actionError && <p className="alert alert-danger" role="alert">{actionError}</p>}
+    {actionNotice && <p className="alert alert-success" role="status">{actionNotice}</p>}
     <form className="card mb-3" onSubmit={(event) => {
       event.preventDefault();
       setPage(1);
@@ -162,8 +252,7 @@ function Listing({ variant, userId, companyId }: { variant: Variant; userId: str
             <ProductSelect label={label} endpoint={endpoints[index]} value={draft[field] ?? ""}
               onChange={(value) => setDraft((previous) => changeHierarchy(previous, index, value))} />
           </div>)}
-          <div className="col-md-3 mb-3"><ProductSelect label="Company" endpoint="products/companies?is_approve=2"
-            nameKey="organization_name" value={draft.company ?? ""} onChange={(value) => setDraftValue("company", value)} /></div>
+           <div className="col-md-3 mb-3"><AdminCompanyFilter value={draft.company ?? ""} onChange={(value) => setDraftValue("company", value)} /></div>
           <div className="col-md-3 mb-3"><ProductSelect label="Status" entries={productStatuses}
             emptyLabel="-- Select --" value={draft.product_status ?? ""} onChange={(value) => setDraftValue("product_status", value)} /></div>
         </>}
@@ -225,16 +314,21 @@ function Listing({ variant, userId, companyId }: { variant: Variant; userId: str
                 <td><ProductLink slug={row.company_slug} path="companies">{text(row.company_name)}</ProductLink></td>
                 <td>{formatDate(row.created_at)}</td><td>{formatDate(row.updated_at)}</td>
                 {statuses.map(([field, label]) => <td key={field}><div className="form-check form-switch">
-                  <input type="checkbox" disabled className="form-check-input" checked={Number(row[field]) === 1} aria-label={`${label} for ${name}`} />
+                   <input type="checkbox" className="form-check-input" checked={Number(row[field]) === 1}
+                     disabled={Boolean(busyAction) || deleted}
+                     onChange={(event) => void changeProduct(id, field === "status" ? "status" : "approve", event.target.checked ? 1 : 0, name)}
+                     aria-label={`${label} for ${name}`} />
                 </div></td>)}
                 <td><div className="dropdown">
                   <button className="btn btn-sm btn-light" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label={`Actions for ${name}`}>
                     <i className="bx bx-dots-vertical-rounded" aria-hidden="true" />
                   </button>
                   <ul className="dropdown-menu">
-                    {deleted ? <li><button className="dropdown-item" type="button" disabled><i className="bx bx-windows me-2" aria-hidden="true" />Restore</button></li>
+                    {deleted ? <li><button className="dropdown-item" type="button" disabled={Boolean(busyAction)}
+                         onClick={() => void changeProduct(id, "restore", 0, name)}><i className="bx bx-windows me-2" aria-hidden="true" />Restore</button></li>
                       : <li><Link className="dropdown-item" href={`/admin/edit_product/${encodeURIComponent(id)}`}><i className="bx bx-edit me-2" aria-hidden="true" />Edit</Link></li>}
-                    <li><button className="dropdown-item" type="button" disabled><i className="bx bx-trash me-2" aria-hidden="true" />Delete</button></li>
+                     {!deleted && <li><button className="dropdown-item" type="button" disabled={Boolean(busyAction)}
+                       onClick={() => void changeProduct(id, "delete", 1, name)}><i className="bx bx-trash me-2" aria-hidden="true" />Delete</button></li>}
                   </ul>
                 </div></td>
               </tr>;

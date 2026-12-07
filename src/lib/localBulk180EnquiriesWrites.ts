@@ -3,6 +3,7 @@
  * Every mutation is parameterized and transactional, never run on production DB.
  */
 import 'server-only';
+import {productionWritesEnabled} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket,ResultSetHeader,PoolConnection} from 'mysql2/promise';
 import {randomUUID} from 'node:crypto';
@@ -14,7 +15,7 @@ const json=(value:unknown,status=200)=>Response.json(value,{status,headers:{'Cac
 const id=(value:unknown):number|null=>(typeof value==='number'||typeof value==='string')&&/^[1-9][0-9]{0,14}$/.test(String(value))&&Number.isSafeInteger(Number(value))?Number(value):null;
 function gate(req:NextRequest):Response|null{
  const p=process.env,name=(p.DB_NAME??'').trim(),host=(p.DB_HOST??'').trim().toLowerCase();
- if(p.NODE_ENV==='production'||p.BULK180_WRITES_ENABLED!=='1'||p.BULK180_QA_DB_ACK!==name||!/(?:^|[_-])(qa|test|sandbox)(?:[_-]|$)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host))return json({message:'Enquiries writes disabled outside isolated QA database'},403);
+ if(!productionWritesEnabled()&&(p.NODE_ENV==='production'||p.BULK180_WRITES_ENABLED!=='1'||p.BULK180_QA_DB_ACK!==name||!/(?:^|[_-])(qa|test|sandbox)(?:[_-]|$)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host)))return json({message:'Enquiries writes disabled outside isolated QA database'},403);
  if(!readAdminSession(req.cookies.get(adminSessionCookie)?.value))return json({message:'Valid admin session required'},401);
  const origin=req.headers.get('origin');if(origin!==new URL(req.url).origin)return json({message:'Same-origin request required'},403);
  return null;
@@ -49,7 +50,7 @@ async function sendMessage(c:PoolConnection,body:Record<string,unknown>):Promise
  if(!pair.length||!base.length)return abort(c,{success:false,message:'No base message found'},400);
  // The original controller sets user_company_id and seller_id to 0.
  // UserMessage has no enquiry_id model field: Sequelize ignores that request property.
- const [result]=await c.execute<ResultSetHeader>(`INSERT INTO user_messages (uuid,message_id,user_id,company_id,user_company_id,seller_id,message,is_delete,created_at,updated_at) VALUES (?,?,?,?,0,0,?,0,NOW(),NOW())`,[randomUUID(),pair[0].enquiry_message_id,userId,companyId,message]);
+ const [result]=await c.execute<ResultSetHeader>(`INSERT INTO user_messages (uuid,message_id,user_id,company_id,user_company_id,seller_id,message,read_message,is_delete,created_at,updated_at) VALUES (?,?,?,?,0,0,?,0,0,NOW(),NOW())`,[randomUUID(),pair[0].enquiry_message_id,userId,companyId,message]);
  const [rows]=await c.execute<RowDataPacket[]>('SELECT user_message_id AS id,uuid,message_id,user_id,company_id,user_company_id,seller_id,message,read_message,created_at,updated_at,is_delete FROM user_messages WHERE user_message_id=?',[result.insertId]);
  const data=rows[0];await c.commit();return json({success:true,data});
 }

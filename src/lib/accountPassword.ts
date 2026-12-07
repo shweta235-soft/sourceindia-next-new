@@ -6,7 +6,8 @@ export type PasswordFields = {
 
 export function validatePasswordChange({ oldPassword, newPassword, confirmPassword }: PasswordFields) {
   if (!oldPassword || !newPassword || !confirmPassword) return "All fields are required.";
-  if (newPassword.length < 6) return "New password must be at least 6 characters long.";
+  if (newPassword.length < 8) return "New password must be at least 8 characters long.";
+  if (newPassword.length > 1024) return "New password must not exceed 1024 characters.";
   if (newPassword !== confirmPassword) return "Passwords do not match.";
   return "";
 }

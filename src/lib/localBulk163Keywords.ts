@@ -1,3 +1,4 @@
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import 'server-only';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket} from 'mysql2/promise';
@@ -42,7 +43,9 @@ export async function get(req:NextRequest,kind:string,params:string[]=[]){try{
  return out((await query(base+extra+' ORDER BY s.item_subcategory_id ASC')).map(mapped));
  }catch{return out({message:'Keyword API unavailable'},503);}}
 
-export function writeGate(req:NextRequest){const e=process.env;const host=(e.DB_HOST??'').toLowerCase();const name=e.DB_NAME??'';
+export function writeGate(req:NextRequest){
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+const e=process.env;const host=(e.DB_HOST??'').toLowerCase();const name=e.DB_NAME??'';
  if(e.NODE_ENV==='production'||!['localhost','127.0.0.1','::1'].includes(host)||!/(qa|sandbox|test)/i.test(name)||e.SOURCEINDIA_KEYWORDS_WRITES_ENABLED!=='YES'||e.SOURCEINDIA_KEYWORDS_QA_DB_NAME!==name||!e.SOURCEINDIA_KEYWORDS_QA_TOKEN||e.SOURCEINDIA_KEYWORDS_QA_TOKEN.length<24||req.headers.get('x-sourceindia-qa-token')!==e.SOURCEINDIA_KEYWORDS_QA_TOKEN)return out({message:'Writes disabled outside isolated QA'},403);
  return null;}
 export async function write(req:NextRequest,kind:'create'|'bulk-delete'){
@@ -68,8 +71,8 @@ export async function write(req:NextRequest,kind:'create'|'bulk-delete'){
    for(const name of clean){
     const slug=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
     const code=hasCode?'PKW-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,10).toUpperCase():null;
-    const query=hasCode?'INSERT INTO product_keywords (name,slug,item_subcategory_id,status,is_main,code,created_at,updated_at) VALUES (?,?,?,?,0,?,NOW(),NOW())':'INSERT INTO product_keywords (name,slug,item_subcategory_id,status,is_main,created_at,updated_at) VALUES (?,?,?,?,0,NOW(),NOW())';
-    const [insert]=await c.execute<import('mysql2/promise').ResultSetHeader>(query,hasCode?[name,slug,sub,status,code!]:[name,slug,sub,status]);
+    const query=hasCode?'INSERT INTO product_keywords (name,item_subcategory_id,status,is_main,code,created_at,updated_at) VALUES (?,?,?,0,?,NOW(),NOW())':'INSERT INTO product_keywords (name,item_subcategory_id,status,is_main,created_at,updated_at) VALUES (?,?,?,0,NOW(),NOW())';
+    const [insert]=await c.execute<import('mysql2/promise').ResultSetHeader>(query,hasCode?[name,sub,status,code!]:[name,sub,status]);
     created.push({id:insert.insertId,name,slug,item_subcategory_id:sub,status,is_main:0,...(hasCode?{code}:{})});
    }
    await c.commit();return out({message:created.length>1?'Product keywords created':'Product keyword created',itemSubCategories:created,itemSubCategory:created[0]},201);

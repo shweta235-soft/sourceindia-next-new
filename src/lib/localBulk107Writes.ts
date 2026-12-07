@@ -2,6 +2,7 @@
  * No bulk destructive operations, emails, uploads, or changes to the original DB schema.
  * These new handlers are not asserted equivalent to every Express controller behavior.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import { randomUUID } from 'node:crypto';
 import type { NextRequest } from 'next/server';
 import type { ResultSetHeader } from 'mysql2';
@@ -15,7 +16,7 @@ export type Bulk107Action='create'|'update'|'delete';
 const MODELS:Record<string,{table:string;key:string;deleted:boolean;columns:string[]}> = catalog;
 const send=(msg:Record<string,unknown>,code=200)=>adminFaqResponse(msg,code);
 const quote=(s:string)=>'`'+s+'`'; // identifiers come only from audited static specs
-export const bulk107WriteEnabled=()=>process.env.LOCAL_ADMIN_BULK107_WRITES_ENABLED==='true';
+export const bulk107WriteEnabled=()=>productionWritesEnabled()||process.env.LOCAL_ADMIN_BULK107_WRITES_ENABLED==='true';
 
 export function bulk107Sql(kind:string, action:Bulk107Action, data?:Record<string,unknown>):string|null {
  const d=MODELS[kind], spec=BULK107_CONFIG[kind];if(!d||!spec)return null;

@@ -2,6 +2,8 @@
  * Production writes are forbidden; isolated QA writes must be explicitly enabled.
  * SMTP notifications (templates 61, 59) are QA-only and require recipient allowlist.
  */
+import {deliverQaMail} from '@/lib/localBulk181EnquiriesMail';
+import {productionWritesEnabled, productionSmtpConfig, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket,ResultSetHeader,PoolConnection} from 'mysql2/promise';
 import {randomUUID,timingSafeEqual} from 'node:crypto';
@@ -64,6 +66,9 @@ export async function gridContacts(req:NextRequest):Promise<Response>{
 }
 /** Explicit isolated local QA policy; no remote, production, or unapproved origin writes. */
 export function contactWriteGate(req:NextRequest,env:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return req.method==='POST'&&new URL(req.url).pathname==='/v2/api/contacts'
+  ?productionPublicWriteGate(req):productionAdminWriteGate(req);
+
  if(env.NODE_ENV==='production'||env.SOURCEINDIA_CONTACT_WRITES_ENABLED!=='1')return reply({message:'Contact writes disabled.'},403);
  if(!['localhost','127.0.0.1','::1'].includes((env.DB_HOST||'').toLowerCase()))return reply({message:'QA database required.'},403);
  const database=env.DB_NAME??'';
@@ -88,6 +93,7 @@ const email=(v:unknown)=>{const s=text(v,254);return s&&/^[^\s@]+@[^\s@]+\.[^\s@
 export const mailTemplateIds={admin:61,user:59} as const;
 export const htmlEscape=(v:string)=>v.replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]||x));
 function qaMailConfiguration(user:string){
+ if(productionWritesEnabled()){const cfg=productionSmtpConfig();const admin=email(process.env.SOURCEINDIA_CONTACT_ADMIN_EMAIL);return cfg&&admin?{admin,from:cfg.from,host:cfg.host,user:cfg.user||'',pass:cfg.password||''}:null;}
  const e=process.env,admin=email(e.SOURCEINDIA_CONTACT_QA_ADMIN_EMAIL),from=email(e.SOURCEINDIA_CONTACT_QA_MAIL_FROM);
  const allow=(e.SOURCEINDIA_CONTACT_QA_MAIL_ALLOWLIST??'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
  if(e.SOURCEINDIA_CONTACT_QA_EMAIL_ENABLED!=='1'||!admin||!from||!allow.includes(admin)||!allow.includes(user.toLowerCase()))return null;
@@ -98,6 +104,15 @@ async function sendQAMessages(conn:PoolConnection,fields:{fname:string;lname:str
  const [templates]=await conn.execute<RowDataPacket[]>('SELECT email_id,subject,message FROM emails WHERE email_id IN (?,?)',[mailTemplateIds.admin,mailTemplateIds.user]);
  const admin=templates.find(t=>Number(t.email_id)===61),user=templates.find(t=>Number(t.email_id)===59);
  if(!admin||!user)throw Error('CONTACT_TEMPLATES_UNAVAILABLE');
+ if(productionWritesEnabled()){
+  const expand=(source:unknown,replacements:Record<string,string>,fallback:string)=>{
+   const t=source===null||source===undefined||source===''?fallback:Buffer.isBuffer(source)?source.toString('utf8'):String(source);
+   return t.replace(/{{\s*([A-Z_]+)\s*}}/g,(match,key:string)=>key in replacements?htmlEscape(replacements[key]):match);
+  };
+  await deliverQaMail({to:cfg.admin,subject:String(admin.subject||`New Contact from ${fields.fname} ${fields.lname}`),html:expand(admin.message,{USER_FNAME:`${fields.fname} ${fields.lname}`,EMAIL:fields.email,SUBJECT:fields.subject,MESSAGE:fields.message},'<p>New contact message</p>')});
+  await deliverQaMail({to:fields.email,subject:String(user.subject||'Thanks for contacting us!'),html:expand(user.message,{USER_FNAME:`${fields.fname} ${fields.lname}`},'<p>Thank you for contacting us!</p>')});
+  return;
+ }
  const port=Number(process.env.SOURCEINDIA_CONTACT_QA_SMTP_PORT??'587');
  if(!Number.isInteger(port)||port<1||port>65535)throw Error('CONTACT_SMTP_PORT_INVALID');
  const {default:nodemailer}=await import('nodemailer');

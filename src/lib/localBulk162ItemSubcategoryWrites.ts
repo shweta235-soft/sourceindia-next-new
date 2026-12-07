@@ -16,9 +16,8 @@ async function syncKeyword(c:PoolConnection,id:number,name:string,status:number)
  const [main]=await c.execute<RowDataPacket[]>('SELECT product_keyword_id FROM product_keywords WHERE item_subcategory_id=? AND is_main=1 LIMIT 1 FOR UPDATE',[id]);
  let keyword=main[0];
  if(!keyword){const [legacy]=await c.execute<RowDataPacket[]>('SELECT product_keyword_id FROM product_keywords WHERE item_subcategory_id=? AND LOWER(name)=LOWER(?) LIMIT 1 FOR UPDATE',[id,name.trim().toLowerCase()]);keyword=legacy[0];}
- const slug=name.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'item';
- if(keyword){await c.execute<ResultSetHeader>('UPDATE product_keywords SET name=?,slug=?,status=?,is_main=1,updated_at=NOW() WHERE product_keyword_id=?',[name,slug,status,keyword.product_keyword_id]);}
- else {await c.execute<ResultSetHeader>('INSERT INTO product_keywords (name,slug,item_subcategory_id,status,is_main) VALUES (?,?,?,?,1)',[name,slug,id,status]);}
+ if(keyword){await c.execute<ResultSetHeader>('UPDATE product_keywords SET name=?,status=?,is_main=1,updated_at=NOW() WHERE product_keyword_id=?',[name,status,keyword.product_keyword_id]);}
+ else {await c.execute<ResultSetHeader>('INSERT INTO product_keywords (name,item_subcategory_id,status,is_main) VALUES (?,?,?,1)',[name,id,status]);}
 }
 async function bodyObject(req:NextRequest){
  if(!(req.headers.get('content-type')??'').toLowerCase().startsWith('application/json'))return null;

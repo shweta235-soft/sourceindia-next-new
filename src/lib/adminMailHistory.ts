@@ -1,3 +1,4 @@
+import { lifecycleFetch } from "@/lib/lifecycleFetch";
 import type { LeadListResult, LeadRecord } from "./adminEnquiries";
 
 export const mailHistoryPath = "/admin/mail_history";
@@ -51,7 +52,7 @@ export function renderMailTemplate(body: string, name: string, email: string, lo
 
 export async function getMailHistory(action: "list" | "detail", params: URLSearchParams, signal?: AbortSignal) {
   params.set("action", action);
-  const response = await fetch(`/admin/mail-history-data?${params}`, { cache: "no-store", signal });
+  const response = await lifecycleFetch(`/admin/mail-history-data?${params}`, { cache: "no-store", signal });
   const data = await response.json().catch(() => null);
   if (!response.ok || data === null) throw new Error(data?.message || "Mail history could not be loaded.");
   return data as MailHistoryResult;

@@ -23,7 +23,7 @@ const publicProductJoins=`FROM products p
  LEFT JOIN item_subcategory isc ON isc.item_subcategory_id=p.item_subcategory_id
  LEFT JOIN items it ON it.item_id=p.item_id
  LEFT JOIN upload_images f ON f.upload_image_id=p.file_id
- LEFT JOIN states st ON st.state_id=u.state`;
+ LEFT JOIN states st ON st.state_id=CAST(u.state AS UNSIGNED)`;
 const productFields=`p.product_id AS id,p.slug,p.title,p.code,p.article_number,p.short_description,p.description,
  p.content,p.quantity,p.category,p.sub_category,p.item_category_id,p.item_subcategory_id,p.item_id,p.keyword_id,
  p.company_id,p.user_id,p.file_id,p.file_ids,p.is_featured,p.is_gold,p.is_recommended,p.best_product,
@@ -112,9 +112,9 @@ export async function bulk116CompanyDetail(_req:Request,raw:string){
     country.name AS country_name,st.name AS state_name,city.name AS city_name
    ${companyFrom}
    INNER JOIN users u ON u.company_id=ci.company_id AND u.is_delete=0 AND u.status=1 AND u.is_approve=1
-   LEFT JOIN countries country ON country.country_id=u.country
-   LEFT JOIN states st ON st.state_id=u.state
-   LEFT JOIN cities city ON city.city_id=u.city
+   LEFT JOIN countries country ON country.country_id=CAST(u.country AS UNSIGNED)
+   LEFT JOIN states st ON st.state_id=CAST(u.state AS UNSIGNED)
+   LEFT JOIN cities city ON city.city_id=CAST(u.city AS UNSIGNED)
    WHERE ci.is_delete=0 AND ${byId?'ci.company_id':'ci.organization_slug'}=?
    ORDER BY u.user_id ASC LIMIT 1`,[byId?Number(raw):raw]);
   const company=rows[0];if(!company)return reply({message:'Company not found'},404);

@@ -1,6 +1,7 @@
 /** BULK143: Original interest_categories 8 routes; authorized writes reserved for isolated QA.
  * Original React/Express application and live database are never modified by patch application.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket,PoolConnection,ResultSetHeader} from 'mysql2/promise';
 import {randomUUID,timingSafeEqual} from 'node:crypto';
@@ -34,6 +35,8 @@ function validImage(filename:string,mimetype:string,bytes:Uint8Array){const ext=
  return (ext==='png'?png:ext==='jpg'||ext==='jpeg'?jpg:ext==='gif'?gif:webp)?ext:null;
 }
 export function interestCategoriesQaGate(req:NextRequest,env:NodeJS.ProcessEnv=process.env){
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(env.NODE_ENV==='production'||env.SOURCEINDIA_INTEREST_CATEGORIES_QA_WRITES_ENABLED!=='1')return respond({message:'Interest category writes disabled.'},403);
  const dbName=env.DB_NAME??'',dbHost=(env.DB_HOST??'').toLowerCase();
  if(!dbName||dbName!==env.SOURCEINDIA_INTEREST_CATEGORIES_QA_DB_NAME||!/(qa|test|sandbox)/i.test(dbName)||!['localhost','127.0.0.1','::1'].includes(dbHost))return respond({message:'Isolated QA database required.'},403);

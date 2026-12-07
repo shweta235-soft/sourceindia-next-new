@@ -45,7 +45,7 @@ test('User read endpoints never SELECT credential columns, return account lists 
 });
 test('Three enquiry writes are transaction-bound, QA-only, local SMTP-only and validate origins',()=>{
  const s=read('src/lib/localBulk182EnquirySubmissions.ts');
- for(const marker of ['BULK182_WRITES_ENABLED','BULK182_QA_DB_ACK',"env.NODE_ENV==='production'",'readAdminSession',"req.headers.get('origin')",'qaSmtpReady','deliverQaMail','await conn.beginTransaction()','await conn.commit()','await conn.rollback()','conn?.release()'])assert.ok(s.includes(marker),marker);
+ for(const marker of ['BULK182_WRITES_ENABLED','BULK182_QA_DB_ACK',"env.NODE_ENV==='production'",'ownBearer',"req.headers.get('origin')",'qaSmtpReady','deliverQaMail','await conn.beginTransaction()','await conn.commit()','await conn.rollback()','conn?.release()'])assert.ok(s.includes(marker),marker);
  assert.doesNotMatch(s,/\b501\b|NOT_IMPLEMENTED|TODO:/);
 });
 test('Enquiry submissions preserve required relational inserts and template IDs',()=>{

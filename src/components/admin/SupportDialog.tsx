@@ -1,11 +1,20 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import styles from "./product-keywords.module.css";
 
 export type SupportAction = "Delete" | "Delete Selected" | "Change Status" | "Resolve" | "Cancel";
 
-export default function SupportDialog({ action, close }: { action: SupportAction; close: () => void }) {
+export default function SupportDialog({ action, close, onConfirm, onError }: { action: SupportAction; close: () => void; onConfirm?: () => Promise<void>; onError?: (message: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function confirm() {
+    if (!onConfirm || busy) return;
+    setBusy(true); setError("");
+    try { await onConfirm(); close(); }
+    catch (cause) { const message = cause instanceof Error ? cause.message : "Action failed."; setError(message); onError?.(message); }
+    finally { setBusy(false); }
+  }
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const deleting = action === "Delete" || action === "Delete Selected";
@@ -24,11 +33,12 @@ export default function SupportDialog({ action, close }: { action: SupportAction
         </div>
         <div className="modal-body">
           Are you sure you want to {action.toLowerCase()}{action === "Delete Selected" ? " categories" : ""}?
-          <p className="text-muted small mb-0 mt-2">This action is available as a preview.</p>
+          {!onConfirm && <p className="text-muted small mb-0 mt-2">This action is available as a preview.</p>}
+          {error && <p role="alert" className="text-danger">{error}</p>}
         </div>
         <div className="modal-footer justify-content-between">
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => dialog.current?.close()}>Cancel</button>
-          <button type="button" className={`btn btn-sm ${deleting ? "btn-danger" : "btn-warning"}`} disabled>
+          <button type="button" className={`btn btn-sm ${deleting ? "btn-danger" : "btn-warning"}`} disabled={!onConfirm || busy} onClick={() => void confirm()}>
             {deleting ? "Delete" : "Yes"}
           </button>
         </div>

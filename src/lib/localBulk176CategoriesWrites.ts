@@ -1,4 +1,5 @@
 /** BULK176 Categories writes: only isolated QA DB, authenticated admin, same-origin. */
+import {productionWritesEnabled, productionAdminWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type { NextRequest } from 'next/server';
 import type { RowDataPacket, ResultSetHeader } from 'mysql2/promise';
 import { localAccountDatabase } from '@/lib/localAccountDatabase';
@@ -8,6 +9,7 @@ const json=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache
 const invalid=(message='Invalid request.')=>json({message},400);
 const id=(s:unknown):number|null=>typeof s==='string'&&/^[1-9]\d{0,14}$/.test(s)&&Number.isSafeInteger(Number(s))?Number(s):null;
 const qa=(req:NextRequest):Response|null=>{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
  const e=process.env, name=e.DB_NAME??'', host=(e.DB_HOST??'').toLowerCase();
  if(e.NODE_ENV==='production'||e.BULK176_CATEGORY_WRITES_ENABLED!=='1'||e.BULK176_QA_DB_ACK!==name||!/(qa|test|sandbox)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host))return json({message:'Category writes disabled outside isolated QA.'},403);
  const session=readAdminSession(req.cookies.get(adminSessionCookie)?.value);

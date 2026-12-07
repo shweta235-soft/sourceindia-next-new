@@ -18,13 +18,22 @@ const categories = [
   { value: "component_manufacturer", label: "Component Manufacturer" },
 ];
 
-function useOptions(path: string) {
+function useOptions(path: string, authenticated = false) {
   const [result, setResult] = useState<Lookup & { path: string }>();
   useEffect(() => {
     if (!path) return;
     const controller = new AbortController();
     const { signal } = controller;
-    void apiFetch<unknown[]>(path, { signal }).then((data) => {
+    const options: RequestInit = {signal};
+    if (authenticated) {
+      const token = localStorage.getItem("user_token");
+      if (!token) {
+        setResult({path, items: [], error: "Sign in again to load options."});
+        return () => controller.abort();
+      }
+      options.headers = {Authorization: `Bearer ${token}`};
+    }
+    void apiFetch<unknown[]>(path, options).then((data) => {
       if (!Array.isArray(data)) throw new Error("Invalid options.");
       const items = data.map(accountRecord).map((row) => ({
         value: displayText(row.id) || displayText(row.name), label: displayText(row.name),
@@ -34,7 +43,7 @@ function useOptions(path: string) {
       if (!signal.aborted) setResult({ path, items: [], error: "Options could not be loaded. Refresh to try again." });
     });
     return () => controller.abort();
-  }, [path]);
+  }, [path, authenticated]);
   return result?.path === path ? result : undefined;
 }
 
@@ -114,7 +123,7 @@ function EditForm({ kind, user }: { kind: EditKind; user: User }) {
   const designationsId = useId();
   const parents = useOptions(profile ? "location/states" : "core_activities?is_delete=0");
   const children = useOptions(parent ? `${profile ? "location/cities" : "activities/coreactivity"}/${encodeURIComponent(parent)}` : "");
-  const designations = useOptions(profile ? "sellers/designations?status=1" : "");
+  const designations = useOptions(profile ? "signup/profile-designations" : "", true);
   useEffect(() => () => activeRequest.current?.abort(), []);
 
   function textField(name: string, label: string, value: unknown, config: {

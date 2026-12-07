@@ -4,6 +4,7 @@
  * The legacy company_info.sub_category lookup falls back to product relations only
  * if that legacy database column is absent (model does not declare the column).
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import 'server-only';
 import {randomUUID} from 'node:crypto';
 import type {NextRequest} from 'next/server';
@@ -17,6 +18,8 @@ type ReadName='get-itemtype'|'get-item-subcategory'|'get-products'|'get-seller-c
 type WriteName='store-buyer-interest'|'store-item-subcategory';
 
 function qaGate(req:NextRequest):Response|null{
+ if(productionWritesEnabled())return productionPublicWriteGate(req);
+
  const host=(process.env.DB_HOST??'').trim().toLowerCase();
  const dbName=(process.env.DB_NAME??'').trim();
  if(process.env.NODE_ENV==='production'||process.env.BULK185_WRITES_ENABLED!=='1'||
@@ -127,7 +130,7 @@ async function items(req:NextRequest,action:ReadName,uid:number):Promise<Respons
  const locations=new Map<number,{state_name:unknown;city_name:unknown}>();
  for(let i=0;i<ids.length;i+=250){const batch=ids.slice(i,i+250);
   const list=await rows(`SELECT u.company_id,st.name AS state_name,ct.name AS city_name FROM users u
-     LEFT JOIN states st ON st.state_id=u.state LEFT JOIN cities ct ON ct.city_id=u.city
+     LEFT JOIN states st ON st.state_id=CAST(u.state AS UNSIGNED) LEFT JOIN cities ct ON ct.city_id=CAST(u.city AS UNSIGNED)
      WHERE u.company_id IN (${batch.map(()=>'?').join(',')}) ORDER BY u.user_id ASC`,batch);
   for(const r of list){const key=Number(r.company_id);if(!locations.has(key))locations.set(key,{state_name:r.state_name??null,city_name:r.city_name??null});}
  }

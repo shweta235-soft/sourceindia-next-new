@@ -6,6 +6,8 @@
  * implemented in BULK123; exact Express side-effect parity is unverified.
  * No production, non-local or non-QA DB may be written by these handlers.
  */
+import {deliverQaMail} from '@/lib/localBulk181EnquiriesMail';
+import {productionWritesEnabled, productionSmtpConfig, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection, ResultSetHeader, RowDataPacket} from 'mysql2/promise';
 import {randomBytes, randomInt, randomUUID, timingSafeEqual} from 'node:crypto';
@@ -26,6 +28,7 @@ export const nativeTicketMethods:Readonly<Record<NativeTicketWrite,string>>={
  delete:'DELETE /v2/api/tickets/:id',
 };
 export function ticketQaGate(env:NodeJS.ProcessEnv=process.env):string|null{
+ if(productionWritesEnabled(env))return null;
  if(env.NODE_ENV==='production')return 'Ticket native writes disabled in production.';
  if(env[qaFlag]!=='1')return 'Ticket native writes disabled; isolated QA required.';
  const host=(env.DB_HOST||'').trim().toLowerCase();
@@ -109,6 +112,7 @@ async function cleanupAttachments(names:(string|null|undefined)[]){
 }
 
 const qaMailConfig=()=>{
+ if(productionWritesEnabled()){const cfg=productionSmtpConfig();return cfg?{host:cfg.host,user:cfg.user||'',pass:cfg.password||'',from:cfg.from,recipients:[] as string[]}:null;}
  const {SOURCEINDIA_TICKET_QA_SMTP_HOST:host,SOURCEINDIA_TICKET_QA_SMTP_USER:user,
  SOURCEINDIA_TICKET_QA_SMTP_PASSWORD:pass,SOURCEINDIA_TICKET_QA_MAIL_FROM:from,
  SOURCEINDIA_TICKET_QA_MAIL_ALLOWLIST:allow}=process.env;
@@ -116,6 +120,7 @@ const qaMailConfig=()=>{
  return host&&user&&pass&&email(from)&&recipients.length?{host,user,pass,from:from!,recipients}:null;
 };
 async function sendQaMail(to:string,subject:string,html:string){
+ if(productionWritesEnabled()){await deliverQaMail({to,subject,html});return;}
  const cfg=qaMailConfig();if(!cfg||!cfg.recipients.includes(to.toLowerCase()))throw Error('QA_MAIL_NOT_AUTHORIZED');
  const {default:nodemailer}=await import('nodemailer');
  const port=Number(process.env.SOURCEINDIA_TICKET_QA_SMTP_PORT||587);
@@ -131,7 +136,7 @@ async function template(db:PoolConnection,id:number){
 }
 const fillTemplate=(text:string,vars:Record<string,string>)=>text.replace(/{{\s*([A-Z_]+)\s*}}/g,(_,key:string)=>vars[key]===undefined?'':safeTicketHtml(vars[key]));
 async function notifyTicket(db:PoolConnection,id:number,to:string,vars:Record<string,string>){
- if(process.env.SOURCEINDIA_TICKET_QA_NOTIFICATIONS_ENABLED!=='1')return false;
+ if(!productionWritesEnabled()&&process.env.SOURCEINDIA_TICKET_QA_NOTIFICATIONS_ENABLED!=='1')return false;
  const record=await template(db,id);if(!record)return false;
  const body=Buffer.isBuffer(record.message)?record.message.toString('utf8'):String(record.message);
  await sendQaMail(to,String(record.subject||'Support Ticket'),fillTemplate(body,vars));return true;
@@ -150,10 +155,10 @@ async function qaSiteEmail(db:PoolConnection):Promise<string|null>{
   const [rows]=await db.execute<RowDataPacket[]>("SELECT meta_value FROM site_settings WHERE meta_key='site_email' LIMIT 1");
   return email(String(rows[0]?.meta_value||''));
  })();
- const cfg=qaMailConfig();return selected&&cfg?.recipients.includes(selected)?selected:null;
+ const cfg=qaMailConfig();return selected&&(productionWritesEnabled()?Boolean(productionSmtpConfig()):Boolean(cfg?.recipients.includes(selected)))?selected:null;
 }
 async function sendTicketPair(event:TicketMailEvent,userEmail:string,vars:Record<string,string>){
- if(process.env.SOURCEINDIA_TICKET_QA_NOTIFICATIONS_ENABLED!=='1'||ticketQaGate())return;
+ if((!productionWritesEnabled()&&process.env.SOURCEINDIA_TICKET_QA_NOTIFICATIONS_ENABLED!=='1')||ticketQaGate())return;
  const pool=localAccountDatabase();if(!pool)return;
  const conn=await pool.getConnection();
  try{
@@ -161,7 +166,7 @@ async function sendTicketPair(event:TicketMailEvent,userEmail:string,vars:Record
   const cfg=qaMailConfig();
   const recipients=[{template:pair.user,to:email(userEmail)},{template:pair.admin,to:siteEmail}];
   for(const target of recipients){
-   if(!target.to||!cfg?.recipients.includes(target.to))continue;
+   if(!target.to||(!productionWritesEnabled()&&!cfg?.recipients.includes(target.to)))continue;
    try{await notifyTicket(conn,target.template,target.to,vars);}
    catch{console.warn('BULK123 QA ticket notification skipped after send error.');}
   }
@@ -236,7 +241,7 @@ export async function nativeTicketWrite(req:NextRequest,operation:NativeTicketWr
     const to=email(body.email),userId=optId(body.user_id),createdBy=bounded(body.created_by??'Guest',100);
     if(!to)return fail('Email is required',400);
     if(userId===null||createdBy===null)return fail('Invalid ticket fields.',400);
-    if(!qaMailConfig()?.recipients.includes(to))return fail('Isolated QA email delivery is not configured for this recipient.',503);
+    if(!productionWritesEnabled()&&!qaMailConfig()?.recipients.includes(to))return fail('Isolated QA email delivery is not configured for this recipient.',503);
     const result=await withTransaction(async conn=>{
      const [current]=await conn.execute<RowDataPacket[]>(`SELECT tickets_id AS id,${dateAgeSql} FROM tickets
        WHERE email=? AND is_complete=0 ORDER BY tickets_id DESC LIMIT 1 FOR UPDATE`,[to]);

@@ -2,6 +2,7 @@
  * Express contract reference: legacy/sourceindia-express/controllers/homeBannerController.js.
  * Only QA-owned banner images can be modified or deleted.
  */
+import {productionWritesEnabled, productionAdminWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection, RowDataPacket, ResultSetHeader} from 'mysql2/promise';
 import {randomUUID} from 'node:crypto';
@@ -17,10 +18,10 @@ const response=(value:unknown,status=200)=>Response.json(value,{status,headers:{
 const reject=(message:string,status=400)=>response({message},status);
 const asId=(raw:string)=>/^[1-9]\d{0,14}$/.test(raw)&&Number.isSafeInteger(Number(raw))?Number(raw):null;
 function qaRoot():string|null {
- const raw=process.env.SOURCEINDIA_BANNERS_QA_STORAGE_ROOT;
+ const raw=productionWritesEnabled()?process.env.SOURCEINDIA_UPLOAD_ROOT:process.env.SOURCEINDIA_BANNERS_QA_STORAGE_ROOT;
  if(!raw||!isAbsolute(raw))return null;
  const path=resolve(raw);
- if(!/(^|[\\/])(qa|test|sandbox)([\\/]|$)/i.test(path))return null;
+ if(!productionWritesEnabled()&&!/(^|[\\/])(qa|test|sandbox)([\\/]|$)/i.test(path))return null;
  if(path===resolve('.')||path===resolve('upload')||path===resolve('public')||path===resolve('..'))return null;
  return path;
 }

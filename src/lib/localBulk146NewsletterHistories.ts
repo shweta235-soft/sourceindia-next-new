@@ -38,7 +38,7 @@ export async function newsletterHistoriesServerSide(req:NextRequest){
  if(id!==null){where.push('h.newsLatter_id=?');args.push(id);}
  if(search){where.push("CONCAT(u.fname, ' ', u.lname) LIKE ? ESCAPE '\\\\'");args.push('%'+likeEscape(search)+'%');}
  const filter=where.length?' WHERE '+where.join(' AND '):'';
- const join=' FROM news_latter_histories h LEFT JOIN users u ON u.user_id=h.user_id';
+ const join=' FROM news_latter_histories h LEFT JOIN users u ON u.user_id=CAST(h.user_id AS UNSIGNED)';
  const db=localAccountDatabase();if(!db)return respond({error:'Local database unavailable'},503);
  try{
   const [[totals],[filtered],[rows]]=await Promise.all([

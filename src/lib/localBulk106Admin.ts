@@ -2,6 +2,7 @@
  * Schema metadata is mapped from original Express Sequelize models and is not a
  * promise of Express response parity. No hard-delete, upload, email or create APIs.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type { NextRequest } from 'next/server';
 import type { ResultSetHeader, RowDataPacket } from 'mysql2';
 import catalog from './bulk106-resources.json';
@@ -17,7 +18,9 @@ export const BULK106_RESOURCE_NAMES=Object.freeze(Object.keys(RESOURCES));
 export function bulk106Kind(name:string):Bulk106Kind|null {
  return Object.prototype.hasOwnProperty.call(RESOURCES,name)?name as Bulk106Kind:null;
 }
-export function bulk106Enabled():boolean {return process.env.LOCAL_ADMIN_BULK106_WRITES_ENABLED === 'true';}
+export function bulk106Enabled():boolean {
+ if(productionWritesEnabled())return true;
+return process.env.LOCAL_ADMIN_BULK106_WRITES_ENABLED === 'true';}
 function quote(x:string):string {return '`'+x+'`';} // only for audited static schema identifiers
 function send(obj:Record<string,unknown>,status=200){return adminFaqResponse(obj,status);}
 export function bulk106SelectSql(kind:Bulk106Kind):string {

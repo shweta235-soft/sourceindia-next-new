@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import Select from "react-select";
 import { leadDate, leadText, type LeadListResult, type LeadRecord } from "@/lib/adminEnquiries";
 import { managementLists, readManagementData, type ManagementList, type ManagementOption } from "@/lib/adminManagement";
@@ -19,11 +19,11 @@ const logColumns: DashboardColumn[] = [
   { key: "created_at", label: "Created At", render: (row) => leadDate(row.created_at) },
 ];
 
-type Confirmation = { kind: "selected" | "delete" } | { kind: "status"; active: boolean };
+type Confirmation = { kind: "selected" } | { kind: "delete"; id: string } | { kind: "status"; id: string; active: boolean };
 const blankForm = { id: "", name: "", email: "", mobile: "", password: "", option: "", optionName: "", status: "1" };
 
-function ManagementConfirmation({ action, singular, plural, close }: {
-  action: Confirmation; singular: string; plural: string; close: () => void;
+function ManagementConfirmation({ action, singular, plural, close, confirm, busy }: {
+  action: Confirmation; singular: string; plural: string; close: () => void; confirm: () => void; busy: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -49,7 +49,7 @@ function ManagementConfirmation({ action, singular, plural, close }: {
       <div className="modal-body">{message}</div>
       <div className="modal-footer justify-content-between">
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => dialog.current?.close()}>Cancel</button>
-        <button type="button" className={`btn ${status ? "btn-warning" : "btn-danger"}`} disabled>
+        <button type="button" className={`btn ${status ? "btn-warning" : "btn-danger"}`} onClick={confirm} disabled={busy}>
           {status ? "Yes, Change" : bulk ? "Delete Selected" : "Delete"}
         </button>
       </div>
@@ -73,6 +73,10 @@ export default function AdminManagement({ kind }: { kind: ManagementList }) {
   const [action, setAction] = useState<Confirmation>();
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
+  const [mutationError, setMutationError] = useState("");
+  const [mutationSuccess, setMutationSuccess] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [refreshVersion, setRefreshVersion] = useState(0);
   const formName = useRef<HTMLInputElement>(null);
   const selectId = useId();
 
@@ -94,6 +98,57 @@ export default function AdminManagement({ kind }: { kind: ManagementList }) {
     });
     return () => controller.abort();
   }, [kind, logs]);
+
+  async function writeManagement(method: "POST" | "PUT" | "PATCH" | "DELETE", op: string, value: Record<string, unknown>, id = "") {
+    const query = new URLSearchParams({ kind, op });
+    if (id) query.set("id", id);
+    const response = await fetch(`/admin/management-write?${query}`, {
+      method, credentials: "same-origin", cache: "no-store",
+      headers: method === "DELETE" ? undefined : { "Content-Type": "application/json" },
+      body: method === "DELETE" ? undefined : JSON.stringify(value),
+    });
+    const data: unknown = await response.json().catch(() => null);
+    if (!response.ok) {
+      const details = data && typeof data === "object" ? data as { message?: unknown; error?: unknown } : {};
+      throw Error(String(details.message || details.error || `Could not save ${singular} (${response.status}).`));
+    }
+    return data;
+  }
+  async function saveForm(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving) return;
+    setMutationError(""); setMutationSuccess("");
+    if (!form.name.trim() || !form.option || !["0", "1"].includes(form.status)) {
+      setMutationError(`Enter ${singular} name, ${optionLabel.toLowerCase()} and status.`); return;
+    }
+    if (subAdmin && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)
+      || !/^[6-9]\d{9}$/.test(form.mobile)
+      || (!form.id && form.password.length < 8))) {
+      setMutationError("Enter a valid email and 10-digit mobile. New password must contain at least 8 characters."); return;
+    }
+    const payload: Record<string, unknown> = subAdmin
+      ? { name: form.name.trim(), email: form.email.trim(), mobile: form.mobile.trim(), role: Number(form.option), status: Number(form.status), ...(!form.id ? {password: form.password} : {}) }
+      : { name: form.name.trim(), ticket_category: Number(form.option), status: Number(form.status) };
+    setSaving(true);
+    try {
+      await writeManagement(form.id ? "PUT" : "POST", form.id ? "update" : "create", payload, form.id);
+      setMutationSuccess(`${singular} ${form.id ? "updated" : "created"} successfully.`);
+      setForm(blankForm); setRefreshVersion((n) => n + 1);
+    } catch (error) { setMutationError(error instanceof Error ? error.message : "Could not save record."); }
+    finally { setSaving(false); }
+  }
+  async function confirmAction() {
+    if (!action || saving) return;
+    setMutationError(""); setMutationSuccess(""); setSaving(true);
+    try {
+      if (action.kind === "selected") await writeManagement("POST", "delete-selected", { ids: selected.map(Number) });
+      else if (action.kind === "delete") await writeManagement("DELETE", "delete", {}, action.id);
+      else await writeManagement("PATCH", "status", { status: action.active ? 0 : 1 }, action.id);
+      setMutationSuccess("Management record updated successfully.");
+      setAction(undefined); setSelected([]); setRefreshVersion((n) => n + 1);
+    } catch (error) { setMutationError(error instanceof Error ? error.message : "Operation failed."); setAction(undefined); }
+    finally { setSaving(false); }
+  }
 
   function edit(row: LeadRecord) {
     setForm({
@@ -131,13 +186,13 @@ export default function AdminManagement({ kind }: { kind: ManagementList }) {
       return <div className="form-check form-switch">
         <input className="form-check-input" type="checkbox" role="switch" checked={active} readOnly
           aria-label={`Status for ${leadText(row.name)}`}
-          onClick={(event) => { event.preventDefault(); setAction({ kind: "status", active }); }} />
+          onClick={(event) => { event.preventDefault(); setAction({ kind: "status", id: leadText(row.id), active }); }} />
       </div>;
     } },
     { key: "action", label: "Action", sortable: false, render: (row) =>
       <AdminRowActions name={leadText(row.name)} actions={[
         { label: "Edit", icon: "bx-edit", onClick: () => edit(row) },
-        { label: "Delete", icon: "bx-trash", danger: true, onClick: () => setAction({ kind: "delete" }) },
+        { label: "Delete", icon: "bx-trash", danger: true, onClick: () => setAction({ kind: "delete", id: leadText(row.id) }) },
       ]} /> },
   ];
 
@@ -202,12 +257,14 @@ export default function AdminManagement({ kind }: { kind: ManagementList }) {
       </div>}
     </div>
     {exportError && <p className="alert alert-danger" role="alert">{exportError}</p>}
+    {mutationError && <p className="alert alert-danger" role="alert">{mutationError}</p>}
+    {mutationSuccess && <p className="alert alert-success" role="status">{mutationSuccess}</p>}
     {logs ? <DashboardTable title={config.title} hideHeading columns={logColumns} load={load} /> :
       <div className="row">
         <div className="col-md-4">
           <div className="card"><div className="card-body">
             <h5 className="card-title mb-3">{form.id ? "Edit" : "Add"} {singular}</h5>
-            <form className="row" onSubmit={(event) => event.preventDefault()}>
+            <form className="row" onSubmit={(event) => void saveForm(event)}>
               {inputs.map(({ key, label, type }) => <label key={key} className="col-12 mb-3">
                 <span className={`form-label d-block ${styles.required}`}>{label}</span>
                 <input ref={key === "name" ? formName : undefined} className="form-control" type={type}
@@ -230,15 +287,15 @@ export default function AdminManagement({ kind }: { kind: ManagementList }) {
               </label>
               <div className="d-flex justify-content-between">
                 <button type="button" className="btn btn-secondary btn-sm" onClick={() => setForm(blankForm)}>{form.id ? "Cancel" : "Reset"}</button>
-                <button type="submit" className="btn btn-primary btn-sm" disabled>{form.id ? "Update" : "Save"}</button>
+                <button type="submit" className="btn btn-primary btn-sm" disabled={saving || !lookup || Boolean(lookup.error)}>{saving ? "Saving…" : form.id ? "Update" : "Save"}</button>
               </div>
             </form>
           </div></div>
         </div>
         <div className="col-md-8">
-          <DashboardTable title={config.title} hideHeading columns={columns} leadingColumn={selection} load={load} />
+          <DashboardTable key={`management-${kind}-${refreshVersion}`} title={config.title} hideHeading columns={columns} leadingColumn={selection} load={load} />
         </div>
       </div>}
-    {action && <ManagementConfirmation action={action} singular={singular} plural={plural} close={() => setAction(undefined)} />}
+    {action && <ManagementConfirmation action={action} singular={singular} plural={plural} busy={saving} confirm={() => void confirmAction()} close={() => setAction(undefined)} />}
   </>;
 }

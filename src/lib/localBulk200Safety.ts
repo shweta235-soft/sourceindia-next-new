@@ -1,4 +1,5 @@
 /** BULK200 QA guard. Requires independent explicit enablement for every side effect. */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection,RowDataPacket} from 'mysql2/promise';
 import {adminSessionCookie,readAdminSession} from '@/lib/adminSession';
@@ -8,6 +9,7 @@ export const bulk200Id=(v:unknown):number|null=>typeof v==='string'&&/^[1-9]\d{0
 export function bulk200QaGate(req:NextRequest,flag:string):Response|null{
  const env=process.env;
  const db=(env.DB_NAME??'').trim();const host=(env.DB_HOST??'').trim().toLowerCase();
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
  if(env.NODE_ENV==='production'||!['127.0.0.1','localhost','::1'].includes(host)
    ||!/(^|[_-])(qa|test|sandbox)([_-]|$)/i.test(db)
    ||env.BULK200_QA_DB_ACK!==db||env[flag]!=='YES')return bulk200Json({message:'BULK200 side effects disabled outside isolated QA.'},403);
@@ -21,6 +23,6 @@ export function bulk200QaGate(req:NextRequest,flag:string):Response|null{
 }
 export async function bulk200VerifyDb(conn:PoolConnection){
  const [rows]=await conn.execute<RowDataPacket[]>('SELECT DATABASE() AS name');
- if(rows.length!==1||rows[0].name!==process.env.DB_NAME||rows[0].name!==process.env.BULK200_QA_DB_ACK)
+ if(rows.length!==1||rows[0].name!==process.env.DB_NAME||(!productionWritesEnabled()&&rows[0].name!==process.env.BULK200_QA_DB_ACK))
   throw Error('QA_DATABASE_MISMATCH');
 }

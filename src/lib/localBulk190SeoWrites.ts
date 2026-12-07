@@ -1,4 +1,5 @@
 /** BULK190 QA-only mutations. Existing GET exports remain unchanged. */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import 'server-only';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection,RowDataPacket,ResultSetHeader} from 'mysql2/promise';
@@ -10,6 +11,8 @@ type Row=RowDataPacket;
 const out=(value:unknown,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'private, no-store'}});
 const idOf=(v:unknown):number|null=>/^[1-9]\d{0,12}$/.test(String(v??''))&&Number.isSafeInteger(Number(v))?Number(v):null;
 function guarded(req:NextRequest):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  const db=(process.env.DB_NAME??'').trim();const host=(process.env.DB_HOST??'').trim().toLowerCase();
  if(process.env.NODE_ENV==='production'||process.env.BULK190_WRITES_ENABLED!=='1'||process.env.BULK190_QA_DB_ACK!==db||!/(?:^|[-_])(qa|test|sandbox)(?:[-_]|$)/i.test(db)||!['localhost','127.0.0.1','::1'].includes(host))return out({message:'BULK190 mutations disabled outside isolated QA database'},403);
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('sec-fetch-site')==='cross-site')return out({message:'Same-origin request required'},403);
@@ -33,7 +36,14 @@ async function transaction(fn:(c:PoolConnection)=>Promise<Response>):Promise<Res
 import {randomBytes} from 'node:crypto';
 import {resolve,join,isAbsolute,sep,extname} from 'node:path';
 import {mkdir,writeFile,unlink,realpath,rename} from 'node:fs/promises';
-function qaRoot():string|null{const input=(process.env.BULK190_QA_UPLOAD_ROOT??'').trim();if(!isAbsolute(input))return null;const root=resolve(input),project=resolve(process.cwd());if(root.length<12||root===project||root.startsWith(project+sep)||!root.split(/[\\/]/).some(x=>/^(qa|test|sandbox)([-_].*)?$/i.test(x)))return null;return root;}
+function qaRoot():string|null{
+ const input=(productionWritesEnabled()?(process.env.SOURCEINDIA_UPLOAD_ROOT??''):(process.env.BULK190_QA_UPLOAD_ROOT??'')).trim();
+ if(!input||!isAbsolute(input))return null;
+ const root=resolve(input),project=resolve(process.cwd());
+ if(root.length<12||root===project||root.startsWith(project+sep)||root===resolve('/'))return null;
+ if(!productionWritesEnabled()&&!root.split(/[\\/]/).some(part=>/^(qa|test|sandbox)([-_].*)?$/i.test(part)))return null;
+ return root;
+}
 type Media={path:string;name:string;bytes:Buffer};
 async function image(form:FormData):Promise<Media|null>{const input=form.get('meta_image');if(input===null||input==='')return null;if(!(input instanceof File)||input.size<1||input.size>5*1024*1024)throw Error('Invalid image');const ext=extname(input.name).toLowerCase();if(!['.png','.jpg','.jpeg','.webp'].includes(ext))throw Error('Unsupported image');const bytes=Buffer.from(await input.arrayBuffer());const valid=ext==='.png'?bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])):(ext==='.webp'?bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP':bytes[0]===255&&bytes[1]===216&&bytes[2]===255);if(!valid)throw Error('Image signature mismatch');const name='si190-'+randomBytes(16).toString('hex')+ext;return {name,path:'upload/seo/'+name,bytes};}
 async function input(req:NextRequest):Promise<{data:Record<string,V>;media:Media|null}|null>{
@@ -55,7 +65,7 @@ export async function createSeo(req:NextRequest):Promise<Response>{const denied=
 export async function updateSeo(req:NextRequest,rawId:string):Promise<Response>{const denied=guarded(req);if(denied)return denied;const id=idOf(rawId);if(!id)return out({message:'Invalid SEO id'},400);const b=await input(req);if(!b)return out({message:'Invalid SEO input'},400);if(!mediaAllowed(b.media))return out({message:'Isolated QA upload storage required'},403);
  const db=localAccountDatabase();if(!db)return out({message:'Local QA database unavailable'},503);let c:PoolConnection|undefined,uploaded:string|undefined;let old:string|null=null;
  try{c=await db.getConnection();await c.beginTransaction();const prev=await get(c,id,true);if(!prev){await c.rollback();return out({message:'Seo Pagess not found'},404);}
-  if(b.media&&prev.meta_image){old=ownedPath(prev.meta_image);if(!old){await c.rollback();return out({message:'Existing SEO image is outside QA-owned storage; refusing overwrite'},403);}}
+  if(b.media&&prev.meta_image){old=ownedPath(prev.meta_image);/* Legacy media is not owned by this upload root and must not be deleted. */}
   if(b.media)uploaded=await saveMedia(b.media);
   const d:Record<string,V>={...b.data,...(b.media?{meta_image:b.media.path}:{})};const keys=Object.keys(d);if(!keys.length){await c.rollback();return out({message:'No fields supplied'},400);}
   await execute(c,`UPDATE seo_pages SET ${keys.map(k=>k+'=?').join(',')},updated_at=NOW() WHERE seo_page_id=?`,[...keys.map(k=>d[k]??null),id]);const seoPages=await get(c,id);await c.commit();
@@ -64,6 +74,6 @@ export async function updateSeo(req:NextRequest,rawId:string):Promise<Response>{
 export async function deleteSeo(req:NextRequest,rawId:string):Promise<Response>{const denied=guarded(req);if(denied)return denied;const id=idOf(rawId);if(!id)return out({message:'Invalid SEO id'},400);
  const db=localAccountDatabase();if(!db)return out({message:'Local QA database unavailable'},503);let c:PoolConnection|undefined,staged:string|null=null,original:string|null=null;
  try{c=await db.getConnection();await c.beginTransaction();const row=await get(c,id,true);if(!row){await c.rollback();return out({message:'Seo Pages not found'},404);}
-  if(row.meta_image){original=ownedPath(row.meta_image);if(!original){await c.rollback();return out({message:'SEO media not owned by isolated QA; refusing delete'},403);}staged=original+'.delete-'+randomBytes(8).toString('hex');await rename(original,staged);}
+  if(row.meta_image){original=ownedPath(row.meta_image);if(original){staged=original+'.delete-'+randomBytes(8).toString('hex');await rename(original,staged);}}
   await execute(c,'DELETE FROM seo_pages WHERE seo_page_id=?',[id]);await c.commit();if(staged)try{await unlink(staged);}catch(e){console.error('BULK190 staged image cleanup pending',e);}return out({message:'Seo Pages deleted successfully'});
  }catch(e){if(c)try{await c.rollback();}catch{}if(staged&&original)try{await rename(staged,original);}catch(restore){console.error('BULK190 critical SEO image restore error',restore);}return fail(e);}finally{c?.release();}}

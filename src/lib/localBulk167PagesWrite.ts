@@ -1,4 +1,5 @@
 /** BULK167: pages PUT. No writes without an isolated QA database and admin session. */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type { NextRequest } from 'next/server';
 import type { RowDataPacket } from 'mysql2';
 import { authorizedAdminFaq, adminFaqSameOrigin } from '@/lib/localAdminFaqAuth';
@@ -8,6 +9,8 @@ const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cach
 const idFrom=(raw:string)=>/^[1-9]\d{0,14}$/.test(raw)&&Number.isSafeInteger(Number(raw))?Number(raw):null;
 const hostOk=(s:string)=>/^(localhost|127\.0\.0\.1|::1|\[::1\])$/i.test(s);
 export function bulk167QaGate(){
+ if(productionWritesEnabled())return true;
+
  const host=(process.env.DB_HOST??'').trim();
  const database=(process.env.DB_NAME??'').trim();
  return process.env.NODE_ENV!=='production' &&

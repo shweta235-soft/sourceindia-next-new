@@ -134,6 +134,34 @@ body.si-site-body {
   color: var(--color-orange, #f58220) !important;
 }
 
+/* BULK250: React public header CTA and link-decoration parity.
+   Avoid global anchor overrides; public header, footer and account links only. */
+.si-site-body .mainHeader a,
+.si-site-body .mainHeader a:hover,
+.si-site-body .mainHeader a:focus-visible,
+.si-site-body .mainFooter a,
+.si-site-body .mainFooter a:hover,
+.si-site-body .mainFooter a:focus-visible,
+.si-site-body .copyrightsection a,
+.si-site-body .copyrightsection a:hover,
+.si-site-body .copyrightsection a:focus-visible { text-decoration: none !important; }
+.si-site-body .mainHeader .post-btn,
+.si-site-body .mainHeader .post-btn:visited,
+.si-site-body .mainHeader .post-btn:hover,
+.si-site-body .mainHeader .post-btn:focus-visible {
+  color:var(--color-white,#fff)!important;
+  background:var(--color-orange,#f58220);
+  border-color:var(--color-orange,#f58220);
+  text-decoration:none!important;
+}
+.si-site-body .mainHeader .post-btn:hover,
+.si-site-body .mainHeader .post-btn:focus-visible { background:var(--orange-hover,#ef7711); }
+.si-site-body .mainHeader .centerMenu .nav-link:hover,
+.si-site-body .mainHeader .centerMenu .nav-link.active { color:var(--color-orange,#f58220); }
+.si-site-body .mainFooter { background:linear-gradient(180deg,#0a4ca3,#033b85);color:#fff; }
+.si-site-body .mainFooter a { color:#fff!important; }
+.si-site-body .copyrightsection a { color:var(--si-primary,#00449c); }
+
 /* Admin sellers visual parity refinement: scoped to sellers only */
 .admin-sellers-parity{font-family:Arial,Helvetica,sans-serif;color:#343b45;background:#f7f8fa;font-size:11px!important}
 .admin-sellers-parity h1{font-size:17px!important;font-weight:700!important}

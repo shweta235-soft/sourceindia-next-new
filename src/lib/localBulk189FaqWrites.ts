@@ -1,4 +1,5 @@
 /** BULK189: native FAQs mutations, isolated QA database only. Original Express FAQ contracts. */
+import {productionWritesEnabled, productionAdminWriteGate} from '@/lib/sourceindiaProductionWrites';
 import 'server-only';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection, RowDataPacket, ResultSetHeader} from 'mysql2/promise';
@@ -11,6 +12,7 @@ type Row=RowDataPacket;
 const answer=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
 const validId=(v:unknown):number|null=>/^[1-9]\d{0,12}$/.test(String(v??''))&&Number.isSafeInteger(Number(v))?Number(v):null;
 const qa=(req:NextRequest):Response|null=>{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
  const name=(process.env.DB_NAME??'').trim();const host=(process.env.DB_HOST??'').trim().toLowerCase();
  if(process.env.NODE_ENV==='production'||process.env.BULK189_WRITES_ENABLED!=='1'||process.env.BULK189_QA_DB_ACK!==name||!/(^|[_-])(qa|test|sandbox)([_-]|$)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host))return answer({message:'BULK189 mutations disabled outside isolated QA database'},403);
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('sec-fetch-site')==='cross-site')return answer({message:'Same-origin request required'},403);

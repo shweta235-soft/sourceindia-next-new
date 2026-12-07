@@ -1,4 +1,5 @@
 "use client";
+import { lifecycleFetch } from "@/lib/lifecycleFetch";
 import {createContext,useContext,useEffect,useState,type ReactNode} from "react";
 import { assetUrl } from "@/lib/asset";
 export type MenuItem={id:number|string;name:string;link:string;parent_id?:number;type?:number;is_show?:number;status?:number;sub_menu?:MenuItem[]};
@@ -14,7 +15,7 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
 
     async function loadSettings() {
       try {
-        const response = await fetch("/api/site-settings", { cache: "no-store", signal: controller.signal });
+        const response = await lifecycleFetch("/api/site-settings", { cache: "no-store", signal: controller.signal });
         if (!response.ok) return;
         const settings: SiteSettings = await response.json();
         if (controller.signal.aborted) return;

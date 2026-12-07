@@ -2,6 +2,7 @@
  * Original source: legacy/sourceindia-express/controllers/shortcutController.js.
  * Mutations are disabled unless a disposable LOCAL QA database and token are configured.
  */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket,PoolConnection,ResultSetHeader} from 'mysql2/promise';
 import {randomUUID,timingSafeEqual} from 'node:crypto';
@@ -21,6 +22,8 @@ const validId=(s:string)=>/^[1-9]\d{0,14}$/.test(s)&&Number.isSafeInteger(Number
 const like=(s:string)=>s.replace(/[\\%_]/g,x=>'\\'+x);
 
 export function shortcutWriteGate(req:NextRequest,e:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(e.NODE_ENV==='production'||e.SOURCEINDIA_SHORTCUT_QA_WRITES_ENABLED!=='1')return respond({message:'Shortcut writes disabled.'},403);
  const host=(e.DB_HOST??'').toLowerCase(),database=e.DB_NAME??'';
  if(!['127.0.0.1','localhost','::1'].includes(host)||!database||database!==e.SOURCEINDIA_SHORTCUT_QA_DB_NAME||!/(qa|test|sandbox)/i.test(database))return respond({message:'Isolated QA database required.'},403);

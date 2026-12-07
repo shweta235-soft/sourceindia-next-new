@@ -1,0 +1,395 @@
+{
+  "activities": [
+    "name",
+    "status"
+  ],
+  "admins": [
+    "name",
+    "email",
+    "password",
+    "postcode",
+    "role",
+    "mobile",
+    "address",
+    "state",
+    "country",
+    "is_seller",
+    "about",
+    "status"
+  ],
+  "applications": [
+    "name",
+    "status"
+  ],
+  "buyer_sourcing_interests": [
+    "user_id",
+    "item_category_id"
+  ],
+  "buyerenquiry": [],
+  "buyerinterests": [
+    "buyer_id",
+    "core_activity_id",
+    "activity_id",
+    "created_at",
+    "updated_at"
+  ],
+  "categories": [
+    "name",
+    "status"
+  ],
+  "category_conflict_logs": [
+    "uuid",
+    "source_module",
+    "conflict_module",
+    "conflict_flow",
+    "conflict_name",
+    "created_at",
+    "updated_at"
+  ],
+  "cities": [
+    "name",
+    "state_id"
+  ],
+  "colors": [
+    "uuid",
+    "title"
+  ],
+  "company_info": [],
+  "contacts": [
+    "fname",
+    "lname",
+    "email",
+    "subject",
+    "message"
+  ],
+  "core_activities": [
+    "name",
+    "status"
+  ],
+  "countries": [
+    "sortname",
+    "name",
+    "phonecode"
+  ],
+  "demo_products": [],
+  "designations": [
+    "name",
+    "status"
+  ],
+  "email_verifies": [],
+  "emails": [
+    "title",
+    "description",
+    "subject",
+    "is_seller_direct",
+    "message",
+    "status"
+  ],
+  "enquiries": [],
+  "enquiry_messages": [
+    "buyer_company_id",
+    "seller_company_id"
+  ],
+  "enquiry_track": [
+    "user_id"
+  ],
+  "enquiry_users": [
+    "company_id",
+    "shortlist"
+  ],
+  "failed_jobs": [
+    "uuid",
+    "connection",
+    "queue",
+    "payload",
+    "exception"
+  ],
+  "faqcategories": [
+    "name",
+    "status"
+  ],
+  "faqs": [
+    "title",
+    "description",
+    "category",
+    "status"
+  ],
+  "front_menu": [
+    "uuid",
+    "name",
+    "link",
+    "is_show",
+    "status",
+    "type",
+    "created_at",
+    "updated_at"
+  ],
+  "home_banners": [
+    "file_id",
+    "status"
+  ],
+  "home_settings": [
+    "page",
+    "section",
+    "meta_key",
+    "meta_value"
+  ],
+  "interest_categories": [
+    "name",
+    "status"
+  ],
+  "interest_sub_categories": [
+    "name",
+    "status"
+  ],
+  "item_category": [
+    "name",
+    "category_id",
+    "subcategory_id"
+  ],
+  "item_subcategory": [
+    "name",
+    "item_category_id",
+    "category_id",
+    "subcategory_id"
+  ],
+  "items": [
+    "name",
+    "item_category_id",
+    "item_sub_category_id",
+    "category_id",
+    "subcategory_id"
+  ],
+  "knowledge_centers": [
+    "name",
+    "video_url",
+    "status"
+  ],
+  "mail_master": [
+    "code",
+    "list",
+    "type"
+  ],
+  "member_roles": [
+    "name",
+    "status"
+  ],
+  "membership_details": [
+    "company_id",
+    "plan_id",
+    "user",
+    "used_user",
+    "remaining_user",
+    "category",
+    "used_category",
+    "remaining_category",
+    "start_date",
+    "end_date"
+  ],
+  "membership_plans": [
+    "name",
+    "status",
+    "price",
+    "user",
+    "enquiries",
+    "category",
+    "product"
+  ],
+  "migrations": [
+    "migration",
+    "batch"
+  ],
+  "nature_businesses": [
+    "uuid",
+    "name"
+  ],
+  "news_latter_histories": [
+    "user_id",
+    "newslatter_id",
+    "created_at",
+    "updated_at"
+  ],
+  "news_latters": [
+    "title",
+    "subject",
+    "description",
+    "ip_address",
+    "country",
+    "location"
+  ],
+  "open_enquiryemails": [
+    "open_enquiry_id",
+    "user_id",
+    "created_at",
+    "updated_at"
+  ],
+  "open_enquriychats": [
+    "message",
+    "enquiry_id",
+    "enquiry_user_id",
+    "reply_user_id",
+    "user_id",
+    "created_at",
+    "updated_at"
+  ],
+  "open_enquriys": [
+    "title",
+    "description",
+    "ip_address",
+    "created_at",
+    "updated_at",
+    "status"
+  ],
+  "pages": [
+    "title",
+    "description",
+    "is_edit"
+  ],
+  "password_resets": [
+    "email",
+    "token"
+  ],
+  "personal_access_tokens": [
+    "tokenable_type",
+    "tokenable_id",
+    "name",
+    "token"
+  ],
+  "pli_other_companies": [],
+  "plis": [
+    "status"
+  ],
+  "product_keywords": [
+    "item_subcategory_id",
+    "name"
+  ],
+  "products": [
+    "user_id",
+    "slug",
+    "title",
+    "short_description",
+    "file_id",
+    "file_ids",
+    "status"
+  ],
+  "registration_histories": [
+    "user_id",
+    "newslatter_id",
+    "created_at",
+    "updated_at"
+  ],
+  "registrations": [
+    "category",
+    "designation",
+    "organization",
+    "email"
+  ],
+  "review_ratings": [],
+  "roles": [
+    "name",
+    "status"
+  ],
+  "seller_categories": [
+    "user_id",
+    "category_id"
+  ],
+  "seller_mail_histories": [
+    "mail_type",
+    "mail_template_id",
+    "mail",
+    "email_id",
+    "user_id",
+    "is_sent",
+    "is_failed",
+    "company_id",
+    "mail_send_time",
+    "ip_address",
+    "city",
+    "state",
+    "country",
+    "location",
+    "created_at",
+    "status"
+  ],
+  "seller_messages": [
+    "user_id",
+    "message"
+  ],
+  "seo_pages": [
+    "meta_keywords",
+    "created_at",
+    "updated_at"
+  ],
+  "shortcut_menus": [
+    "name",
+    "link"
+  ],
+  "site_settings": [
+    "meta_key",
+    "meta_value"
+  ],
+  "sponsored_companies": [
+    "name",
+    "url",
+    "status"
+  ],
+  "states": [
+    "name"
+  ],
+  "sub_categories": [
+    "name"
+  ],
+  "testimonials": [
+    "name",
+    "description",
+    "status",
+    "file_id"
+  ],
+  "ticket_categories": [
+    "name",
+    "email",
+    "status"
+  ],
+  "ticket_replies": [],
+  "tickets": [],
+  "upload_images": [
+    "file"
+  ],
+  "user_activity": [
+    "user_id"
+  ],
+  "user_category": [
+    "name",
+    "type",
+    "user_type"
+  ],
+  "user_messages": [
+    "user_id",
+    "company_id",
+    "seller_id",
+    "user_company_id",
+    "message",
+    "read_message"
+  ],
+  "users": [
+    "mode",
+    "password",
+    "real_password",
+    "city",
+    "address",
+    "remember_token",
+    "is_seller",
+    "status",
+    "payment_status",
+    "is_approve",
+    "is_email_verify",
+    "featured_company",
+    "is_intrest",
+    "website",
+    "products",
+    "request_admin"
+  ],
+  "zoho_tokens": [
+    "access_token"
+  ]
+}

@@ -1,3 +1,4 @@
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import 'server-only';
 import type { NextRequest } from 'next/server';
 import { timingSafeEqual } from 'node:crypto';
@@ -28,6 +29,8 @@ export async function byHierarchy(a:string,b:string,all:boolean){const ca=id(a),
 export async function getItemType(raw:string){const n=id(raw);if(!n)return invalid();const db=localAccountDatabase();if(!db)return fail();try{const [rows]=await db.execute<RowDataPacket[]>('SELECT s.*,COALESCE(b.cnt,0) AS company_count FROM item_subcategory s LEFT JOIN (SELECT item_subcategory_id,COUNT(user_id) AS cnt FROM buyer_sourcing_interests WHERE item_category_id=? GROUP BY item_subcategory_id) b ON b.item_subcategory_id=s.item_subcategory_id WHERE s.item_category_id=? ORDER BY s.item_subcategory_id ASC',[n,n]);return reply(rows);}catch{return fail();}}
 /** Destructive actions require explicit local isolated QA DB AND dedicated token. */
 export function qaGate(req:NextRequest, env:NodeJS.ProcessEnv=process.env):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  if(env.NODE_ENV==='production'||env.SOURCEINDIA_ITEM_CATEGORY_WRITES_ENABLED!=='1')return reply({message:'Item category writes disabled.'},403);
  if(!['localhost','127.0.0.1','::1'].includes((env.DB_HOST??'').toLowerCase()))return reply({message:'Isolated QA database required.'},403);
  const name=env.DB_NAME??'';if(!name||name!==env.SOURCEINDIA_ITEM_CATEGORY_QA_DB_NAME||!/(qa|test|sandbox)/i.test(name))return reply({message:'Isolated QA database required.'},403);

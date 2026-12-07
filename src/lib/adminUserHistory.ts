@@ -1,3 +1,4 @@
+import { lifecycleFetch } from "@/lib/lifecycleFetch";
 export const userHistorySteps = [
   ["active_seller", "Active Seller"],
   ["inactive_seller", "Inactive Seller"],
@@ -26,7 +27,7 @@ export async function getUserHistoryData<T>(
 ): Promise<T> {
   const query = new URLSearchParams(params);
   query.set("action", action);
-  const response = await fetch(`/admin/user-history-data?${query}`, { cache: "no-store", signal });
+  const response = await lifecycleFetch(`/admin/user-history-data?${query}`, { cache: "no-store", signal });
   const body = await response.json().catch(() => null);
   if (!response.ok || body === null) throw new Error(body?.message || "User history could not be loaded.");
   return body as T;

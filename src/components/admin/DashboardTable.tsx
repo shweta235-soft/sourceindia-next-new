@@ -52,10 +52,14 @@ export default function DashboardTable({
 
   useEffect(() => {
     const controller = new AbortController();
-    void load(new URLSearchParams(query), controller.signal).then((result) => {
-      if (!controller.signal.aborted) setResponse({ key: requestKey, result });
-    }).catch((error: unknown) => {
-      if (!controller.signal.aborted) setResponse({ key: requestKey, error: error instanceof Error ? error.message : "Unable to load records." });
+    // Avoid launching a request from a discarded React dev effect setup.
+    queueMicrotask(() => {
+      if (controller.signal.aborted) return;
+      void load(new URLSearchParams(query), controller.signal).then((result) => {
+        if (!controller.signal.aborted) setResponse({ key: requestKey, result });
+      }).catch((error: unknown) => {
+        if (!controller.signal.aborted) setResponse({ key: requestKey, error: error instanceof Error ? error.message : "Unable to load records." });
+      });
     });
     return () => controller.abort();
   }, [load, query, requestKey]);

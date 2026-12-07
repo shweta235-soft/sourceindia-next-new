@@ -1,4 +1,5 @@
 "use client";
+import { lifecycleFetch } from "@/lib/lifecycleFetch";
 
 import { useEffect, useRef, useState } from "react";
 import type { SettingField, SettingsSection } from "@/lib/adminSettings";
@@ -80,7 +81,7 @@ export default function AdminSettings({ heading, title, sidebar, endpoint, secti
     const controller = new AbortController();
     void (async () => {
       try {
-        const response = await fetch(endpoint, { cache: "no-store", signal: controller.signal });
+        const response = await lifecycleFetch(endpoint, { cache: "no-store", signal: controller.signal });
         const body = await response.json();
         if (!response.ok) throw new Error(body?.message || `${heading} could not be loaded.`);
         if (!controller.signal.aborted) setData({ settings: body as HomeValues });

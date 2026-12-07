@@ -1,4 +1,5 @@
 /** BULK177: Express testimonials writes and upload_images read endpoints. */
+import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import 'server-only';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket,ResultSetHeader,PoolConnection} from 'mysql2/promise';
@@ -13,6 +14,8 @@ const invalid=(message='Invalid request.')=>json({message},400);
 const numberId=(raw:unknown)=>typeof raw==='string'&&/^[1-9]\d{0,14}$/.test(raw)&&Number.isSafeInteger(Number(raw))?Number(raw):null;
 function db(){return localAccountDatabase();}
 function gate(req:NextRequest):Response|null{
+ if(productionWritesEnabled())return productionAdminWriteGate(req);
+
  const e=process.env, host=(e.DB_HOST??'').trim().toLowerCase(), name=e.DB_NAME??'';
  if(e.NODE_ENV==='production'||e.BULK177_WRITES_ENABLED!=='1'||e.BULK177_QA_DB_ACK!==name||!/(qa|test|sandbox)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host))return json({message:'Testimonials writes disabled outside isolated QA database.'},403);
  if(!readAdminSession(req.cookies.get(adminSessionCookie)?.value))return json({message:'Admin session required.'},401);
