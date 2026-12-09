@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { adminCrud, idsForDelete } from "@/lib/adminBulk259Crud";
+import { updateAdminStatus } from "@/lib/adminBulk262Status";
+import AdminStatusToast from "./AdminStatusToast";
 import { assetUrl } from "@/lib/asset";
 import { leadDate } from "@/lib/adminEnquiries";
 import CatalogDateFilter from "./CatalogDateFilter";
@@ -262,6 +264,19 @@ export default function CatalogMaster({ kind, deleted = false }: { kind: string;
   const [mutationBusy, setMutationBusy] = useState(false);
   const [mutationError, setMutationError] = useState("");
   const [mutationNotice, setMutationNotice] = useState("");
+  const [statusBusy, setStatusBusy] = useState("");
+  async function toggleStatus(row: Row, field: "status" | "top_category") {
+    const id = label(row.id);
+    const next = Number(row[field]) === 1 ? 0 : 1;
+    if (!window.confirm(`${next ? "Activate" : "Deactivate"} ${field === "top_category" ? "Top" : "Status"} for ${label(row.name)}?`)) return;
+    setStatusBusy(`${id}:${field}`); setMutationError(""); setMutationNotice("");
+    try {
+      await updateAdminStatus(master.endpoint, id, field, next);
+      setMutationNotice(`${master.title} ${field === "top_category" ? "Top" : "status"} updated.`);
+      setRefresh(n => n + 1);
+    } catch (reason) { setMutationError(reason instanceof Error ? reason.message : "Status update failed."); }
+    finally { setStatusBusy(""); }
+  }
   function changed(message: string) {
     setMutationError(""); setMutationNotice(message); setSelected(new Set()); setRefresh(n => n + 1);
     setEditing(undefined); setFormKey(n => n + 1); formDialog.current?.close();
@@ -402,7 +417,8 @@ export default function CatalogMaster({ kind, deleted = false }: { kind: string;
       </div>
       {exportError && <p className="alert alert-danger" role="alert">The Excel export could not be loaded.</p>}
       {mutationError && <p className="alert alert-danger" role="alert">{mutationError}</p>}
-      {mutationNotice && <p className="alert alert-success" role="status">{mutationNotice}</p>}
+      <AdminStatusToast success={mutationNotice} error={mutationError} />
+    {mutationNotice && <p className="alert alert-success" role="status">{mutationNotice}</p>}
       <div className="row gy-3">
         {!deleted && !master.editDialog && <div className="col-md-4">{formContent}</div>}
         {master.editDialog && <dialog ref={formDialog} className={styles.editDialog} aria-label={`Edit ${master.formTitle}`}
@@ -485,7 +501,8 @@ export default function CatalogMaster({ kind, deleted = false }: { kind: string;
                       {deleted ? <span className={`badge bg-${Number(row[field]) === 1 ? "success" : "danger"}`}>
                         {field === "status" ? Number(row[field]) === 1 ? "Active" : "Inactive" : Number(row[field]) === 1 ? "Yes" : "No"}
                       </span> :
-                        <div className="form-check form-switch"><input type="checkbox" className="form-check-input" checked={Number(row[field]) === 1} aria-label={`${name} for ${label(row.name)}`} disabled /></div>}
+                        <div className="form-check form-switch"><input type="checkbox" className="form-check-input" checked={Number(row[field]) === 1} aria-label={`${name} for ${label(row.name)}`}
+                          disabled={Boolean(statusBusy || mutationBusy)} onChange={() => void toggleStatus(row, field as "status" | "top_category")} /></div>}
                     </td>)}
                     <td>
                       <div className="d-flex align-items-center gap-2">

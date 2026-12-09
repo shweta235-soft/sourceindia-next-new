@@ -5,6 +5,8 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { leadDate, leadText, type LeadListResult, type LeadRecord } from "@/lib/adminEnquiries";
 import { activityStatus, activityUserType } from "@/lib/adminUserActivity";
 import { getUserHistoryData } from "@/lib/adminUserHistory";
+import { updateAdminStatus } from "@/lib/adminBulk262Status";
+import AdminStatusToast from "./AdminStatusToast";
 import DashboardTable, { type DashboardColumn } from "./DashboardTable";
 import ReportsBreadcrumb from "./ReportsBreadcrumb";
 import UserHistoryFilters from "./UserHistoryFilters";
@@ -18,7 +20,7 @@ const exportColumns: [string, string][] = [
   ["Is Seller", "getUserStatus"], ["Created", "created_at"], ["Last Update", "updated_at"],
 ];
 
-function StatusConfirmation({ deactivate, close }: { deactivate: boolean; close: () => void }) {
+function StatusConfirmation({ deactivate, close, confirm, busy }: { deactivate: boolean; close: () => void; confirm: () => void; busy: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   useEffect(() => {
@@ -36,7 +38,7 @@ function StatusConfirmation({ deactivate, close }: { deactivate: boolean; close:
       <div className="modal-body">Are you sure you want to {deactivate ? "deactivate" : "activate"} this User History?</div>
       <div className="modal-footer justify-content-between">
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => dialog.current?.close()}>Cancel</button>
-        <button type="button" className="btn btn-warning" disabled>Yes, Change</button>
+        <button type="button" className="btn btn-warning" disabled={busy} onClick={confirm}>{busy ? "Updating…" : "Yes, Change"}</button>
       </div>
     </div></div>
   </dialog>;
@@ -59,7 +61,20 @@ function CompanyInfo({ row }: { row: LeadRecord }) {
 export default function AdminUserHistory() {
   const [applied, setApplied] = useState("");
   const [total, setTotal] = useState<number>();
-  const [changeStatus, setChangeStatus] = useState<boolean>();
+  const [changeStatus, setChangeStatus] = useState<{ id: string; deactivate: boolean }>();
+  const [busy, setBusy] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  const [success, setSuccess] = useState("");
+  const [writeError, setWriteError] = useState("");
+  async function confirmStatus() {
+    if (!changeStatus) return;
+    setBusy(true); setWriteError(""); setSuccess("");
+    try {
+      await updateAdminStatus("users", changeStatus.id, "status", changeStatus.deactivate ? 0 : 1);
+      setSuccess("User status updated."); setChangeStatus(undefined); setRefresh(n => n + 1);
+    } catch (error) { setWriteError(error instanceof Error ? error.message : "Status update failed."); }
+    finally { setBusy(false); }
+  }
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
 
@@ -80,11 +95,11 @@ export default function AdminUserHistory() {
     { key: "created_at", label: "Created At", render: (row) => leadDate(row.created_at) },
     { key: "updated_at", label: "Updated At", render: (row) => leadDate(row.updated_at) },
     { key: "status", label: "Status", sortable: false, render: (row) => {
-      const active = row.status === "1";
+      const active = Number(row.status) === 1;
       return <div className="form-check form-switch">
         <input type="checkbox" role="switch" className="form-check-input" checked={active}
           aria-label={`Status of ${leadText(row.full_name) || leadText(row.organization_name) || `user ${leadText(row.id)}`}`}
-          onChange={() => setChangeStatus(active)} />
+          onChange={() => { const id = leadText(row.id); if (id) setChangeStatus({ id, deactivate: active }); }} />
       </div>;
     } },
   ];
@@ -114,9 +129,10 @@ export default function AdminUserHistory() {
         <i className="bx bx-download me-1" aria-hidden="true" />{exporting ? "Exporting…" : "Excel"}
       </button>
     </div>
+    <AdminStatusToast success={success} error={writeError} />
     {exportError && <p role="alert" className="text-danger">{exportError}</p>}
     <UserHistoryFilters apply={setApplied} />
-    <DashboardTable key={applied} title="User History List" hideHeading columns={columns} load={load} />
-    {changeStatus !== undefined && <StatusConfirmation deactivate={changeStatus} close={() => setChangeStatus(undefined)} />}
+    <DashboardTable key={`${applied}/${refresh}`} title="User History List" hideHeading columns={columns} load={load} />
+    {changeStatus !== undefined && <StatusConfirmation deactivate={changeStatus.deactivate} close={() => setChangeStatus(undefined)} confirm={() => void confirmStatus()} busy={busy} />}
   </>;
 }

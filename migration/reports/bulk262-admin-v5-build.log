@@ -1,0 +1,1693 @@
+﻿
+> sourceindia-next16@0.1.0 prebuild
+> node scripts/check-local-api-deps.mjs
+
+[SourceIndia Phase 67] Local API dependencies found: mysql2/promise and bcryptjs.
+
+> sourceindia-next16@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 28ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 38.4s
+  Running TypeScript ...
+  Finished TypeScript in 3.6s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/653) ...
+  Generating static pages using 11 workers (163/653) 
+  Generating static pages using 11 workers (326/653) 
+  Generating static pages using 11 workers (489/653) 
+✓ Generating static pages using 11 workers (653/653) in 1335ms
+npm.cmd : Turbopack build encountered 24 warnings:
+At C:\Users\SHWETA\Downloads\apply-bulk262-admin-v5-typed-status-response-direct-write.ps1:3968 char:5
++     & npm.cmd run build *>&1 | Out-File -LiteralPath $buildLog -Encod ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Turbopack build encountered     24 warnings::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+./src/app/upload/products/[filename]/route.ts:28:24
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m26 |[0m [32m     WHERE ui.file=? AND p.is_delete=0 LIMIT 1`[0m,[relative]);
+  [90m27 |[0m   [36mif[0m(!matches.length)[36mreturn[0m noFile();
+[33m[1m>[0m [90m28 |[0m   [36mconst[0m rootReal=[36mawait[0m realpath(root);
+  [90m   |[0m                        [33m[1m^^^^^^^^^^^^^^[0m
+  [90m29 |[0m   [36mconst[0m filePath=[36mawait[0m realpath(join(root,[32m'upload'[0m,[32m'products'[0m,filename));
+  [90m30 |[0m   [36mif[0m(!filePath.startsWith(rootReal+sep))[36mreturn[0m noFile();
+  [90m31 |[0m   [36mconst[0m info=[36mawait[0m stat(filePath);
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.realpath(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import trace:
+  App Route:
+    ./src/app/upload/products/[filename]/route.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+
+./src/app/upload/products/[filename]/route.ts:17:13
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m15 |[0m  [36mconst[0m input=(productionWritesEnabled()?process.env.[33mSOURCEINDIA_UPLOAD_ROOT[0m:process.env.[33mBU...[0m
+  [90m16 |[0m  [36mif[0m(!input||!isAbsolute(input))[36mreturn[0m noFile();
+[33m[1m>[0m [90m17 |[0m  [36mconst[0m root=resolve(input),project=resolve(process.cwd());
+  [90m   |[0m             [33m[1m^^^^^^^^^^^^^^[0m
+  [90m18 |[0m  [36mif[0m(root.length<[35m12[0m||root===project||root.startsWith(project+sep)||root===resolve([32m'/'[0m))[36mretu..[0m.
+  [90m19 |[0m  [36mif[0m(!productionWritesEnabled()&&!root.split([35m/[\\/]/[0m).some(x=>[35m/^(qa|test|sandbox)([-_].*)?$..[0m.
+  [90m20 |[0m  [36mconst[0m relative=[32m`upload/products/[0m${filename[32m}`[0m;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import trace:
+  App Route:
+    ./src/app/upload/products/[filename]/route.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+
+./src/app/upload/products/[filename]/route.ts:17:36
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m15 |[0m ...[36mnst[0m input=(productionWritesEnabled()?process.env.[33mSOURCEINDIA_UPLOAD_ROOT[0m:process.env.[33mBU...[0m
+  [90m16 |[0m ...(!input||!isAbsolute(input))[36mreturn[0m noFile();
+[33m[1m>[0m [90m17 |[0m ...[36mnst[0m root=resolve(input),project=resolve(process.cwd());
+  [90m   |[0m                                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m18 |[0m ...(root.length<[35m12[0m||root===project||root.startsWith(project+sep)||root===resolve([32m'/'[0m))[36mretu..[0m.
+  [90m19 |[0m ...(!productionWritesEnabled()&&!root.split([35m/[\\/]/[0m).some(x=>[35m/^(qa|test|sandbox)([-_].*)?$..[0m.
+  [90m20 |[0m ...[36mnst[0m relative=[32m`upload/products/[0m${filename[32m}`[0m;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import trace:
+  App Route:
+    ./src/app/upload/products/[filename]/route.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+
+./src/app/upload/seo/[filename]/route.ts:14:46
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m12 |[0m ...nput = (process.env.[33mSOURCEINDIA_UPLOAD_ROOT[0m || process.env.[33mBULK190_QA_UPLOAD_ROOT[0m || [32m""[0m...
+  [90m13 |[0m ...lute(rootInput)) [36mreturn[0m missing();
+[33m[1m>[0m [90m14 |[0m ...= resolve(rootInput), project = resolve(process.cwd());
+  [90m   |[0m                                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m15 |[0m ...ngth < [35m12[0m || root === project || root.startsWith(project + sep) || root === resolve([32m"/"[0m...
+  [90m16 |[0m ...= [32m`upload/seo/[0m${filename[32m}`[0m;
+  [90m17 |[0m ...localAccountDatabase();
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import trace:
+  App Route:
+    ./src/app/upload/seo/[filename]/route.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+
+./src/lib/localBulk125KnowledgeCenter.ts:100:9
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m 98 |[0m [36mfunction[0m owned(relative:unknown):string|[36mnull[0m{
+  [90m 99 |[0m  [36mconst[0m root=qaRoot();[36mif[0m(!root||[36mtypeof[0m relative!==[32m'string'[0m||![35m/^upload\/knowledge_center\/s...[0m
+[33m[1m>[0m [90m100 |[0m  [36mreturn[0m join(root,relative);
+  [90m    |[0m         [33m[1m^^^^^^^^^^^^^^^^^^^[0m
+  [90m101 |[0m }
+  [90m102 |[0m [36masync[0m [36mfunction[0m parseRequest(req:[33mNextRequest[0m):[33mPromise[0m<{fields:[33mKnowledgeBody[0m;image:{relativ...
+  [90m103 |[0m  [36mconst[0m mime=req.headers.get([32m'content-type'[0m)||[32m''[0m;[36mif[0m([33mNumber[0m(req.headers.get([32m'content-length.[0m..
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.join(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk125KnowledgeCenter.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk125KnowledgeCenter.ts
+    ./src/app/v2/api/knowledge_center/server-side/route.ts
+
+
+./src/lib/localBulk125KnowledgeCenter.ts:94:42
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m92 |[0m ...[36mtion[0m qaRoot():string|[36mnull[0m{
+  [90m93 |[0m ...[36mst[0m raw=process.env.[33mSOURCEINDIA_KNOWLEDGE_QA_UPLOAD_ROOT[0m||[32m''[0m;
+[33m[1m>[0m [90m94 |[0m ...!isAbsolute(raw))[36mreturn[0m [36mnull[0m;[36mconst[0m v=resolve(raw),cwd=resolve(process.cwd());
+  [90m   |[0m                                         [33m[1m^^^^^^^^^^^^[0m
+  [90m95 |[0m ...v.length<[35m12[0m||v===cwd||v.startsWith(cwd+sep)||!v.split([35m/[\\/]/[0m).some(s=>[35m/^(qa|test|sandb...[0m
+  [90m96 |[0m ...[36murn[0m v;
+  [90m97 |[0m ...
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk125KnowledgeCenter.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk125KnowledgeCenter.ts
+    ./src/app/v2/api/knowledge_center/server-side/route.ts
+
+
+./src/lib/localBulk125KnowledgeCenter.ts:94:59
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m92 |[0m ...[36mull[0m{
+  [90m93 |[0m ...[33mRCEINDIA_KNOWLEDGE_QA_UPLOAD_ROOT[0m||[32m''[0m;
+[33m[1m>[0m [90m94 |[0m ...[36mn[0m [36mnull[0m;[36mconst[0m v=resolve(raw),cwd=resolve(process.cwd());
+  [90m   |[0m                                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m95 |[0m ...v.startsWith(cwd+sep)||!v.split([35m/[\\/]/[0m).some(s=>[35m/^(qa|test|sandbox)(?:[-_].*)?$/i[0m.test...
+  [90m96 |[0m ...
+  [90m97 |[0m ...
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk125KnowledgeCenter.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk125KnowledgeCenter.ts
+    ./src/app/v2/api/knowledge_center/server-side/route.ts
+
+
+./src/lib/localBulk139BannerWrites.ts:25:12
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m23 |[0m  [36mconst[0m path=resolve(raw);
+  [90m24 |[0m  [36mif[0m(!productionWritesEnabled()&&![35m/(^|[\\/])(qa|test|sandbox)([\\/]|$)/i[0m.test(path))[36mreturn[0m [36m...[0m
+[33m[1m>[0m [90m25 |[0m  [36mif[0m(path===resolve([32m'.'[0m)||path===resolve([32m'upload'[0m)||path===resolve([32m'public'[0m)||path===resolv..[32m.[0m
+  [90m   |[0m            [33m[1m^^^^^^^^^^^^[0m
+  [90m26 |[0m  [36mreturn[0m path;
+  [90m27 |[0m }
+  [90m28 |[0m [36mexport[0m [36mfunction[0m bannerQaStorageRoot(){[36mreturn[0m qaRoot();}
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk139BannerWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk139BannerWrites.ts
+    ./src/app/upload/home_banners/[filename]/route.ts
+
+
+./src/lib/localBulk143InterestCategories.ts:29:225
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m27 |[0m ...
+  [90m28 |[0m ...test(file)?file:[36mnull[0m;}
+[33m[1m>[0m [90m29 |[0m ...[35m[\\/]|$)/i[0m.test(abs))[36mreturn[0m [36mnull[0m;[36mif[0m([resolve([32m'.'[0m),resolve([32m'upload'[0m),resolve([32m'public'[0m)]....
+  [90m   |[0m                                         [33m[1m^^^^^^^^^^^^[0m
+  [90m30 |[0m ...||bytes.length<[35m12[0m||bytes.length>[33mMAX_FILE[0m)[36mreturn[0m [36mnull[0m;
+  [90m31 |[0m ...
+  [90m32 |[0m ...
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk143InterestCategories.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk143InterestCategories.ts
+    ./src/app/v2/api/interest_categories/server-side/route.ts
+
+
+./src/lib/localBulk169BuyersWrites.ts:54:12
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m52 |[0m  [36mconst[0m pieces=root.split([35m/[\\/]/[0m).filter([33mBoolean[0m);
+  [90m53 |[0m  [36mif[0m(!productionWritesEnabled()&&!pieces.some(x=>[35m/^(qa|test|sandbox)(?:[-_].*)?$/i[0m.test(x)).[36m..[0m
+[33m[1m>[0m [90m54 |[0m  [36mconst[0m cwd=resolve(process.cwd());
+  [90m   |[0m            [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m55 |[0m  [36mif[0m(root===cwd||root===resolve(cwd,[32m'public'[0m)||root===resolve(cwd,[32m'upload'[0m)||root.startsWit...
+  [90m56 |[0m  [36mif[0m(root===resolve([32m'/'[0m)||root.length<[35m12[0m)[36mreturn[0m [36mnull[0m;
+  [90m57 |[0m  [36mreturn[0m root;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk169BuyersWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk169BuyersWrites.ts
+    ./src/app/v2/api/buyers/[id]/delete_status/route.ts
+
+
+./src/lib/localBulk170SellerCreate.ts:33:134
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m31 |[0m ...
+  [90m32 |[0m ...process.env.[33mNODE_ENV[0m!==[32m'production'[0m&&process.env.[33mBULK170_SELLER_WRITES_ENABLED[0m===[32m'true'[0m...
+[33m[1m>[0m [90m33 |[0m ...[36mull[0m;[36mconst[0m root=resolve(raw),cwd=resolve(process.cwd());[36mif[0m(!root.split([35m/[\\/]/[0m).filter([33mB...[0m
+  [90m   |[0m                                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m34 |[0m ...([36mtypeof[0m input!==[32m'string'[0m||input.length>[35m4000[0m)[36mreturn[0m [36mnull[0m;[36mconst[0m values=input.split([32m','[0m).m...
+  [90m35 |[0m ...[33mFile[0m>}|[36mnull[0m>{
+  [90m36 |[0m ...[33mr[0m(declared)>[35m20[0m*[35m1024[0m*[35m1024[0m))[36mreturn[0m [36mnull[0m;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk170SellerCreate.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk170SellerCreate.ts
+    ./src/app/v2/api/sellers/route.ts
+
+
+./src/lib/localBulk177TestimonialsFiles.ts:27:31
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m25 |[0m [36mfunction[0m root():string|[36mnull[0m{
+  [90m26 |[0m  [36mconst[0m raw=process.env.[33mBULK177_QA_UPLOAD_ROOT[0m?.trim();[36mif[0m(!raw||!isAbsolute(raw))[36mreturn[0m [36mnull[0m;
+[33m[1m>[0m [90m27 |[0m  [36mconst[0m path=resolve(raw), cwd=resolve(process.cwd());
+  [90m   |[0m                               [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m28 |[0m  [36mif[0m(!path.split([35m/[\\/]/[0m).filter([33mBoolean[0m).some(x=>[35m/^(qa|test|sandbox)(?:[-_].*)?$/i[0m.test(x)..[36m.[0m
+  [90m29 |[0m  [36mif[0m(path===cwd||path.startsWith(cwd+sep)||path===resolve([32m'/'[0m)||path.length<[35m12[0m)[36mreturn[0m [36mnull[0m;
+  [90m30 |[0m  [36mreturn[0m path;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk177TestimonialsFiles.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk177TestimonialsFiles.ts
+    ./src/app/v2/api/testimonials/[id]/status/route.ts
+
+
+./src/lib/localBulk183UsersProfile.ts:75:34
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m73 |[0m ...[36mxport[0m [36mfunction[0m qaStorageRoot():string|[36mnull[0m{
+  [90m74 |[0m ...[36mconst[0m raw=(productionWritesEnabled()?(process.env.[33mSOURCEINDIA_UPLOAD_ROOT[0m??[32m''[0m):(process...
+[33m[1m>[0m [90m75 |[0m ...[36mconst[0m root=resolve(raw),project=resolve(process.cwd());
+  [90m   |[0m                                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m76 |[0m ...[36mif[0m(!productionWritesEnabled()&&!root.split([35m/[\\/]/[0m).some(s=>[35m/^(qa|test|sandbox)(?:[-_]....[0m
+  [90m77 |[0m ...[36mif[0m(root===project||root===resolve(project,[32m'public'[0m)||root===resolve(project,[32m'upload'[0m)||...
+  [90m78 |[0m ...[36mif[0m(root.length<[35m12[0m||root===resolve([32m'/'[0m))[36mreturn[0m [36mnull[0m;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk183UsersProfile.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk183UsersProfile.ts
+    ./src/app/v2/api/users/update-profile/route.ts
+
+
+./src/lib/localBulk188Products.ts:359:15
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m357 |[0m    }
+  [90m358 |[0m    [36mconst[0m rootInput=(process.env.[33mBULK188_QA_UPLOAD_ROOT[0m??[32m''[0m).trim();
+[33m[1m>[0m [90m359 |[0m    [36mconst[0m root=resolve(rootInput||[32m'.'[0m);
+  [90m    |[0m               [33m[1m^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m360 |[0m    [36mif[0m(!isAbsolute(rootInput)||![35m/(^|[\\/])(qa|test|sandbox)([\\/]|$)/i[0m.test(root)||root===...
+  [90m361 |[0m     [36mawait[0m conn.rollback();[36mreturn[0m json({message:[32m'Isolated QA upload storage required'[0m},[35m403[0m);
+  [90m362 |[0m    }
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk188Products.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk188Products.ts
+    ./src/app/v2/api/products/suggested-item-subcategories/route.ts
+
+
+./src/lib/localBulk188Products.ts:360:90
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m358 |[0m ...[33mOT[0m??[32m''[0m).trim();
+  [90m359 |[0m ...
+[33m[1m>[0m [90m360 |[0m ...[35mndbox)([\\/]|$)/i[0m.test(root)||root===resolve([32m'.'[0m)||root===resolve([32m'/'[0m)||root.length<[35m12[0m){
+  [90m    |[0m                                         [33m[1m^^^^^^^^^^^^[0m
+  [90m361 |[0m ...[32mated QA upload storage required'[0m},[35m403[0m);
+  [90m362 |[0m ...
+  [90m363 |[0m ...
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk188Products.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk188Products.ts
+    ./src/app/v2/api/products/suggested-item-subcategories/route.ts
+
+
+./src/lib/localBulk189ProductWrites.ts:69:23
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m67 |[0m  [36mconst[0m root=qaRoot();[36mif[0m(!root)[36mthrow[0m [33mError[0m([32m'Isolated QA upload root required'[0m);
+  [90m68 |[0m  [36mconst[0m target=join(root,[32m'upload'[0m,[32m'products'[0m);[36mawait[0m mkdir(target,{recursive:[36mtrue[0m});
+[33m[1m>[0m [90m69 |[0m  [36mconst[0m rootReal=[36mawait[0m realpath(root),targetReal=[36mawait[0m realpath(target);
+  [90m   |[0m                       [33m[1m^^^^^^^^^^^^^^[0m
+  [90m70 |[0m  [36mif[0m(!targetReal.startsWith(rootReal+sep))[36mthrow[0m [33mError[0m([32m'QA storage escaped root'[0m);
+  [90m71 |[0m  [36mconst[0m created:string[]=[];
+  [90m72 |[0m  [36mtry[0m{[36mfor[0m([36mconst[0m item [36mof[0m uploads){[36mconst[0m dst=join(targetReal,item.name);[36mawait[0m writeFile(dst,i...
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.realpath(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk189ProductWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk189ProductWrites.ts
+    ./src/app/v2/api/products/[id]/status/route.ts
+
+
+./src/lib/localBulk189ProductWrites.ts:43:13
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m41 |[0m  [36mconst[0m raw=(productionWritesEnabled()?process.env.[33mSOURCEINDIA_UPLOAD_ROOT[0m:process.env.[33mBULK...[0m
+  [90m42 |[0m  [36mif[0m(!raw||!isAbsolute(raw))[36mreturn[0m [36mnull[0m;
+[33m[1m>[0m [90m43 |[0m  [36mconst[0m root=resolve(raw),project=resolve(process.cwd());
+  [90m   |[0m             [33m[1m^^^^^^^^^^^^[0m
+  [90m44 |[0m  [36mif[0m(root.length<[35m12[0m||root===project||root.startsWith(project+sep)||root===resolve([32m'/'[0m))[36mretu..[0m.
+  [90m45 |[0m  [36mif[0m(!productionWritesEnabled()&&!root.split([35m/[\\/]/[0m).some(part=>[35m/^(qa|test|sandbox)([-_].*...[0m
+  [90m46 |[0m  [36mreturn[0m root;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk189ProductWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk189ProductWrites.ts
+    ./src/app/v2/api/products/[id]/status/route.ts
+
+
+./src/lib/localBulk189ProductWrites.ts:43:34
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m41 |[0m ...[36mconst[0m raw=(productionWritesEnabled()?process.env.[33mSOURCEINDIA_UPLOAD_ROOT[0m:process.env.[33mBU...[0m
+  [90m42 |[0m ...[36mif[0m(!raw||!isAbsolute(raw))[36mreturn[0m [36mnull[0m;
+[33m[1m>[0m [90m43 |[0m ...[36mconst[0m root=resolve(raw),project=resolve(process.cwd());
+  [90m   |[0m                                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m44 |[0m ...[36mif[0m(root.length<[35m12[0m||root===project||root.startsWith(project+sep)||root===resolve([32m'/'[0m))[36mre...[0m
+  [90m45 |[0m ...[36mif[0m(!productionWritesEnabled()&&!root.split([35m/[\\/]/[0m).some(part=>[35m/^(qa|test|sandbox)([-_]...[0m
+  [90m46 |[0m ...[36mreturn[0m root;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk189ProductWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk189ProductWrites.ts
+    ./src/app/v2/api/products/[id]/status/route.ts
+
+
+./src/lib/localBulk190SeoWrites.ts:56:210
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m54 |[0m ...
+  [90m55 |[0m ...
+[33m[1m>[0m [90m56 |[0m ...cursive:[36mtrue[0m});[36mconst[0m realRoot=[36mawait[0m realpath(root),realDir=[36mawait[0m realpath(dir);[36mif[0m(!real...
+  [90m   |[0m                                        [33m[1m^^^^^^^^^^^^^^[0m
+  [90m57 |[0m ...[36mturn[0m [36mnull[0m;[36mreturn[0m join(root,...value.split([32m'/'[0m));}
+  [90m58 |[0m ...[32me,created_at,updated_at FROM seo_pages WHERE seo_page_id=?'[0m+(lock?[32m' FOR UPDATE'[0m:[32m''[0m),[id...
+  [90m59 |[0m ...
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.realpath(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk190SeoWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk190SeoWrites.ts
+    ./src/app/v2/api/seo_pages/[id]/route.ts
+
+
+./src/lib/localBulk190SeoWrites.ts:57:191
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m55 |[0m ...
+  [90m56 |[0m ...dir(dir,{recursive:[36mtrue[0m});[36mconst[0m realRoot=[36mawait[0m realpath(root),realDir=[36mawait[0m realpath(di...
+[33m[1m>[0m [90m57 |[0m ...t(value))[36mreturn[0m [36mnull[0m;[36mreturn[0m join(root,...value.split([32m'/'[0m));}
+  [90m   |[0m                                [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m58 |[0m ...[32mn,meta_image,created_at,updated_at FROM seo_pages WHERE seo_page_id=?'[0m+(lock?[32m' FOR UPDA...[0m
+  [90m59 |[0m ...
+  [90m60 |[0m ...ssage:[32m'Invalid SEO input'[0m},[35m400[0m);[36mif[0m(!mediaAllowed(b.media))[36mreturn[0m out({message:[32m'Isolated...[0m
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.join(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk190SeoWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk190SeoWrites.ts
+    ./src/app/v2/api/seo_pages/[id]/route.ts
+
+
+./src/lib/localBulk190SeoWrites.ts:42:36
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m40 |[0m ...[36mnst[0m input=(productionWritesEnabled()?(process.env.[33mSOURCEINDIA_UPLOAD_ROOT[0m??[32m''[0m):(process...
+  [90m41 |[0m ...(!input||!isAbsolute(input))[36mreturn[0m [36mnull[0m;
+[33m[1m>[0m [90m42 |[0m ...[36mnst[0m root=resolve(input),project=resolve(process.cwd());
+  [90m   |[0m                                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  Finalizing page optimization ...
+  [90m43 |[0m ...(root.length<[35m12[0m||root===project||root.startsWith(project+sep)||root===resolve([32m'/'[0m))[36mretu..[0m.
+  [90m44 |[0m ...(!productionWritesEnabled()&&!root.split([35m/[\\/]/[0m).some(part=>[35m/^(qa|test|sandbox)([-_].*...[0m
+  [90m45 |[0m ...[36mturn[0m root;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk190SeoWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+
+  #2 [App Route]:
+    ./src/lib/localBulk190SeoWrites.ts
+    ./src/app/v2/api/seo_pages/[id]/route.ts
+
+
+./src/lib/localBulk191CoreActivityWrites.ts:34:195
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m32 |[0m ...
+  [90m33 |[0m ...cwd());[36mif[0m(root.length<[35m12[0m||root===cwd||root.startsWith(cwd+sep)||!root.split([35m/[\\/]/[0m).so...
+[33m[1m>[0m [90m34 |[0m ...[35mbp)$/[0m.test(file))[36mreturn[0m [36mnull[0m;[36mreturn[0m join(root,file);}
+  [90m   |[0m                                        [33m[1m^^^^^^^^^^^^^^^[0m
+  [90m35 |[0m ...
+  [90m36 |[0m ...
+  [90m37 |[0m ...
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.join(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk191CoreActivityWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk191CoreActivityWrites.ts
+    ./src/app/v2/api/core_activities/delete-selected/route.ts
+
+
+./src/lib/localBulk191CoreActivityWrites.ts:33:126
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m31 |[0m ...[36mif[0m(response.status>=[35m400[0m){[36mawait[0m c.rollback();[36mreturn[0m response;}[36mawait[0m c.commit();[36mreturn[0m re...
+  [90m32 |[0m ...
+[33m[1m>[0m [90m33 |[0m ...Absolute(raw))[36mreturn[0m [36mnull[0m;[36mconst[0m root=resolve(raw),cwd=resolve(process.cwd());[36mif[0m(root.le...
+  [90m   |[0m                                         [33m[1m^^^^^^^^^^^^[0m
+  [90m34 |[0m ...e!==[32m'string'[0m||![35m/^upload\/coreactivity\/si191-[a-f0-9]{32}\.(png|jpg|webp)$/[0m.test(file))[36m...[0m
+  [90m35 |[0m ...[33mle[0m|[36mnull[0m}|[36mnull[0m>{
+  [90m36 |[0m ...[36mrn[0m [36mnull[0m;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk191CoreActivityWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk191CoreActivityWrites.ts
+    ./src/app/v2/api/core_activities/delete-selected/route.ts
+
+
+./src/lib/localBulk191CoreActivityWrites.ts:33:143
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m31 |[0m ...[35m0[0m){[36mawait[0m c.rollback();[36mreturn[0m response;}[36mawait[0m c.commit();[36mreturn[0m response;}
+  [90m32 |[0m ...
+[33m[1m>[0m [90m33 |[0m ...[36mull[0m;[36mconst[0m root=resolve(raw),cwd=resolve(process.cwd());[36mif[0m(root.length<[35m12[0m||root===cwd||r...
+  [90m   |[0m                                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m34 |[0m ...[35md\/coreactivity\/si191-[a-f0-9]{32}\.(png|jpg|webp)$/[0m.test(file))[36mreturn[0m [36mnull[0m;[36mreturn[0m joi...
+  [90m35 |[0m ...
+  [90m36 |[0m ...
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk191CoreActivityWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk191CoreActivityWrites.ts
+    ./src/app/v2/api/core_activities/delete-selected/route.ts
+
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /add_product
+├ ○ /admin
+├ ƒ /admin/activity
+├ ƒ /admin/activity-remove-list
+├ ƒ /admin/add_buyer
+├ ƒ /admin/add_email
+├ ƒ /admin/add_email_circular
+├ ƒ /admin/add_product
+├ ƒ /admin/add_seller
+├ ƒ /admin/admin-view-enquiry/[enquiry_number]
+├ ƒ /admin/api/local/activities
+├ ƒ /admin/api/local/activities/[id]
+├ ƒ /admin/api/local/activities/[id]/status
+├ ƒ /admin/api/local/activities/coreactivity/[id]
+├ ƒ /admin/api/local/activities/count
+├ ƒ /admin/api/local/activities/delete-selected
+├ ƒ /admin/api/local/activities/server-side
+├ ƒ /admin/api/local/applications
+├ ƒ /admin/api/local/applications/[id]
+├ ƒ /admin/api/local/applications/[id]/status
+├ ƒ /admin/api/local/applications/count
+├ ƒ /admin/api/local/applications/delete-selected
+├ ƒ /admin/api/local/applications/server-side
+├ ƒ /admin/api/local/buyer-enquiries
+├ ƒ /admin/api/local/buyer-enquiries/[id]
+├ ƒ /admin/api/local/buyer-enquiries/count
+├ ƒ /admin/api/local/buyer-enquiries/filtered
+├ ƒ /admin/api/local/buyer-enquiries/server-side
+├ ƒ /admin/api/local/buyer-enquiries/summary
+├ ƒ /admin/api/local/buyers
+├ ƒ /admin/api/local/buyers/[id]
+├ ƒ /admin/api/local/buyers/chart
+├ ƒ /admin/api/local/buyers/count
+├ ƒ /admin/api/local/buyers/filtered
+├ ƒ /admin/api/local/buyers/get-buyer-sourcing-interests
+├ ƒ /admin/api/local/buyers/server-side
+├ ƒ /admin/api/local/buyers/summary
+├ ƒ /admin/api/local/category-conflict-logs/server-side
+├ ƒ /admin/api/local/companies
+├ ƒ /admin/api/local/companies/[id]
+├ ƒ /admin/api/local/companies/count
+├ ƒ /admin/api/local/companies/filtered
+├ ƒ /admin/api/local/companies/server-side
+├ ƒ /admin/api/local/companies/summary
+├ ƒ /admin/api/local/contacts
+├ ƒ /admin/api/local/contacts/[id]
+├ ƒ /admin/api/local/contacts/count
+├ ƒ /admin/api/local/contacts/delete-selected
+├ ƒ /admin/api/local/contacts/server-side
+├ ƒ /admin/api/local/core-activities
+├ ƒ /admin/api/local/core-activities/[id]
+├ ƒ /admin/api/local/core-activities/[id]/status
+├ ƒ /admin/api/local/core-activities/colors
+├ ƒ /admin/api/local/core-activities/count
+├ ƒ /admin/api/local/core-activities/delete-selected
+├ ƒ /admin/api/local/core-activities/server-side
+├ ƒ /admin/api/local/designations
+├ ƒ /admin/api/local/designations/[id]
+├ ƒ /admin/api/local/designations/[id]/status
+├ ƒ /admin/api/local/designations/count
+├ ƒ /admin/api/local/designations/server-side
+├ ƒ /admin/api/local/email-templates
+├ ƒ /admin/api/local/email-templates/[id]
+├ ƒ /admin/api/local/email-templates/[id]/status
+├ ƒ /admin/api/local/email-templates/clone
+├ ƒ /admin/api/local/email-templates/count
+├ ƒ /admin/api/local/email-templates/server-side
+├ ƒ /admin/api/local/enquiries
+├ ƒ /admin/api/local/enquiries/[id]
+├ ƒ /admin/api/local/enquiries/count
+├ ƒ /admin/api/local/enquiries/filtered
+├ ƒ /admin/api/local/enquiries/server-side
+├ ƒ /admin/api/local/enquiries/summary
+├ ƒ /admin/api/local/faqs
+├ ƒ /admin/api/local/faqs/[id]
+├ ƒ /admin/api/local/faqs/categories
+├ ƒ /admin/api/local/faqs/categories/[id]
+├ ƒ /admin/api/local/faqs/categories/server-side
+├ ƒ /admin/api/local/faqs/count
+├ ƒ /admin/api/local/faqs/server-side
+├ ƒ /admin/api/local/front-menu
+├ ƒ /admin/api/local/front-menu/[id]
+├ ƒ /admin/api/local/front-menu/[id]/children
+├ ƒ /admin/api/local/front-menu/[id]/is_show
+├ ƒ /admin/api/local/front-menu/[id]/status
+├ ƒ /admin/api/local/front-menu/count
+├ ƒ /admin/api/local/front-menu/server-side
+├ ƒ /admin/api/local/home-banners
+├ ƒ /admin/api/local/home-banners/[id]
+├ ƒ /admin/api/local/home-banners/[id]/status
+├ ƒ /admin/api/local/home-banners/count
+├ ƒ /admin/api/local/home-banners/server-side
+├ ƒ /admin/api/local/home-settings
+├ ƒ /admin/api/local/home-settings/[id]
+├ ƒ /admin/api/local/home-settings/count
+├ ƒ /admin/api/local/home-settings/server-side
+├ ƒ /admin/api/local/interest-categories
+├ ƒ /admin/api/local/interest-categories/[id]
+├ ƒ /admin/api/local/interest-categories/[id]/status
+├ ƒ /admin/api/local/interest-categories/count
+├ ƒ /admin/api/local/interest-categories/server-side
+├ ƒ /admin/api/local/interest-subcategories
+├ ƒ /admin/api/local/interest-subcategories/[id]
+├ ƒ /admin/api/local/interest-subcategories/[id]/status
+├ ƒ /admin/api/local/interest-subcategories/category/[id]
+├ ƒ /admin/api/local/interest-subcategories/count
+├ ƒ /admin/api/local/interest-subcategories/delete-selected
+├ ƒ /admin/api/local/interest-subcategories/server-side
+├ ƒ /admin/api/local/item-categories
+├ ƒ /admin/api/local/item-categories/[id]
+├ ƒ /admin/api/local/item-categories/[id]/status
+├ ƒ /admin/api/local/item-categories/by-category-subcategory-all/[category_id]/[subcategory_id]
+├ ƒ /admin/api/local/item-categories/by-category-subcategory/[category_id]/[subcategory_id]
+├ ƒ /admin/api/local/item-categories/count
+├ ƒ /admin/api/local/item-categories/getitem
+├ ƒ /admin/api/local/item-categories/getitemtype/[category_id]
+├ ƒ /admin/api/local/item-categories/product-bar-graph
+├ ƒ /admin/api/local/item-categories/server-side
+├ ƒ /admin/api/local/item-categories/sourcing-interest-bar-graph
+├ ƒ /admin/api/local/item-subcategories
+├ ƒ /admin/api/local/item-subcategories/[id]
+├ ƒ /admin/api/local/item-subcategories/[id]/status
+├ ƒ /admin/api/local/item-subcategories/by-category-subcategory-itemcategory-all/[category_id]/[subcategory_id]/[item_category_id]
+├ ƒ /admin/api/local/item-subcategories/by-category-subcategory-itemcategory/[category_id]/[subcategory_id]/[item_category_id]
+├ ƒ /admin/api/local/item-subcategories/count
+├ ƒ /admin/api/local/item-subcategories/product-bar-graph
+├ ƒ /admin/api/local/item-subcategories/server-side
+├ ƒ /admin/api/local/item-subcategories/sourcing-interest-bar-graph
+├ ƒ /admin/api/local/items/by-category-subcategory-itemcategory-itemsubcategory-all/[...ids]
+├ ƒ /admin/api/local/items/by-category-subcategory-itemcategory-itemsubcategory/[category_id]/[subcategory_id]/[item_category_id]/[item_sub_category_id]
+├ ƒ /admin/api/local/items/product-bar-graph
+├ ƒ /admin/api/local/knowledge-center
+├ ƒ /admin/api/local/knowledge-center/[id]
+├ ƒ /admin/api/local/knowledge-center/[id]/delete_status
+├ ƒ /admin/api/local/knowledge-center/[id]/status
+├ ƒ /admin/api/local/knowledge-center/count
+├ ƒ /admin/api/local/knowledge-center/delete-selected
+├ ƒ /admin/api/local/knowledge-center/server-side
+├ ƒ /admin/api/local/mail-master
+├ ƒ /admin/api/local/mail-master/[id]
+├ ƒ /admin/api/local/mail-master/count
+├ ƒ /admin/api/local/mail-master/server-side
+├ ƒ /admin/api/local/membership-plans
+├ ƒ /admin/api/local/membership-plans/[id]
+├ ƒ /admin/api/local/membership-plans/[id]/status
+├ ƒ /admin/api/local/membership-plans/count
+├ ƒ /admin/api/local/membership-plans/delete-selected
+├ ƒ /admin/api/local/membership-plans/server-side
+├ ƒ /admin/api/local/nature-businesses
+├ ƒ /admin/api/local/nature-businesses/[id]
+├ ƒ /admin/api/local/nature-businesses/[id]/status
+├ ƒ /admin/api/local/nature-businesses/count
+├ ƒ /admin/api/local/nature-businesses/server-side
+├ ƒ /admin/api/local/newsletter-circulars
+├ ƒ /admin/api/local/newsletter-circulars/[id]
+├ ƒ /admin/api/local/newsletter-circulars/[id]/images
+├ ƒ /admin/api/local/newsletter-circulars/[id]/images/[imageId]
+├ ƒ /admin/api/local/newsletter-circulars/count
+├ ƒ /admin/api/local/newsletter-circulars/server-side
+├ ƒ /admin/api/local/newsletter-circulars/user_type
+├ ƒ /admin/api/local/newsletter-histories/count
+├ ƒ /admin/api/local/newsletter-histories/server-side
+├ ƒ /admin/api/local/product-categories
+├ ƒ /admin/api/local/product-categories/[id]
+├ ƒ /admin/api/local/product-categories/[id]/status
+├ ƒ /admin/api/local/product-categories/category-item
+├ ƒ /admin/api/local/product-categories/count
+├ ƒ /admin/api/local/product-categories/item-category
+├ ƒ /admin/api/local/product-categories/items
+├ ƒ /admin/api/local/product-categories/product-bar-graph
+├ ƒ /admin/api/local/product-categories/product-categories
+├ ƒ /admin/api/local/product-categories/seller-bar-graph
+├ ƒ /admin/api/local/product-categories/server-side
+├ ƒ /admin/api/local/product-categories/sub-category-item
+├ ƒ /admin/api/local/product-categories/sub-items
+├ ƒ /admin/api/local/product-keywords
+├ ƒ /admin/api/local/product-keywords/[id]
+├ ƒ /admin/api/local/product-keywords/[id]/status
+├ ƒ /admin/api/local/product-keywords/all
+├ ƒ /admin/api/local/product-keywords/by-category-subcategory-itemcategory-all/[category_id]/[subcategory_id]/[item_category_id]
+├ ƒ /admin/api/local/product-keywords/by-category-subcategory-itemcategory/[category_id]/[subcategory_id]/[item_category_id]
+├ ƒ /admin/api/local/product-keywords/by-subcategory/[id]
+├ ƒ /admin/api/local/product-keywords/count
+├ ƒ /admin/api/local/product-keywords/product-bar-graph
+├ ƒ /admin/api/local/product-keywords/server-side
+├ ƒ /admin/api/local/product-keywords/sourcing-interest-bar-graph
+├ ƒ /admin/api/local/product-subcategories
+├ ƒ /admin/api/local/product-subcategories/[id]
+├ ƒ /admin/api/local/product-subcategories/[id]/status
+├ ƒ /admin/api/local/product-subcategories/category-all/[category]
+├ ƒ /admin/api/local/product-subcategories/category/[category]
+├ ƒ /admin/api/local/product-subcategories/count
+├ ƒ /admin/api/local/product-subcategories/product-bar-graph
+├ ƒ /admin/api/local/product-subcategories/seller-bar-graph
+├ ƒ /admin/api/local/product-subcategories/server-side
+├ ƒ /admin/api/local/registrations
+├ ƒ /admin/api/local/registrations/[id]
+├ ƒ /admin/api/local/registrations/[id]/delete-status
+├ ƒ /admin/api/local/registrations/count
+├ ƒ /admin/api/local/registrations/delete-selected
+├ ƒ /admin/api/local/registrations/server-side
+├ ƒ /admin/api/local/roles
+├ ƒ /admin/api/local/roles/[id]
+├ ƒ /admin/api/local/roles/[id]/status
+├ ƒ /admin/api/local/roles/count
+├ ƒ /admin/api/local/roles/delete-selected
+├ ƒ /admin/api/local/roles/server-side
+├ ƒ /admin/api/local/sellers
+├ ƒ /admin/api/local/sellers/[id]
+├ ƒ /admin/api/local/sellers/chart
+├ ƒ /admin/api/local/sellers/count
+├ ƒ /admin/api/local/sellers/designations
+├ ƒ /admin/api/local/sellers/filtered
+├ ƒ /admin/api/local/sellers/nature_business
+├ ƒ /admin/api/local/sellers/seller-categories
+├ ƒ /admin/api/local/sellers/seller-message/[userId]
+├ ƒ /admin/api/local/sellers/seller-subcategories
+├ ƒ /admin/api/local/sellers/seller-subcategories-by-user
+├ ƒ /admin/api/local/sellers/server-side
+├ ƒ /admin/api/local/sellers/summary
+├ ƒ /admin/api/local/sellers/trends
+├ ƒ /admin/api/local/sellers/with-messages
+├ ƒ /admin/api/local/seo-pages
+├ ƒ /admin/api/local/seo-pages/[id]
+├ ƒ /admin/api/local/seo-pages/count
+├ ƒ /admin/api/local/seo-pages/server-side
+├ ƒ /admin/api/local/seo-pages/slug/[slug]
+├ ƒ /admin/api/local/shortcut-menus
+├ ƒ /admin/api/local/shortcut-menus/[id]
+├ ƒ /admin/api/local/shortcut-menus/[id]/status
+├ ƒ /admin/api/local/shortcut-menus/count
+├ ƒ /admin/api/local/shortcut-menus/delete-selected
+├ ƒ /admin/api/local/shortcut-menus/server-side
+├ ƒ /admin/api/local/static-pages
+├ ƒ /admin/api/local/static-pages/[id]
+├ ƒ /admin/api/local/static-pages/count
+├ ƒ /admin/api/local/static-pages/server-side
+├ ƒ /admin/api/local/testimonials
+├ ƒ /admin/api/local/testimonials/[id]
+├ ƒ /admin/api/local/testimonials/count
+├ ƒ /admin/api/local/testimonials/images/[id]
+├ ƒ /admin/api/local/testimonials/server-side
+├ ƒ /admin/api/local/testimonials/upload
+├ ƒ /admin/api/local/ticket-categories
+├ ƒ /admin/api/local/ticket-categories/[id]
+├ ƒ /admin/api/local/ticket-categories/[id]/status
+├ ƒ /admin/api/local/ticket-categories/count
+├ ƒ /admin/api/local/ticket-categories/delete-selected
+├ ƒ /admin/api/local/ticket-categories/server-side
+├ ƒ /admin/api/local/tickets
+├ ƒ /admin/api/local/tickets/[id]
+├ ƒ /admin/api/local/tickets/[id]/status
+├ ƒ /admin/api/local/tickets/attachments/[id]/[filename]
+├ ƒ /admin/api/local/tickets/count
+├ ƒ /admin/api/local/tickets/filtered
+├ ƒ /admin/api/local/tickets/legacy-grid
+├ ƒ /admin/api/local/tickets/server-side
+├ ƒ /admin/api/local/tickets/summary
+├ ƒ /admin/api/local/user-activity
+├ ƒ /admin/api/local/user-activity/count
+├ ƒ /admin/api/local/user-activity/server-side
+├ ƒ /admin/api/local/user-activity/user_id/[user_id]
+├ ƒ /admin/api/local/user-categories
+├ ƒ /admin/api/local/user-categories/[id]
+├ ƒ /admin/api/local/user-categories/[id]/status
+├ ƒ /admin/api/local/user-categories/count
+├ ƒ /admin/api/local/user-categories/server-side
+├ ƒ /admin/api/local/users
+├ ƒ /admin/api/local/users/[id]
+├ ƒ /admin/api/local/users/count
+├ ƒ /admin/api/local/users/filtered
+├ ƒ /admin/api/local/users/server-side
+├ ƒ /admin/api/local/users/summary
+├ ƒ /admin/application-remove-list
+├ ƒ /admin/applications
+├ ƒ /admin/approve_leads
+├ ƒ /admin/approve-product-list
+├ ƒ /admin/buyer-enquiries
+├ ƒ /admin/buyer-write
+├ ƒ /admin/buyer/user-profile/[buyerId]
+├ ƒ /admin/buyers
+├ ƒ /admin/category_conflict_logs
+├ ƒ /admin/category-remove-list
+├ ƒ /admin/circular-data
+├ ƒ /admin/contact-remove-list
+├ ƒ /admin/contacts-list
+├ ƒ /admin/content-write
+├ ƒ /admin/core_activity
+├ ƒ /admin/coreactivity-remove-list
+├ ƒ /admin/dashboard
+├ ƒ /admin/dashboard-native-data
+├ ƒ /admin/deleted_buyers
+├ ƒ /admin/deleted_sellers
+├ ƒ /admin/edit_buyer/[buyerId]
+├ ƒ /admin/edit_email_circular/[newsletterId]
+├ ƒ /admin/edit_product/[productId]
+├ ƒ /admin/edit_seller/[sellerId]
+├ ƒ /admin/email_circular
+├ ƒ /admin/email_circular_details/[newsletterId]
+├ ƒ /admin/email-edit/[emailId]
+├ ƒ /admin/emails-list
+├ ƒ /admin/enquiries-list
+├ ƒ /admin/enquiry-data
+├ ƒ /admin/enquiry-remove-list
+├ ƒ /admin/faq_categories
+├ ƒ /admin/faq-remove-list
+├ ƒ /admin/faqs
+├ ƒ /admin/front_menu
+├ ƒ /admin/home_banners
+├ ƒ /admin/home_settings
+├ ƒ /admin/home-settings-data
+├ ƒ /admin/homebanner-remove-list
+├ ƒ /admin/inactive_buyers
+├ ƒ /admin/inactive_sellers
+├ ƒ /admin/interest_categories
+├ ƒ /admin/item_category
+├ ƒ /admin/item_sub_category
+├ ƒ /admin/item-category-remove-list
+├ ƒ /admin/item-sub-category-remove-list
+├ ƒ /admin/items-remove-list
+├ ƒ /admin/knowledge_center
+├ ƒ /admin/knowledgecenter-remove-list
+├ ƒ /admin/leads
+├ ƒ /admin/login
+├ ƒ /admin/mail_history
+├ ƒ /admin/mail_history_details/[mailCode]
+├ ƒ /admin/mail-history-data
+├ ƒ /admin/mail-history-remove-list
+├ ƒ /admin/management-data
+├ ƒ /admin/management-write
+├ ƒ /admin/member-data
+├ ƒ /admin/membership_plan
+├ ƒ /admin/membership-plan-remove-list
+├ ƒ /admin/menu-data
+├ ƒ /admin/new_items
+├ ƒ /admin/not_approved_buyers
+├ ƒ /admin/not_approved_sellers
+├ ƒ /admin/not_completed_sellers
+├ ƒ /admin/notapprove-product-list
+├ ƒ /admin/open_enquiries
+├ ƒ /admin/open-enquiries/[id]
+├ ƒ /admin/open-enquiry-remove-list
+├ ƒ /admin/privacy_policy
+├ ƒ /admin/product_categories
+├ ƒ /admin/product_category_graph
+├ ƒ /admin/product_category_report
+├ ƒ /admin/product_keywords
+├ ƒ /admin/product_sub_categories
+├ ƒ /admin/product-actions
+├ ƒ /admin/product-companies
+├ ƒ /admin/product-list
+├ ƒ /admin/product-remove
+├ ƒ /admin/product-sellers
+├ ƒ /admin/product-write
+├ ƒ /admin/products
+├ ƒ /admin/public_enquiries
+├ ƒ /admin/registrations-list
+├ ƒ /admin/registrations-remove-list
+├ ƒ /admin/removed_buyers
+├ ƒ /admin/removed_sellers
+├ ƒ /admin/report-data
+├ ƒ /admin/reports
+├ ƒ /admin/roles
+├ ƒ /admin/seller_category_graph
+├ ƒ /admin/seller_category_report
+├ ƒ /admin/seller/user-profile/[sellerId]
+├ ƒ /admin/sellers
+├ ƒ /admin/seo_pages
+├ ƒ /admin/session-status
+├ ƒ /admin/shortcut-page
+├ ƒ /admin/site_settings
+├ ƒ /admin/site-settings-data
+├ ƒ /admin/source_interest_categories
+├ ƒ /admin/sourcing_interest_graph
+├ ƒ /admin/status-write
+├ ƒ /admin/sub_admin
+├ ƒ /admin/subcategory-remove-list
+├ ƒ /admin/submission-data
+├ ƒ /admin/support-data
+├ ƒ /admin/terms_conditions
+├ ƒ /admin/testimonials
+├ ƒ /admin/ticket_categories
+├ ƒ /admin/ticket/view/[ticketId]
+├ ƒ /admin/tickets
+├ ƒ /admin/user_activity
+├ ƒ /admin/user_history
+├ ƒ /admin/user-activity-data
+├ ƒ /admin/user-activity-details/[userId]
+├ ƒ /admin/user-history-data
+├ ○ /all-leads-chats
+├ ƒ /api/account/change-password
+├ ƒ /api/account/enquiries
+├ ƒ /api/account/enquiry-directory
+├ ƒ /api/account/lead-inbox
+├ ƒ /api/account/products
+├ ƒ /api/account/session
+├ ƒ /api/account/sourcing-interest
+├ ƒ /api/admin-session
+├ ƒ /api/local/auth/login
+├ ƒ /api/local/auth/session
+├ ƒ /api/local/catalog/categories
+├ ƒ /api/local/catalog/categories/[id]/subcategories
+├ ƒ /api/local/catalog/categories/by-id/[id]
+├ ƒ /api/local/catalog/categories/count
+├ ƒ /api/local/catalog/item-categories
+├ ƒ /api/local/catalog/item-categories/by-category-subcategory/[categoryId]/[subcategoryId]
+├ ƒ /api/local/catalog/item-categories/by-category/[categoryId]
+├ ƒ /api/local/catalog/item-categories/by-id/[id]
+├ ƒ /api/local/catalog/item-categories/count
+├ ƒ /api/local/catalog/item-subcategories
+├ ƒ /api/local/catalog/item-subcategories/by-hierarchy/[categoryId]/[subcategoryId]/[itemCategoryId]
+├ ƒ /api/local/catalog/item-subcategories/by-id/[id]
+├ ƒ /api/local/catalog/item-subcategories/by-item-category/[itemCategoryId]
+├ ƒ /api/local/catalog/item-subcategories/count
+├ ƒ /api/local/catalog/items
+├ ƒ /api/local/catalog/items/by-hierarchy/[categoryId]/[subcategoryId]/[itemCategoryId]/[itemSubcategoryId]
+├ ƒ /api/local/catalog/items/by-id/[id]
+├ ƒ /api/local/catalog/items/by-item-subcategory/[itemSubcategoryId]
+├ ƒ /api/local/catalog/items/count
+├ ƒ /api/local/catalog/product-keywords
+├ ƒ /api/local/catalog/product-keywords/by-id/[id]
+├ ƒ /api/local/catalog/product-keywords/by-item-subcategory/[itemSubcategoryId]
+├ ƒ /api/local/catalog/product-keywords/count
+├ ƒ /api/local/catalog/products
+├ ƒ /api/local/catalog/products/[slug]
+├ ƒ /api/local/catalog/products/by-id/[id]
+├ ƒ /api/local/catalog/products/count
+├ ƒ /api/local/catalog/subcategories
+├ ƒ /api/local/catalog/subcategories/by-id/[id]
+├ ƒ /api/local/catalog/subcategories/count
+├ ƒ /api/local/catalog/taxonomy/search
+├ ƒ /api/local/catalog/taxonomy/summary
+├ ƒ /api/local/categories
+├ ƒ /api/local/companies/me
+├ ƒ /api/local/dashboard/buyer-interest
+├ ƒ /api/local/dashboard/get-buyer-interest
+├ ƒ /api/local/dashboard/get-item-subcategory
+├ ƒ /api/local/dashboard/get-itemtype
+├ ƒ /api/local/dashboard/get-products
+├ ƒ /api/local/dashboard/get-seller-company
+├ ƒ /api/local/dashboard/store-buyer-interest
+├ ƒ /api/local/dashboard/store-item-subcategory
+├ ƒ /api/local/enquiries/[kind]
+├ ƒ /api/local/enquiries/[kind]/[id]
+├ ƒ /api/local/enquiries/[kind]/count
+├ ƒ /api/local/enquiries/buyer-messages/delivery-readiness
+├ ƒ /api/local/enquiries/buyer-messages/prepare
+├ ƒ /api/local/enquiries/buyer-messages/recipient/[companyId]
+├ ƒ /api/local/enquiries/buyer-messages/send
+├ ƒ /api/local/enquiries/buyer-messages/validate
+├ ƒ /api/local/enquiries/incoming-buyer-messages
+├ ƒ /api/local/enquiries/incoming-buyer-messages/[id]
+├ ƒ /api/local/enquiries/incoming-buyer-messages/count
+├ ƒ /api/local/enquiries/open
+├ ƒ /api/local/enquiries/open/[id]
+├ ƒ /api/local/enquiries/open/[id]/chats
+├ ƒ /api/local/enquiries/open/[id]/chats/[chatId]
+├ ƒ /api/local/enquiries/open/[id]/chats/count
+├ ƒ /api/local/enquiries/open/count
+├ ƒ /api/local/faqs
+├ ƒ /api/local/faqs/[id]
+├ ƒ /api/local/faqs/categories
+├ ƒ /api/local/faqs/count
+├ ƒ /api/local/files
+├ ƒ /api/local/files/[id]
+├ ƒ /api/local/front-menu
+├ ƒ /api/local/front-menu/[id]
+├ ƒ /api/local/front-menu/count
+├ ƒ /api/local/interest-categories
+├ ƒ /api/local/interest-categories/[id]
+├ ƒ /api/local/interest-categories/count
+├ ƒ /api/local/interest-subcategories
+├ ƒ /api/local/interest-subcategories/[id]
+├ ƒ /api/local/interest-subcategories/category/[id]
+├ ƒ /api/local/interest-subcategories/count
+├ ƒ /api/local/knowledge-center
+├ ƒ /api/local/knowledge-center/[id]
+├ ƒ /api/local/knowledge-center/count
+├ ƒ /api/local/locations/cities
+├ ƒ /api/local/locations/cities/by-state
+├ ƒ /api/local/locations/countries
+├ ƒ /api/local/locations/states
+├ ƒ /api/local/locations/states/by-country
+├ ƒ /api/local/products
+├ ƒ /api/local/products/me
+├ ƒ /api/local/products/me/[id]
+├ ƒ /api/local/seo-pages/slug/[slug]
+├ ƒ /api/local/subcategories
+├ ƒ /api/local/testimonials
+├ ƒ /api/local/testimonials/[id]
+├ ƒ /api/local/testimonials/count
+├ ƒ /api/local/testimonials/images/[id]
+├ ƒ /api/local/ticket-categories
+├ ƒ /api/local/ticket-categories/[id]
+├ ƒ /api/local/ticket-categories/count
+├ ƒ /api/local/users/me
+├ ƒ /api/site-settings
+├ ƒ /api/support/track
+├ ○ /buyer-list
+├ ○ /categories
+├ ƒ /categories/[slug]
+├ ƒ /categories/[slug]/[subslug]
+├ ƒ /categories/[slug]/[subslug]/[itemSlug]
+├ ○ /companies
+├ ƒ /companies/[slug]
+├ ○ /company-edit
+├ ○ /company-list
+├ ○ /contact-us
+├ ○ /dashboard
+├ ƒ /edit_product/[productId]
+├ ○ /enquiry
+├ ○ /faq
+├ ○ /get-support
+├ ○ /get-support/createticket
+├ ○ /get-support/trackticket
+├ ○ /impersonate
+├ ○ /is-interested
+├ ƒ /items/[slug]
+├ ○ /knowledge-center
+├ ƒ /lead-detail/[enquiry_number]
+├ ○ /login
+├ ○ /my_enquiry
+├ ○ /my-all-enquiries-chats
+├ ○ /my-buyer-enquiries
+├ ○ /my-open-enquiry-dashboard
+├ ○ /my-product
+├ ○ /open-enquiry-dashboard
+├ ƒ /open-enquiry/[id]
+├ ○ /plans
+├ ○ /privacy_policy
+├ ○ /privacy-policy
+├ ○ /products
+├ ƒ /products/[slug]
+├ ○ /profile
+├ ○ /profile-edit
+├ ○ /registration
+├ ○ /seller_enquiry
+├ ○ /terms_conditions
+├ ○ /terms-conditions
+├ ƒ /ticket/view/[number]
+├ ○ /trading-list
+├ ƒ /upload/home_banners/[filename]
+├ ƒ /upload/products/[filename]
+├ ƒ /upload/seo/[filename]
+├ ƒ /upload/siteSettings/[filename]
+├ ƒ /upload/users/[filename]
+├ ƒ /v2/api/[...legacy]
+├ ƒ /v2/api/activities
+├ ƒ /v2/api/activities/[id]
+├ ƒ /v2/api/activities/[id]/delete_status
+├ ƒ /v2/api/activities/[id]/status
+├ ƒ /v2/api/activities/coreactivity/[coreactivity]
+├ ƒ /v2/api/activities/count
+├ ƒ /v2/api/activities/delete-selected
+├ ƒ /v2/api/activities/server-side
+├ ƒ /v2/api/admin/change-password
+├ ƒ /v2/api/admin/login
+├ ƒ /v2/api/admin/open-enquiries/[id]
+├ ƒ /v2/api/applications
+├ ƒ /v2/api/applications/[id]
+├ ƒ /v2/api/applications/[id]/category_status
+├ ƒ /v2/api/applications/[id]/delete_status
+├ ƒ /v2/api/applications/[id]/status
+├ ƒ /v2/api/applications/count
+├ ƒ /v2/api/applications/delete-selected
+├ ƒ /v2/api/applications/server-side
+├ ƒ /v2/api/buyerenquiry/admin
+├ ƒ /v2/api/buyerenquiry/admin-list
+├ ƒ /v2/api/buyerenquiry/user
+├ ƒ /v2/api/buyers
+├ ƒ /v2/api/buyers/[id]
+├ ƒ /v2/api/buyers/[id]/account_status
+├ ƒ /v2/api/buyers/[id]/delete_status
+├ ƒ /v2/api/buyers/[id]/seller_status
+├ ƒ /v2/api/buyers/[id]/status
+├ ƒ /v2/api/buyers/chart
+├ ƒ /v2/api/buyers/count
+├ ƒ /v2/api/buyers/delete-selected
+├ ƒ /v2/api/buyers/filtered
+├ ƒ /v2/api/buyers/get-buyer-sourcing-interests
+├ ƒ /v2/api/buyers/server-side
+├ ƒ /v2/api/categories
+├ ƒ /v2/api/categories/[id]
+├ ƒ /v2/api/categories/[id]/category_status
+├ ƒ /v2/api/categories/[id]/delete_status
+├ ƒ /v2/api/categories/[id]/status
+├ ƒ /v2/api/categories/category-item
+├ ƒ /v2/api/categories/count
+├ ƒ /v2/api/categories/delete-selected
+├ ƒ /v2/api/categories/item-category
+├ ƒ /v2/api/categories/items
+├ ƒ /v2/api/categories/master
+├ ƒ /v2/api/categories/product-bar-graph
+├ ƒ /v2/api/categories/product-categories
+├ ƒ /v2/api/categories/seller-bar-graph
+├ ƒ /v2/api/categories/server-side
+├ ƒ /v2/api/categories/sub-category-item
+├ ƒ /v2/api/categories/sub-items
+├ ƒ /v2/api/category_conflict_logs/server-side
+├ ƒ /v2/api/companies/all
+├ ƒ /v2/api/contacts
+├ ƒ /v2/api/contacts/[id]
+├ ƒ /v2/api/contacts/[id]/delete_status
+├ ƒ /v2/api/contacts/count
+├ ƒ /v2/api/contacts/delete-selected
+├ ƒ /v2/api/contacts/server-side
+├ ƒ /v2/api/core_activities
+├ ƒ /v2/api/core_activities/[id]
+├ ƒ /v2/api/core_activities/[id]/delete_status
+├ ƒ /v2/api/core_activities/[id]/status
+├ ƒ /v2/api/core_activities/colors
+├ ƒ /v2/api/core_activities/count
+├ ƒ /v2/api/core_activities/delete-selected
+├ ƒ /v2/api/core_activities/server-side
+├ ƒ /v2/api/dashboard/buyer-interest
+├ ƒ /v2/api/dashboard/get-buyer-interest
+├ ƒ /v2/api/dashboard/get-item-subcategory
+├ ƒ /v2/api/dashboard/get-itemtype
+├ ƒ /v2/api/dashboard/get-products
+├ ƒ /v2/api/dashboard/get-seller-company
+├ ƒ /v2/api/dashboard/store-buyer-interest
+├ ƒ /v2/api/dashboard/store-item-subcategory
+├ ƒ /v2/api/emails
+├ ƒ /v2/api/emails/[id]
+├ ƒ /v2/api/emails/clone
+├ ƒ /v2/api/emails/count
+├ ƒ /v2/api/emails/server-side
+├ ƒ /v2/api/enquiries
+├ ƒ /v2/api/enquiries/[enquiry_number]
+├ ƒ /v2/api/enquiries/[enquiry_number]/account_status
+├ ƒ /v2/api/enquiries/[enquiry_number]/delete_status
+├ ƒ /v2/api/enquiries/[enquiry_number]/next
+├ ƒ /v2/api/enquiries/[enquiry_number]/previous
+├ ƒ /v2/api/enquiries/accept
+├ ƒ /v2/api/enquiries/all-leads
+├ ƒ /v2/api/enquiries/awarded
+├ ƒ /v2/api/enquiries/by-enquiry
+├ ƒ /v2/api/enquiries/by-user
+├ ƒ /v2/api/enquiries/chart
+├ ƒ /v2/api/enquiries/count
+├ ƒ /v2/api/enquiries/delete-selected
+├ ƒ /v2/api/enquiries/filtered
+├ ƒ /v2/api/enquiries/lead-count
+├ ƒ /v2/api/enquiries/messages
+├ ƒ /v2/api/enquiries/prove-enquiry
+├ ƒ /v2/api/enquiries/resend-otp
+├ ƒ /v2/api/enquiries/send-message
+├ ƒ /v2/api/enquiries/send-message-connect
+├ ƒ /v2/api/enquiries/server-side
+├ ƒ /v2/api/enquiries/shortlisted
+├ ƒ /v2/api/enquiries/store
+├ ƒ /v2/api/enquiries/submit-enquiry
+├ ƒ /v2/api/enquiries/submit-otp
+├ ƒ /v2/api/enquiries/user-count
+├ ƒ /v2/api/enquiries/user-submit-enquiry
+├ ƒ /v2/api/enquiries/verify
+├ ƒ /v2/api/faq_categories
+├ ƒ /v2/api/faq_categories/[id]
+├ ƒ /v2/api/faq_categories/[id]/status
+├ ƒ /v2/api/faq_categories/server-side
+├ ƒ /v2/api/faqcategories
+├ ƒ /v2/api/faqcategories/[id]
+├ ƒ /v2/api/faqcategories/[id]/status
+├ ƒ /v2/api/faqcategories/server-side
+├ ƒ /v2/api/faqs
+├ ƒ /v2/api/faqs/[id]
+├ ƒ /v2/api/faqs/[id]/delete_status
+├ ƒ /v2/api/faqs/[id]/status
+├ ƒ /v2/api/faqs/count
+├ ƒ /v2/api/faqs/delete-selected
+├ ƒ /v2/api/faqs/server-side
+├ ƒ /v2/api/files
+├ ƒ /v2/api/files/[id]
+├ ƒ /v2/api/front_menu
+├ ƒ /v2/api/front_menu/[id]
+├ ƒ /v2/api/front_menu/[id]/is_show
+├ ƒ /v2/api/front_menu/[id]/status
+├ ƒ /v2/api/front_menu/count
+├ ƒ /v2/api/front_menu/main-search
+├ ƒ /v2/api/front_menu/server-side
+├ ƒ /v2/api/home_banners
+├ ƒ /v2/api/home_banners/[id]
+├ ƒ /v2/api/home_banners/[id]/delete_status
+├ ƒ /v2/api/home_banners/[id]/status
+├ ƒ /v2/api/home_banners/count
+├ ƒ /v2/api/home_banners/delete-selected
+├ ƒ /v2/api/home_banners/server-side
+├ ƒ /v2/api/interest_categories
+├ ƒ /v2/api/interest_categories/[id]
+├ ƒ /v2/api/interest_categories/[id]/status
+├ ƒ /v2/api/interest_categories/count
+├ ƒ /v2/api/interest_categories/server-side
+├ ƒ /v2/api/interest_sub_categories
+├ ƒ /v2/api/interest_sub_categories/[id]
+├ ƒ /v2/api/interest_sub_categories/[id]/status
+├ ƒ /v2/api/interest_sub_categories/category/[interest_category_id]
+├ ƒ /v2/api/interest_sub_categories/count
+├ ƒ /v2/api/interest_sub_categories/count_relation
+├ ƒ /v2/api/interest_sub_categories/delete-selected
+├ ƒ /v2/api/interest_sub_categories/server-side
+├ ƒ /v2/api/item_category
+├ ƒ /v2/api/item_category/[id]
+├ ƒ /v2/api/item_category/[id]/delete_status
+├ ƒ /v2/api/item_category/[id]/import-subcategories-keywords
+├ ƒ /v2/api/item_category/[id]/status
+├ ƒ /v2/api/item_category/by-category-subcategory-all/[category_id]/[subcategory_id]
+├ ƒ /v2/api/item_category/by-category-subcategory/[category_id]/[subcategory_id]
+├ ƒ /v2/api/item_category/by-selected-category-subcategory
+├ ƒ /v2/api/item_category/count
+├ ƒ /v2/api/item_category/delete-selected
+├ ƒ /v2/api/item_category/getitem
+├ ƒ /v2/api/item_category/getitemtype/[category_id]
+├ ƒ /v2/api/item_category/product-bar-graph
+├ ƒ /v2/api/item_category/server-side
+├ ƒ /v2/api/item_category/sourcing-interest-bar-graph
+├ ƒ /v2/api/item_sub_category
+├ ƒ /v2/api/item_sub_category/[id]
+├ ƒ /v2/api/item_sub_category/[id]/delete_status
+├ ƒ /v2/api/item_sub_category/[id]/status
+├ ƒ /v2/api/item_sub_category/by-category-subcategory-itemcategory-all/[category_id]/[subcategory_id]/[item_category_id]
+├ ƒ /v2/api/item_sub_category/by-category-subcategory-itemcategory/[category_id]/[subcategory_id]/[item_category_id]
+├ ƒ /v2/api/item_sub_category/by-selected-category-subcategory-itemcategory
+├ ƒ /v2/api/item_sub_category/count
+├ ƒ /v2/api/item_sub_category/delete-selected
+├ ƒ /v2/api/item_sub_category/product-bar-graph
+├ ƒ /v2/api/item_sub_category/server-side
+├ ƒ /v2/api/item_sub_category/sourcing-interest-bar-graph
+├ ƒ /v2/api/items
+├ ƒ /v2/api/items/[id]
+├ ƒ /v2/api/items/[id]/delete_status
+├ ƒ /v2/api/items/[id]/status
+├ ƒ /v2/api/items/by-category-subcategory-itemcategory-itemsubcategory-all/[category_id]/[subcategory_id]/[item_category_id]/[item_sub_category_id]
+├ ƒ /v2/api/items/by-category-subcategory-itemcategory-itemsubcategory/[category_id]/[subcategory_id]/[item_category_id]/[item_sub_category_id]
+├ ƒ /v2/api/items/by-selected-category-subcategory-itemcategory-itemsubcategory
+├ ƒ /v2/api/items/count
+├ ƒ /v2/api/items/delete-selected
+├ ƒ /v2/api/items/product-bar-graph
+├ ƒ /v2/api/items/server-side
+├ ƒ /v2/api/keywords
+├ ƒ /v2/api/keywords/[id]
+├ ƒ /v2/api/keywords/[id]/status
+├ ƒ /v2/api/keywords/all
+├ ƒ /v2/api/keywords/by-category-subcategory-itemcategory-all/[category_id]/[subcategory_id]/[item_category_id]
+├ ƒ /v2/api/keywords/by-category-subcategory-itemcategory/[category_id]/[subcategory_id]/[item_category_id]
+├ ƒ /v2/api/keywords/by-selected-category-subcategory-itemcategory
+├ ƒ /v2/api/keywords/by-subcategory/[id]
+├ ƒ /v2/api/keywords/count
+├ ƒ /v2/api/keywords/delete-selected
+├ ƒ /v2/api/keywords/import
+├ ƒ /v2/api/keywords/product-bar-graph
+├ ƒ /v2/api/keywords/server-side
+├ ƒ /v2/api/keywords/sourcing-interest-bar-graph
+├ ƒ /v2/api/knowledge_center
+├ ƒ /v2/api/knowledge_center/[id]
+├ ƒ /v2/api/knowledge_center/[id]/delete_status
+├ ƒ /v2/api/knowledge_center/[id]/status
+├ ƒ /v2/api/knowledge_center/count
+├ ƒ /v2/api/knowledge_center/delete-selected
+├ ƒ /v2/api/knowledge_center/server-side
+├ ƒ /v2/api/location/cities
+├ ƒ /v2/api/location/cities/[state_id]
+├ ƒ /v2/api/location/countries
+├ ƒ /v2/api/location/pincode/[pin]
+├ ƒ /v2/api/location/states
+├ ƒ /v2/api/location/states/[country_id]
+├ ƒ /v2/api/membership_plan
+├ ƒ /v2/api/membership_plan/[id]
+├ ƒ /v2/api/membership_plan/[id]/delete_status
+├ ƒ /v2/api/membership_plan/[id]/status
+├ ƒ /v2/api/membership_plan/count
+├ ƒ /v2/api/membership_plan/delete-selected
+├ ƒ /v2/api/membership_plan/server-side
+├ ƒ /v2/api/membership_plans
+├ ƒ /v2/api/newsletter_histories/count
+├ ƒ /v2/api/newsletter_histories/server-side
+├ ƒ /v2/api/newsletters
+├ ƒ /v2/api/newsletters/[id]
+├ ƒ /v2/api/newsletters/[id]/images
+├ ƒ /v2/api/newsletters/[id]/images/[imageId]
+├ ƒ /v2/api/newsletters/count
+├ ƒ /v2/api/newsletters/server-side
+├ ƒ /v2/api/newsletters/user_type
+├ ƒ /v2/api/open_enquiries
+├ ƒ /v2/api/open_enquiries/[id]
+├ ƒ /v2/api/open_enquiries/[id]/delete_status
+├ ƒ /v2/api/open_enquiries/[id]/home_status
+├ ƒ /v2/api/open_enquiries/cheak-chats
+├ ƒ /v2/api/open_enquiries/count
+├ ƒ /v2/api/open_enquiries/count/[userId]
+├ ƒ /v2/api/open_enquiries/front-enquiry
+├ ƒ /v2/api/open_enquiries/messages
+├ ƒ /v2/api/open_enquiries/openenquiry-entry
+├ ƒ /v2/api/open_enquiries/send-message
+├ ƒ /v2/api/open_enquiries/server-side
+├ ƒ /v2/api/open_enquiries/user-openenquiry
+├ ƒ /v2/api/pages/[id]
+├ ƒ /v2/api/products
+├ ƒ /v2/api/products/[id]
+├ ƒ /v2/api/products/[id]/account_status
+├ ƒ /v2/api/products/[id]/delete_status
+├ ƒ /v2/api/products/[id]/images
+├ ƒ /v2/api/products/[id]/images/[imageId]
+├ ƒ /v2/api/products/[id]/status
+├ ƒ /v2/api/products/all-products
+├ ƒ /v2/api/products/companies
+├ ƒ /v2/api/products/companies_filtered
+├ ƒ /v2/api/products/companies/[id]
+├ ƒ /v2/api/products/company-review
+├ ƒ /v2/api/products/count
+├ ƒ /v2/api/products/delete-selected
+├ ƒ /v2/api/products/details/[id]
+├ ƒ /v2/api/products/filtered
+├ ƒ /v2/api/products/item-hierarchy/[type]/[item_id]
+├ ƒ /v2/api/products/latest-home
+├ ƒ /v2/api/products/product-keyword-update
+├ ƒ /v2/api/products/server-side
+├ ƒ /v2/api/products/suggest
+├ ƒ /v2/api/products/suggested-item-subcategories
+├ ƒ /v2/api/registrations
+├ ƒ /v2/api/registrations/[id]
+├ ƒ /v2/api/registrations/[id]/delete_status
+├ ƒ /v2/api/registrations/count
+├ ƒ /v2/api/registrations/delete-selected
+├ ƒ /v2/api/registrations/server-side
+├ ƒ /v2/api/roles
+├ ƒ /v2/api/roles/[id]
+├ ƒ /v2/api/roles/[id]/status
+├ ƒ /v2/api/roles/delete-selected
+├ ƒ /v2/api/roles/server-side
+├ ƒ /v2/api/seller_mail_histories
+├ ƒ /v2/api/seller_mail_histories/[id]
+├ ƒ /v2/api/seller_mail_histories/[id]/delete_status
+├ ƒ /v2/api/seller_mail_histories/[id]/resend
+├ ƒ /v2/api/seller_mail_histories/[id]/status
+├ ƒ /v2/api/seller_mail_histories/bulk-resend-failed/[mailCode]
+├ ƒ /v2/api/seller_mail_histories/delete-selected
+├ ƒ /v2/api/seller_mail_histories/details/[mailCode]
+├ ƒ /v2/api/seller_mail_histories/server-side
+├ ƒ /v2/api/seller_mail_histories/track-open/[token]
+├ ƒ /v2/api/sellers
+├ ƒ /v2/api/sellers/[id]
+├ ƒ /v2/api/sellers/[id]/account_status
+├ ƒ /v2/api/sellers/[id]/delete_status
+├ ƒ /v2/api/sellers/[id]/status
+├ ƒ /v2/api/sellers/chart
+├ ƒ /v2/api/sellers/count
+├ ƒ /v2/api/sellers/delete-selected
+├ ƒ /v2/api/sellers/designations
+├ ƒ /v2/api/sellers/filtered
+├ ƒ /v2/api/sellers/get-email-template
+├ ƒ /v2/api/sellers/me/message
+├ ƒ /v2/api/sellers/messages
+├ ƒ /v2/api/sellers/nature_business
+├ ƒ /v2/api/sellers/seller-categories
+├ ƒ /v2/api/sellers/seller-message/[user_id]
+├ ƒ /v2/api/sellers/seller-subcategories
+├ ƒ /v2/api/sellers/seller-subcategories-by-user
+├ ƒ /v2/api/sellers/send-mail
+├ ƒ /v2/api/sellers/sendmail-cron
+├ ƒ /v2/api/sellers/server-side
+├ ƒ /v2/api/sellers/trends
+├ ƒ /v2/api/sellers/with-messages
+├ ƒ /v2/api/seo_pages
+├ ƒ /v2/api/seo_pages/[id]
+├ ƒ /v2/api/seo_pages/count
+├ ƒ /v2/api/seo_pages/server-side
+├ ƒ /v2/api/seo_pages/slug/[slug]
+├ ƒ /v2/api/settings/front-site
+├ ƒ /v2/api/settings/home
+├ ƒ /v2/api/settings/site
+├ ƒ /v2/api/shortcut/shortcut_menus
+├ ƒ /v2/api/shortcut/shortcut_menus/[id]
+├ ƒ /v2/api/signup/[id]/status
+├ ƒ /v2/api/signup/all
+├ ƒ /v2/api/signup/all_users
+├ ƒ /v2/api/signup/change-password
+├ ƒ /v2/api/signup/cities
+├ ƒ /v2/api/signup/count
+├ ƒ /v2/api/signup/countries
+├ ƒ /v2/api/signup/forgot-password
+├ ƒ /v2/api/signup/impersonate-login
+├ ƒ /v2/api/signup/insert-from-company
+├ ƒ /v2/api/signup/login
+├ ƒ /v2/api/signup/product-category
+├ ƒ /v2/api/signup/product-category/[userId]
+├ ƒ /v2/api/signup/profile
+├ ƒ /v2/api/signup/profile-designations
+├ ƒ /v2/api/signup/register
+├ ƒ /v2/api/signup/resend-otp
+├ ƒ /v2/api/signup/reset-password
+├ ƒ /v2/api/signup/send-login-otp
+├ ƒ /v2/api/signup/send-otp
+├ ƒ /v2/api/signup/server-side
+├ ƒ /v2/api/signup/states
+├ ƒ /v2/api/signup/update-profile
+├ ƒ /v2/api/signup/verify-forgot-otp
+├ ƒ /v2/api/signup/verify-login-otp
+├ ƒ /v2/api/signup/verify-otp
+├ ƒ /v2/api/sub_admin
+├ ƒ /v2/api/sub_admin/[id]
+├ ƒ /v2/api/sub_admin/[id]/status
+├ ƒ /v2/api/sub_admin/count
+├ ƒ /v2/api/sub_admin/delete-selected
+├ ƒ /v2/api/sub_admin/server-side
+├ ƒ /v2/api/sub_categories
+├ ƒ /v2/api/sub_categories/[id]
+├ ƒ /v2/api/sub_categories/[id]/delete_status
+├ ƒ /v2/api/sub_categories/[id]/status
+├ ƒ /v2/api/sub_categories/categories
+├ ƒ /v2/api/sub_categories/category-all/[category]
+├ ƒ /v2/api/sub_categories/category/[category]
+├ ƒ /v2/api/sub_categories/count
+├ ƒ /v2/api/sub_categories/delete-selected
+├ ƒ /v2/api/sub_categories/product-bar-graph
+├ ƒ /v2/api/sub_categories/seller-bar-graph
+├ ƒ /v2/api/sub_categories/server-side
+├ ƒ /v2/api/testimonials
+├ ƒ /v2/api/testimonials/[id]
+├ ƒ /v2/api/testimonials/[id]/status
+├ ƒ /v2/api/testimonials/count
+├ ƒ /v2/api/testimonials/server-side
+├ ƒ /v2/api/ticket_categories
+├ ƒ /v2/api/ticket_categories/[id]
+├ ƒ /v2/api/ticket_categories/[id]/status
+├ ƒ /v2/api/ticket_categories/count
+├ ƒ /v2/api/ticket_categories/delete-selected
+├ ƒ /v2/api/ticket_categories/server-side
+├ ƒ /v2/api/tickets
+├ ƒ /v2/api/tickets/[id]
+├ ƒ /v2/api/tickets/[id]/next
+├ ƒ /v2/api/tickets/[id]/status
+├ ƒ /v2/api/tickets/attachments/[id]/[filename]
+├ ƒ /v2/api/tickets/count
+├ ƒ /v2/api/tickets/id/[id]/next
+├ ƒ /v2/api/tickets/send-otp
+├ ƒ /v2/api/tickets/server-side
+├ ƒ /v2/api/tickets/store-support-ticket-reply
+├ ƒ /v2/api/tickets/store-ticket
+├ ƒ /v2/api/tickets/support-ticket/track/[number]
+├ ƒ /v2/api/tickets/track-ticket
+├ ƒ /v2/api/tickets/verify-otp
+├ ƒ /v2/api/user_activity
+├ ƒ /v2/api/user_activity/count
+├ ƒ /v2/api/user_activity/server-side
+├ ƒ /v2/api/user_activity/user_id/[user_id]
+├ ƒ /v2/api/users/[id]/status
+├ ƒ /v2/api/users/all
+├ ƒ /v2/api/users/all_users
+├ ƒ /v2/api/users/change-password
+├ ƒ /v2/api/users/cities
+├ ƒ /v2/api/users/count
+├ ƒ /v2/api/users/countries
+├ ƒ /v2/api/users/forgot-password
+├ ƒ /v2/api/users/impersonate-login
+├ ƒ /v2/api/users/insert-from-company
+├ ƒ /v2/api/users/login
+├ ƒ /v2/api/users/product-category
+├ ƒ /v2/api/users/product-category/[userId]
+├ ƒ /v2/api/users/profile
+├ ƒ /v2/api/users/register
+├ ƒ /v2/api/users/resend-otp
+├ ƒ /v2/api/users/reset-password
+├ ƒ /v2/api/users/send-login-otp
+├ ƒ /v2/api/users/send-otp
+├ ƒ /v2/api/users/server-side
+├ ƒ /v2/api/users/states
+├ ƒ /v2/api/users/update-profile
+├ ƒ /v2/api/users/verify-forgot-otp
+├ ƒ /v2/api/users/verify-login-otp
+├ ƒ /v2/api/users/verify-otp
+└ ƒ /v2/upload/testimonials/[filename]
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

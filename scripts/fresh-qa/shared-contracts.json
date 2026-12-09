@@ -1,0 +1,984 @@
+[
+  {
+    "key": "DELETE /admin/api/local/email-templates/[id]",
+    "url": "/admin/api/local/email-templates/[id]",
+    "method": "DELETE",
+    "file": "src/app/admin/api/local/email-templates/[id]/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "email-templates",
+    "op": "delete"
+  },
+  {
+    "key": "DELETE /admin/api/local/newsletter-circulars/[id]",
+    "url": "/admin/api/local/newsletter-circulars/[id]",
+    "method": "DELETE",
+    "file": "src/app/admin/api/local/newsletter-circulars/[id]/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "newsletter-circulars",
+    "op": "delete"
+  },
+  {
+    "key": "DELETE /admin/api/local/newsletter-circulars/[id]/images/[imageId]",
+    "url": "/admin/api/local/newsletter-circulars/[id]/images/[imageId]",
+    "method": "DELETE",
+    "file": "src/app/admin/api/local/newsletter-circulars/[id]/images/[imageId]/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "newsletter-circulars",
+    "op": "delete"
+  },
+  {
+    "key": "DELETE /admin/api/local/registrations/[id]",
+    "url": "/admin/api/local/registrations/[id]",
+    "method": "DELETE",
+    "file": "src/app/admin/api/local/registrations/[id]/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "registrations",
+    "op": "delete"
+  },
+  {
+    "key": "DELETE /admin/api/local/registrations/delete-selected",
+    "url": "/admin/api/local/registrations/delete-selected",
+    "method": "DELETE",
+    "file": "src/app/admin/api/local/registrations/delete-selected/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "registrations",
+    "op": "deleteSelected"
+  },
+  {
+    "key": "GET /admin/api/local/buyer-enquiries",
+    "url": "/admin/api/local/buyer-enquiries",
+    "method": "GET",
+    "file": "src/app/admin/api/local/buyer-enquiries/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "buyer-enquiries",
+    "op": "list"
+  },
+  {
+    "key": "GET /admin/api/local/buyer-enquiries/[id]",
+    "url": "/admin/api/local/buyer-enquiries/[id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/buyer-enquiries/[id]/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "buyer-enquiries",
+    "op": "detail"
+  },
+  {
+    "key": "GET /admin/api/local/buyer-enquiries/count",
+    "url": "/admin/api/local/buyer-enquiries/count",
+    "method": "GET",
+    "file": "src/app/admin/api/local/buyer-enquiries/count/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "buyer-enquiries",
+    "op": "count"
+  },
+  {
+    "key": "GET /admin/api/local/buyer-enquiries/filtered",
+    "url": "/admin/api/local/buyer-enquiries/filtered",
+    "method": "GET",
+    "file": "src/app/admin/api/local/buyer-enquiries/filtered/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "buyer-enquiries",
+    "op": "filtered"
+  },
+  {
+    "key": "GET /admin/api/local/buyer-enquiries/server-side",
+    "url": "/admin/api/local/buyer-enquiries/server-side",
+    "method": "GET",
+    "file": "src/app/admin/api/local/buyer-enquiries/server-side/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "buyer-enquiries",
+    "op": "serverSide"
+  },
+  {
+    "key": "GET /admin/api/local/buyer-enquiries/summary",
+    "url": "/admin/api/local/buyer-enquiries/summary",
+    "method": "GET",
+    "file": "src/app/admin/api/local/buyer-enquiries/summary/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "buyer-enquiries",
+    "op": "summary"
+  },
+  {
+    "key": "GET /admin/api/local/buyers",
+    "url": "/admin/api/local/buyers",
+    "method": "GET",
+    "file": "src/app/admin/api/local/buyers/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "buyers",
+    "op": "list"
+  },
+  {
+    "key": "GET /admin/api/local/buyers/[id]",
+    "url": "/admin/api/local/buyers/[id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/buyers/[id]/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "buyers",
+    "op": "detail"
+  },
+  {
+    "key": "GET /admin/api/local/buyers/count",
+    "url": "/admin/api/local/buyers/count",
+    "method": "GET",
+    "file": "src/app/admin/api/local/buyers/count/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "buyers",
+    "op": "count"
+  },
+  {
+    "key": "GET /admin/api/local/buyers/filtered",
+    "url": "/admin/api/local/buyers/filtered",
+    "method": "GET",
+    "file": "src/app/admin/api/local/buyers/filtered/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "buyers",
+    "op": "filtered"
+  },
+  {
+    "key": "GET /admin/api/local/buyers/server-side",
+    "url": "/admin/api/local/buyers/server-side",
+    "method": "GET",
+    "file": "src/app/admin/api/local/buyers/server-side/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "buyers",
+    "op": "serverSide"
+  },
+  {
+    "key": "GET /admin/api/local/buyers/summary",
+    "url": "/admin/api/local/buyers/summary",
+    "method": "GET",
+    "file": "src/app/admin/api/local/buyers/summary/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "buyers",
+    "op": "summary"
+  },
+  {
+    "key": "GET /admin/api/local/companies",
+    "url": "/admin/api/local/companies",
+    "method": "GET",
+    "file": "src/app/admin/api/local/companies/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "companies",
+    "op": "list"
+  },
+  {
+    "key": "GET /admin/api/local/companies/[id]",
+    "url": "/admin/api/local/companies/[id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/companies/[id]/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "companies",
+    "op": "detail"
+  },
+  {
+    "key": "GET /admin/api/local/companies/count",
+    "url": "/admin/api/local/companies/count",
+    "method": "GET",
+    "file": "src/app/admin/api/local/companies/count/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "companies",
+    "op": "count"
+  },
+  {
+    "key": "GET /admin/api/local/companies/filtered",
+    "url": "/admin/api/local/companies/filtered",
+    "method": "GET",
+    "file": "src/app/admin/api/local/companies/filtered/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "companies",
+    "op": "filtered"
+  },
+  {
+    "key": "GET /admin/api/local/companies/server-side",
+    "url": "/admin/api/local/companies/server-side",
+    "method": "GET",
+    "file": "src/app/admin/api/local/companies/server-side/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "companies",
+    "op": "serverSide"
+  },
+  {
+    "key": "GET /admin/api/local/companies/summary",
+    "url": "/admin/api/local/companies/summary",
+    "method": "GET",
+    "file": "src/app/admin/api/local/companies/summary/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "companies",
+    "op": "summary"
+  },
+  {
+    "key": "GET /admin/api/local/email-templates",
+    "url": "/admin/api/local/email-templates",
+    "method": "GET",
+    "file": "src/app/admin/api/local/email-templates/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "email-templates",
+    "op": "list"
+  },
+  {
+    "key": "GET /admin/api/local/email-templates/[id]",
+    "url": "/admin/api/local/email-templates/[id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/email-templates/[id]/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "email-templates",
+    "op": "detail"
+  },
+  {
+    "key": "GET /admin/api/local/email-templates/count",
+    "url": "/admin/api/local/email-templates/count",
+    "method": "GET",
+    "file": "src/app/admin/api/local/email-templates/count/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "email-templates",
+    "op": "count"
+  },
+  {
+    "key": "GET /admin/api/local/email-templates/server-side",
+    "url": "/admin/api/local/email-templates/server-side",
+    "method": "GET",
+    "file": "src/app/admin/api/local/email-templates/server-side/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "email-templates",
+    "op": "serverSide"
+  },
+  {
+    "key": "GET /admin/api/local/enquiries",
+    "url": "/admin/api/local/enquiries",
+    "method": "GET",
+    "file": "src/app/admin/api/local/enquiries/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "enquiries",
+    "op": "list"
+  },
+  {
+    "key": "GET /admin/api/local/enquiries/[id]",
+    "url": "/admin/api/local/enquiries/[id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/enquiries/[id]/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "enquiries",
+    "op": "detail"
+  },
+  {
+    "key": "GET /admin/api/local/enquiries/count",
+    "url": "/admin/api/local/enquiries/count",
+    "method": "GET",
+    "file": "src/app/admin/api/local/enquiries/count/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "enquiries",
+    "op": "count"
+  },
+  {
+    "key": "GET /admin/api/local/enquiries/filtered",
+    "url": "/admin/api/local/enquiries/filtered",
+    "method": "GET",
+    "file": "src/app/admin/api/local/enquiries/filtered/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "enquiries",
+    "op": "filtered"
+  },
+  {
+    "key": "GET /admin/api/local/enquiries/server-side",
+    "url": "/admin/api/local/enquiries/server-side",
+    "method": "GET",
+    "file": "src/app/admin/api/local/enquiries/server-side/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "enquiries",
+    "op": "serverSide"
+  },
+  {
+    "key": "GET /admin/api/local/enquiries/summary",
+    "url": "/admin/api/local/enquiries/summary",
+    "method": "GET",
+    "file": "src/app/admin/api/local/enquiries/summary/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "enquiries",
+    "op": "summary"
+  },
+  {
+    "key": "GET /admin/api/local/faqs/categories/server-side",
+    "url": "/admin/api/local/faqs/categories/server-side",
+    "method": "GET",
+    "file": "src/app/admin/api/local/faqs/categories/server-side/route.ts",
+    "fn": "bulk115AdminServer",
+    "kind": "faq-categories",
+    "op": "server"
+  },
+  {
+    "key": "GET /admin/api/local/faqs/count",
+    "url": "/admin/api/local/faqs/count",
+    "method": "GET",
+    "file": "src/app/admin/api/local/faqs/count/route.ts",
+    "fn": "bulk115AdminServer",
+    "kind": "faqs",
+    "op": "count"
+  },
+  {
+    "key": "GET /admin/api/local/faqs/server-side",
+    "url": "/admin/api/local/faqs/server-side",
+    "method": "GET",
+    "file": "src/app/admin/api/local/faqs/server-side/route.ts",
+    "fn": "bulk115AdminServer",
+    "kind": "faqs",
+    "op": "server"
+  },
+  {
+    "key": "GET /admin/api/local/front-menu/server-side",
+    "url": "/admin/api/local/front-menu/server-side",
+    "method": "GET",
+    "file": "src/app/admin/api/local/front-menu/server-side/route.ts",
+    "fn": "bulk115AdminServer",
+    "kind": "front-menu",
+    "op": "server"
+  },
+  {
+    "key": "GET /admin/api/local/interest-categories/server-side",
+    "url": "/admin/api/local/interest-categories/server-side",
+    "method": "GET",
+    "file": "src/app/admin/api/local/interest-categories/server-side/route.ts",
+    "fn": "bulk115AdminServer",
+    "kind": "interest-categories",
+    "op": "server"
+  },
+  {
+    "key": "GET /admin/api/local/item-categories/by-category-subcategory-all/[category_id]/[subcategory_id]",
+    "url": "/admin/api/local/item-categories/by-category-subcategory-all/[category_id]/[subcategory_id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/item-categories/by-category-subcategory-all/[category_id]/[subcategory_id]/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "item-categories",
+    "op": "all",
+    "parents": 2
+  },
+  {
+    "key": "GET /admin/api/local/item-categories/by-category-subcategory/[category_id]/[subcategory_id]",
+    "url": "/admin/api/local/item-categories/by-category-subcategory/[category_id]/[subcategory_id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/item-categories/by-category-subcategory/[category_id]/[subcategory_id]/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "item-categories",
+    "op": "active",
+    "parents": 2
+  },
+  {
+    "key": "GET /admin/api/local/item-categories/getitem",
+    "url": "/admin/api/local/item-categories/getitem",
+    "method": "GET",
+    "file": "src/app/admin/api/local/item-categories/getitem/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "item-categories",
+    "op": "all",
+    "parents": 0
+  },
+  {
+    "key": "GET /admin/api/local/item-categories/getitemtype/[category_id]",
+    "url": "/admin/api/local/item-categories/getitemtype/[category_id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/item-categories/getitemtype/[category_id]/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "item-categories",
+    "op": "active",
+    "parents": 1
+  },
+  {
+    "key": "GET /admin/api/local/item-categories/product-bar-graph",
+    "url": "/admin/api/local/item-categories/product-bar-graph",
+    "method": "GET",
+    "file": "src/app/admin/api/local/item-categories/product-bar-graph/route.ts",
+    "fn": "bulk115AdminChart",
+    "kind": "item-categories",
+    "op": "product"
+  },
+  {
+    "key": "GET /admin/api/local/item-categories/sourcing-interest-bar-graph",
+    "url": "/admin/api/local/item-categories/sourcing-interest-bar-graph",
+    "method": "GET",
+    "file": "src/app/admin/api/local/item-categories/sourcing-interest-bar-graph/route.ts",
+    "fn": "bulk115AdminChart",
+    "kind": "item-categories",
+    "op": "sourcing"
+  },
+  {
+    "key": "GET /admin/api/local/item-subcategories/by-category-subcategory-itemcategory-all/[category_id]/[subcategory_id]/[item_category_id]",
+    "url": "/admin/api/local/item-subcategories/by-category-subcategory-itemcategory-all/[category_id]/[subcategory_id]/[item_category_id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/item-subcategories/by-category-subcategory-itemcategory-all/[category_id]/[subcategory_id]/[item_category_id]/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "item-subcategories",
+    "op": "all",
+    "parents": 3
+  },
+  {
+    "key": "GET /admin/api/local/item-subcategories/by-category-subcategory-itemcategory/[category_id]/[subcategory_id]/[item_category_id]",
+    "url": "/admin/api/local/item-subcategories/by-category-subcategory-itemcategory/[category_id]/[subcategory_id]/[item_category_id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/item-subcategories/by-category-subcategory-itemcategory/[category_id]/[subcategory_id]/[item_category_id]/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "item-subcategories",
+    "op": "active",
+    "parents": 3
+  },
+  {
+    "key": "GET /admin/api/local/item-subcategories/product-bar-graph",
+    "url": "/admin/api/local/item-subcategories/product-bar-graph",
+    "method": "GET",
+    "file": "src/app/admin/api/local/item-subcategories/product-bar-graph/route.ts",
+    "fn": "bulk115AdminChart",
+    "kind": "item-subcategories",
+    "op": "product"
+  },
+  {
+    "key": "GET /admin/api/local/item-subcategories/sourcing-interest-bar-graph",
+    "url": "/admin/api/local/item-subcategories/sourcing-interest-bar-graph",
+    "method": "GET",
+    "file": "src/app/admin/api/local/item-subcategories/sourcing-interest-bar-graph/route.ts",
+    "fn": "bulk115AdminChart",
+    "kind": "item-subcategories",
+    "op": "sourcing"
+  },
+  {
+    "key": "GET /admin/api/local/items/by-category-subcategory-itemcategory-itemsubcategory-all/[...ids]",
+    "url": "/admin/api/local/items/by-category-subcategory-itemcategory-itemsubcategory-all/[...ids]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/items/by-category-subcategory-itemcategory-itemsubcategory-all/[...ids]/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "items",
+    "op": "all",
+    "parents": 4
+  },
+  {
+    "key": "GET /admin/api/local/items/by-category-subcategory-itemcategory-itemsubcategory/[category_id]/[subcategory_id]/[item_category_id]/[item_sub_category_id]",
+    "url": "/admin/api/local/items/by-category-subcategory-itemcategory-itemsubcategory/[category_id]/[subcategory_id]/[item_category_id]/[item_sub_category_id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/items/by-category-subcategory-itemcategory-itemsubcategory/[category_id]/[subcategory_id]/[item_category_id]/[item_sub_category_id]/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "items",
+    "op": "active",
+    "parents": 4
+  },
+  {
+    "key": "GET /admin/api/local/items/product-bar-graph",
+    "url": "/admin/api/local/items/product-bar-graph",
+    "method": "GET",
+    "file": "src/app/admin/api/local/items/product-bar-graph/route.ts",
+    "fn": "bulk115AdminChart",
+    "kind": "items",
+    "op": "product"
+  },
+  {
+    "key": "GET /admin/api/local/knowledge-center/server-side",
+    "url": "/admin/api/local/knowledge-center/server-side",
+    "method": "GET",
+    "file": "src/app/admin/api/local/knowledge-center/server-side/route.ts",
+    "fn": "bulk115AdminServer",
+    "kind": "knowledge-center",
+    "op": "server"
+  },
+  {
+    "key": "GET /admin/api/local/newsletter-circulars",
+    "url": "/admin/api/local/newsletter-circulars",
+    "method": "GET",
+    "file": "src/app/admin/api/local/newsletter-circulars/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "newsletter-circulars",
+    "op": "list"
+  },
+  {
+    "key": "GET /admin/api/local/newsletter-circulars/[id]",
+    "url": "/admin/api/local/newsletter-circulars/[id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/newsletter-circulars/[id]/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "newsletter-circulars",
+    "op": "detail"
+  },
+  {
+    "key": "GET /admin/api/local/newsletter-circulars/count",
+    "url": "/admin/api/local/newsletter-circulars/count",
+    "method": "GET",
+    "file": "src/app/admin/api/local/newsletter-circulars/count/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "newsletter-circulars",
+    "op": "count"
+  },
+  {
+    "key": "GET /admin/api/local/newsletter-circulars/server-side",
+    "url": "/admin/api/local/newsletter-circulars/server-side",
+    "method": "GET",
+    "file": "src/app/admin/api/local/newsletter-circulars/server-side/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "newsletter-circulars",
+    "op": "serverSide"
+  },
+  {
+    "key": "GET /admin/api/local/newsletter-circulars/user_type",
+    "url": "/admin/api/local/newsletter-circulars/user_type",
+    "method": "GET",
+    "file": "src/app/admin/api/local/newsletter-circulars/user_type/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "newsletter-circulars",
+    "op": "userTypes"
+  },
+  {
+    "key": "GET /admin/api/local/product-categories/category-item",
+    "url": "/admin/api/local/product-categories/category-item",
+    "method": "GET",
+    "file": "src/app/admin/api/local/product-categories/category-item/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "item-categories",
+    "op": "active",
+    "parents": 0
+  },
+  {
+    "key": "GET /admin/api/local/product-categories/item-category",
+    "url": "/admin/api/local/product-categories/item-category",
+    "method": "GET",
+    "file": "src/app/admin/api/local/product-categories/item-category/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "item-categories",
+    "op": "all",
+    "parents": 0
+  },
+  {
+    "key": "GET /admin/api/local/product-categories/items",
+    "url": "/admin/api/local/product-categories/items",
+    "method": "GET",
+    "file": "src/app/admin/api/local/product-categories/items/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "items",
+    "op": "all",
+    "parents": 0
+  },
+  {
+    "key": "GET /admin/api/local/product-categories/product-bar-graph",
+    "url": "/admin/api/local/product-categories/product-bar-graph",
+    "method": "GET",
+    "file": "src/app/admin/api/local/product-categories/product-bar-graph/route.ts",
+    "fn": "bulk115AdminChart",
+    "kind": "product-categories",
+    "op": "product"
+  },
+  {
+    "key": "GET /admin/api/local/product-categories/product-categories",
+    "url": "/admin/api/local/product-categories/product-categories",
+    "method": "GET",
+    "file": "src/app/admin/api/local/product-categories/product-categories/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "product-categories",
+    "op": "active",
+    "parents": 0
+  },
+  {
+    "key": "GET /admin/api/local/product-categories/seller-bar-graph",
+    "url": "/admin/api/local/product-categories/seller-bar-graph",
+    "method": "GET",
+    "file": "src/app/admin/api/local/product-categories/seller-bar-graph/route.ts",
+    "fn": "bulk115AdminChart",
+    "kind": "product-categories",
+    "op": "seller"
+  },
+  {
+    "key": "GET /admin/api/local/product-categories/sub-category-item",
+    "url": "/admin/api/local/product-categories/sub-category-item",
+    "method": "GET",
+    "file": "src/app/admin/api/local/product-categories/sub-category-item/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "item-subcategories",
+    "op": "active",
+    "parents": 0
+  },
+  {
+    "key": "GET /admin/api/local/product-categories/sub-items",
+    "url": "/admin/api/local/product-categories/sub-items",
+    "method": "GET",
+    "file": "src/app/admin/api/local/product-categories/sub-items/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "item-subcategories",
+    "op": "all",
+    "parents": 0
+  },
+  {
+    "key": "GET /admin/api/local/product-keywords/all",
+    "url": "/admin/api/local/product-keywords/all",
+    "method": "GET",
+    "file": "src/app/admin/api/local/product-keywords/all/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "product-keywords",
+    "op": "all",
+    "parents": 0
+  },
+  {
+    "key": "GET /admin/api/local/product-keywords/by-category-subcategory-itemcategory-all/[category_id]/[subcategory_id]/[item_category_id]",
+    "url": "/admin/api/local/product-keywords/by-category-subcategory-itemcategory-all/[category_id]/[subcategory_id]/[item_category_id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/product-keywords/by-category-subcategory-itemcategory-all/[category_id]/[subcategory_id]/[item_category_id]/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "item-subcategories",
+    "op": "all",
+    "parents": 3
+  },
+  {
+    "key": "GET /admin/api/local/product-keywords/by-category-subcategory-itemcategory/[category_id]/[subcategory_id]/[item_category_id]",
+    "url": "/admin/api/local/product-keywords/by-category-subcategory-itemcategory/[category_id]/[subcategory_id]/[item_category_id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/product-keywords/by-category-subcategory-itemcategory/[category_id]/[subcategory_id]/[item_category_id]/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "item-subcategories",
+    "op": "active",
+    "parents": 3
+  },
+  {
+    "key": "GET /admin/api/local/product-keywords/by-subcategory/[id]",
+    "url": "/admin/api/local/product-keywords/by-subcategory/[id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/product-keywords/by-subcategory/[id]/route.ts",
+    "fn": "bulk115KeywordsForSubcategory",
+    "kind": "product-keywords",
+    "op": "keyword"
+  },
+  {
+    "key": "GET /admin/api/local/product-keywords/product-bar-graph",
+    "url": "/admin/api/local/product-keywords/product-bar-graph",
+    "method": "GET",
+    "file": "src/app/admin/api/local/product-keywords/product-bar-graph/route.ts",
+    "fn": "bulk115AdminChart",
+    "kind": "item-subcategories",
+    "op": "product"
+  },
+  {
+    "key": "GET /admin/api/local/product-keywords/sourcing-interest-bar-graph",
+    "url": "/admin/api/local/product-keywords/sourcing-interest-bar-graph",
+    "method": "GET",
+    "file": "src/app/admin/api/local/product-keywords/sourcing-interest-bar-graph/route.ts",
+    "fn": "bulk115AdminChart",
+    "kind": "item-subcategories",
+    "op": "sourcing"
+  },
+  {
+    "key": "GET /admin/api/local/product-subcategories/category-all/[category]",
+    "url": "/admin/api/local/product-subcategories/category-all/[category]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/product-subcategories/category-all/[category]/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "product-subcategories",
+    "op": "all",
+    "parents": 1
+  },
+  {
+    "key": "GET /admin/api/local/product-subcategories/category/[category]",
+    "url": "/admin/api/local/product-subcategories/category/[category]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/product-subcategories/category/[category]/route.ts",
+    "fn": "bulk115AdminList",
+    "kind": "product-subcategories",
+    "op": "active",
+    "parents": 1
+  },
+  {
+    "key": "GET /admin/api/local/product-subcategories/product-bar-graph",
+    "url": "/admin/api/local/product-subcategories/product-bar-graph",
+    "method": "GET",
+    "file": "src/app/admin/api/local/product-subcategories/product-bar-graph/route.ts",
+    "fn": "bulk115AdminChart",
+    "kind": "product-subcategories",
+    "op": "product"
+  },
+  {
+    "key": "GET /admin/api/local/product-subcategories/seller-bar-graph",
+    "url": "/admin/api/local/product-subcategories/seller-bar-graph",
+    "method": "GET",
+    "file": "src/app/admin/api/local/product-subcategories/seller-bar-graph/route.ts",
+    "fn": "bulk115AdminChart",
+    "kind": "product-subcategories",
+    "op": "seller"
+  },
+  {
+    "key": "GET /admin/api/local/registrations",
+    "url": "/admin/api/local/registrations",
+    "method": "GET",
+    "file": "src/app/admin/api/local/registrations/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "registrations",
+    "op": "list"
+  },
+  {
+    "key": "GET /admin/api/local/registrations/[id]",
+    "url": "/admin/api/local/registrations/[id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/registrations/[id]/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "registrations",
+    "op": "detail"
+  },
+  {
+    "key": "GET /admin/api/local/registrations/count",
+    "url": "/admin/api/local/registrations/count",
+    "method": "GET",
+    "file": "src/app/admin/api/local/registrations/count/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "registrations",
+    "op": "count"
+  },
+  {
+    "key": "GET /admin/api/local/registrations/server-side",
+    "url": "/admin/api/local/registrations/server-side",
+    "method": "GET",
+    "file": "src/app/admin/api/local/registrations/server-side/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "registrations",
+    "op": "serverSide"
+  },
+  {
+    "key": "GET /admin/api/local/sellers",
+    "url": "/admin/api/local/sellers",
+    "method": "GET",
+    "file": "src/app/admin/api/local/sellers/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "sellers",
+    "op": "list"
+  },
+  {
+    "key": "GET /admin/api/local/sellers/[id]",
+    "url": "/admin/api/local/sellers/[id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/sellers/[id]/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "sellers",
+    "op": "detail"
+  },
+  {
+    "key": "GET /admin/api/local/sellers/count",
+    "url": "/admin/api/local/sellers/count",
+    "method": "GET",
+    "file": "src/app/admin/api/local/sellers/count/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "sellers",
+    "op": "count"
+  },
+  {
+    "key": "GET /admin/api/local/sellers/filtered",
+    "url": "/admin/api/local/sellers/filtered",
+    "method": "GET",
+    "file": "src/app/admin/api/local/sellers/filtered/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "sellers",
+    "op": "filtered"
+  },
+  {
+    "key": "GET /admin/api/local/sellers/server-side",
+    "url": "/admin/api/local/sellers/server-side",
+    "method": "GET",
+    "file": "src/app/admin/api/local/sellers/server-side/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "sellers",
+    "op": "serverSide"
+  },
+  {
+    "key": "GET /admin/api/local/sellers/summary",
+    "url": "/admin/api/local/sellers/summary",
+    "method": "GET",
+    "file": "src/app/admin/api/local/sellers/summary/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "sellers",
+    "op": "summary"
+  },
+  {
+    "key": "GET /admin/api/local/seo-pages/server-side",
+    "url": "/admin/api/local/seo-pages/server-side",
+    "method": "GET",
+    "file": "src/app/admin/api/local/seo-pages/server-side/route.ts",
+    "fn": "bulk115AdminServer",
+    "kind": "seo-pages",
+    "op": "server"
+  },
+  {
+    "key": "GET /admin/api/local/testimonials/server-side",
+    "url": "/admin/api/local/testimonials/server-side",
+    "method": "GET",
+    "file": "src/app/admin/api/local/testimonials/server-side/route.ts",
+    "fn": "bulk115AdminServer",
+    "kind": "testimonials",
+    "op": "server"
+  },
+  {
+    "key": "GET /admin/api/local/ticket-categories/server-side",
+    "url": "/admin/api/local/ticket-categories/server-side",
+    "method": "GET",
+    "file": "src/app/admin/api/local/ticket-categories/server-side/route.ts",
+    "fn": "bulk115AdminServer",
+    "kind": "ticket-categories",
+    "op": "server"
+  },
+  {
+    "key": "GET /admin/api/local/tickets",
+    "url": "/admin/api/local/tickets",
+    "method": "GET",
+    "file": "src/app/admin/api/local/tickets/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "tickets",
+    "op": "list"
+  },
+  {
+    "key": "GET /admin/api/local/tickets/[id]",
+    "url": "/admin/api/local/tickets/[id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/tickets/[id]/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "tickets",
+    "op": "detail"
+  },
+  {
+    "key": "GET /admin/api/local/tickets/count",
+    "url": "/admin/api/local/tickets/count",
+    "method": "GET",
+    "file": "src/app/admin/api/local/tickets/count/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "tickets",
+    "op": "count"
+  },
+  {
+    "key": "GET /admin/api/local/tickets/filtered",
+    "url": "/admin/api/local/tickets/filtered",
+    "method": "GET",
+    "file": "src/app/admin/api/local/tickets/filtered/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "tickets",
+    "op": "filtered"
+  },
+  {
+    "key": "GET /admin/api/local/tickets/server-side",
+    "url": "/admin/api/local/tickets/server-side",
+    "method": "GET",
+    "file": "src/app/admin/api/local/tickets/server-side/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "tickets",
+    "op": "serverSide"
+  },
+  {
+    "key": "GET /admin/api/local/tickets/summary",
+    "url": "/admin/api/local/tickets/summary",
+    "method": "GET",
+    "file": "src/app/admin/api/local/tickets/summary/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "tickets",
+    "op": "summary"
+  },
+  {
+    "key": "GET /admin/api/local/users",
+    "url": "/admin/api/local/users",
+    "method": "GET",
+    "file": "src/app/admin/api/local/users/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "users",
+    "op": "list"
+  },
+  {
+    "key": "GET /admin/api/local/users/[id]",
+    "url": "/admin/api/local/users/[id]",
+    "method": "GET",
+    "file": "src/app/admin/api/local/users/[id]/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "users",
+    "op": "detail"
+  },
+  {
+    "key": "GET /admin/api/local/users/count",
+    "url": "/admin/api/local/users/count",
+    "method": "GET",
+    "file": "src/app/admin/api/local/users/count/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "users",
+    "op": "count"
+  },
+  {
+    "key": "GET /admin/api/local/users/filtered",
+    "url": "/admin/api/local/users/filtered",
+    "method": "GET",
+    "file": "src/app/admin/api/local/users/filtered/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "users",
+    "op": "filtered"
+  },
+  {
+    "key": "GET /admin/api/local/users/server-side",
+    "url": "/admin/api/local/users/server-side",
+    "method": "GET",
+    "file": "src/app/admin/api/local/users/server-side/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "users",
+    "op": "serverSide"
+  },
+  {
+    "key": "GET /admin/api/local/users/summary",
+    "url": "/admin/api/local/users/summary",
+    "method": "GET",
+    "file": "src/app/admin/api/local/users/summary/route.ts",
+    "fn": "bulk109Handle",
+    "kind": "users",
+    "op": "summary"
+  },
+  {
+    "key": "PATCH /admin/api/local/registrations/[id]/delete-status",
+    "url": "/admin/api/local/registrations/[id]/delete-status",
+    "method": "PATCH",
+    "file": "src/app/admin/api/local/registrations/[id]/delete-status/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "registrations",
+    "op": "deleteStatus"
+  },
+  {
+    "key": "POST /admin/api/local/email-templates",
+    "url": "/admin/api/local/email-templates",
+    "method": "POST",
+    "file": "src/app/admin/api/local/email-templates/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "email-templates",
+    "op": "create"
+  },
+  {
+    "key": "POST /admin/api/local/email-templates/clone",
+    "url": "/admin/api/local/email-templates/clone",
+    "method": "POST",
+    "file": "src/app/admin/api/local/email-templates/clone/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "email-templates",
+    "op": "clone"
+  },
+  {
+    "key": "POST /admin/api/local/newsletter-circulars",
+    "url": "/admin/api/local/newsletter-circulars",
+    "method": "POST",
+    "file": "src/app/admin/api/local/newsletter-circulars/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "newsletter-circulars",
+    "op": "create"
+  },
+  {
+    "key": "POST /admin/api/local/newsletter-circulars/[id]/images",
+    "url": "/admin/api/local/newsletter-circulars/[id]/images",
+    "method": "POST",
+    "file": "src/app/admin/api/local/newsletter-circulars/[id]/images/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "newsletter-circulars",
+    "op": "create"
+  },
+  {
+    "key": "PUT /admin/api/local/email-templates/[id]",
+    "url": "/admin/api/local/email-templates/[id]",
+    "method": "PUT",
+    "file": "src/app/admin/api/local/email-templates/[id]/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "email-templates",
+    "op": "update"
+  },
+  {
+    "key": "PUT /admin/api/local/newsletter-circulars/[id]",
+    "url": "/admin/api/local/newsletter-circulars/[id]",
+    "method": "PUT",
+    "file": "src/app/admin/api/local/newsletter-circulars/[id]/route.ts",
+    "fn": "bulk108ContentHandle",
+    "kind": "newsletter-circulars",
+    "op": "update"
+  }
+]

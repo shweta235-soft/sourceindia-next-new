@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { adminBulk260Mutation } from "@/lib/adminBulk260Actions";
+import { updateAdminStatus } from "@/lib/adminBulk262Status";
+import AdminStatusToast from "./AdminStatusToast";
 import { assetUrl } from "@/lib/asset";
 import { getAdminEnquiryData, leadDate, leadText, type LeadDetailResult, type LeadRecord, type OpenEnquiryDetailResult } from "@/lib/adminEnquiries";
 import styles from "./catalog-master.module.css";
@@ -116,6 +119,23 @@ function LeadDetail({ id, from }: { id: string; from?: string }) {
     return () => controller.abort();
   }, [id]);
 
+  const [busy, setBusy] = useState(false);
+  const [writeError, setWriteError] = useState("");
+  const [writeSuccess, setWriteSuccess] = useState("");
+  async function action(type: "Approve" | "Delete") {
+    const row = state?.id === id ? state.data?.record : undefined;
+    const numericID = leadText(row?.id);
+    if (!/^\d+$/.test(numericID)) { setWriteError("Enquiry ID unavailable."); return; }
+    if (!window.confirm(`${type} enquiry ${id}?`)) return;
+    setBusy(true); setWriteError(""); setWriteSuccess("");
+    try {
+      if (type === "Approve") await updateAdminStatus("enquiries", numericID, "is_approve", 1);
+      else await adminBulk260Mutation(`/v2/api/enquiries/${encodeURIComponent(numericID)}/delete_status`, "PATCH", { is_delete: 1 });
+      const refreshed = await getAdminEnquiryData<LeadDetailResult>(new URLSearchParams({ action: "detail", number: id }));
+      setState({ id, data: refreshed }); setWriteSuccess(`${type} completed.`);
+    } catch (e) { setWriteError(e instanceof Error ? e.message : `${type} failed.`); }
+    finally { setBusy(false); }
+  }
   const current = state?.id === id ? state : undefined;
   const back = from && Object.hasOwn(leadLists, from) ? leadLists[from] : leadLists.pending;
   if (!current?.data) return <div className={styles.master}>
@@ -155,12 +175,15 @@ function LeadDetail({ id, from }: { id: string; from?: string }) {
         </div>
       </div>
       {pending && <div className="d-flex gap-2 flex-wrap">
-        <button type="button" className="btn btn-success" disabled>Approve</button>
-        <button type="button" className="btn btn-danger" disabled>Delete</button>
+        <button type="button" className="btn btn-success" disabled={busy} onClick={() => void action("Approve")}>Approve</button>
+        <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void action("Delete")}>Delete</button>
         {previous && <Link className="btn btn-secondary" href={detailHref(previous)}><i className="bx bx-left-arrow-alt" />Previous</Link>}
         {next && <Link className="btn btn-secondary" href={detailHref(next)}>Next<i className="bx bx-right-arrow-alt" /></Link>}
       </div>}
     </div></div>
+    {writeError && <p role="alert" className="text-danger">{writeError}</p>}
+    <AdminStatusToast success={writeSuccess} error={writeError} />
+    {writeSuccess && <p role="status" className="text-success">{writeSuccess}</p>}
     <div className="row gy-3">
       <div className="col-md-4"><div className="card"><div className="card-body">
         <h6 className="mb-3 fw-semibold">Lead Information</h6>

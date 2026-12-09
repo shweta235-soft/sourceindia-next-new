@@ -1,0 +1,100 @@
+# BULK233 Admin browser page-load audit
+
+Browser STARTED; pages=89 visited=89 PASS=0 FAIL=1 REVIEW=88; blocked requests=0
+
+- REVIEW `/admin` (src/app/admin/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/activity` (src/app/admin/(protected)/activity/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/activity-remove-list` (src/app/admin/(protected)/activity-remove-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/add_buyer` (src/app/admin/(protected)/add_buyer/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/add_email` (src/app/admin/(protected)/add_email/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/add_email_circular` (src/app/admin/(protected)/add_email_circular/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/add_product` (src/app/admin/(protected)/add_product/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/add_seller` (src/app/admin/(protected)/add_seller/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/application-remove-list` (src/app/admin/(protected)/application-remove-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/applications` (src/app/admin/(protected)/applications/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/approve_leads` (src/app/admin/(protected)/approve_leads/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/approve-product-list` (src/app/admin/(protected)/approve-product-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/buyer-enquiries` (src/app/admin/(protected)/buyer-enquiries/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/buyers` (src/app/admin/(protected)/buyers/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/category_conflict_logs` (src/app/admin/(protected)/category_conflict_logs/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/category-remove-list` (src/app/admin/(protected)/category-remove-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/contact-remove-list` (src/app/admin/(protected)/contact-remove-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/contacts-list` (src/app/admin/(protected)/contacts-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/core_activity` (src/app/admin/(protected)/core_activity/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/coreactivity-remove-list` (src/app/admin/(protected)/coreactivity-remove-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/dashboard` (src/app/admin/(protected)/dashboard/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/deleted_buyers` (src/app/admin/(protected)/deleted_buyers/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/deleted_sellers` (src/app/admin/(protected)/deleted_sellers/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/email_circular` (src/app/admin/(protected)/email_circular/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/emails-list` (src/app/admin/(protected)/emails-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/enquiries-list` (src/app/admin/(protected)/enquiries-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/enquiry-remove-list` (src/app/admin/(protected)/enquiry-remove-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/faq_categories` (src/app/admin/(protected)/faq_categories/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/faq-remove-list` (src/app/admin/(protected)/faq-remove-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/faqs` (src/app/admin/(protected)/faqs/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/front_menu` (src/app/admin/(protected)/front_menu/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/home_banners` (src/app/admin/(protected)/home_banners/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/home_settings` (src/app/admin/(protected)/home_settings/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/homebanner-remove-list` (src/app/admin/(protected)/homebanner-remove-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/inactive_buyers` (src/app/admin/(protected)/inactive_buyers/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/inactive_sellers` (src/app/admin/(protected)/inactive_sellers/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/interest_categories` (src/app/admin/(protected)/interest_categories/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/item_category` (src/app/admin/(protected)/item_category/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/item_sub_category` (src/app/admin/(protected)/item_sub_category/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/item-category-remove-list` (src/app/admin/(protected)/item-category-remove-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/item-sub-category-remove-list` (src/app/admin/(protected)/item-sub-category-remove-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/items-remove-list` (src/app/admin/(protected)/items-remove-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/knowledge_center` (src/app/admin/(protected)/knowledge_center/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/knowledgecenter-remove-list` (src/app/admin/(protected)/knowledgecenter-remove-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/leads` (src/app/admin/(protected)/leads/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- FAIL `/admin/login` (src/app/admin/login/page.tsx): 0 native requests — Browser route mismatch: expected /admin/login but loaded /admin/dashboard
+- REVIEW `/admin/mail_history` (src/app/admin/(protected)/mail_history/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/mail-history-remove-list` (src/app/admin/(protected)/mail-history-remove-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/membership_plan` (src/app/admin/(protected)/membership_plan/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/membership-plan-remove-list` (src/app/admin/(protected)/membership-plan-remove-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/new_items` (src/app/admin/(protected)/new_items/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/not_approved_buyers` (src/app/admin/(protected)/not_approved_buyers/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/not_approved_sellers` (src/app/admin/(protected)/not_approved_sellers/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/not_completed_sellers` (src/app/admin/(protected)/not_completed_sellers/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/notapprove-product-list` (src/app/admin/(protected)/notapprove-product-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/open_enquiries` (src/app/admin/(protected)/open_enquiries/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/open-enquiry-remove-list` (src/app/admin/(protected)/open-enquiry-remove-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/privacy_policy` (src/app/admin/(protected)/privacy_policy/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/product_categories` (src/app/admin/(protected)/product_categories/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/product_category_graph` (src/app/admin/(protected)/product_category_graph/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/product_category_report` (src/app/admin/(protected)/product_category_report/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/product_keywords` (src/app/admin/(protected)/product_keywords/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/product_sub_categories` (src/app/admin/(protected)/product_sub_categories/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/product-list` (src/app/admin/(protected)/product-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/product-remove` (src/app/admin/(protected)/product-remove/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/products` (src/app/admin/(protected)/products/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/public_enquiries` (src/app/admin/(protected)/public_enquiries/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/registrations-list` (src/app/admin/(protected)/registrations-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/registrations-remove-list` (src/app/admin/(protected)/registrations-remove-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/removed_buyers` (src/app/admin/(protected)/removed_buyers/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/removed_sellers` (src/app/admin/(protected)/removed_sellers/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/reports` (src/app/admin/(protected)/reports/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/roles` (src/app/admin/(protected)/roles/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/seller_category_graph` (src/app/admin/(protected)/seller_category_graph/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/seller_category_report` (src/app/admin/(protected)/seller_category_report/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/sellers` (src/app/admin/(protected)/sellers/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/seo_pages` (src/app/admin/(protected)/seo_pages/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/shortcut-page` (src/app/admin/(protected)/shortcut-page/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/site_settings` (src/app/admin/(protected)/site_settings/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/source_interest_categories` (src/app/admin/(protected)/source_interest_categories/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/sourcing_interest_graph` (src/app/admin/(protected)/sourcing_interest_graph/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/sub_admin` (src/app/admin/(protected)/sub_admin/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/subcategory-remove-list` (src/app/admin/(protected)/subcategory-remove-list/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/terms_conditions` (src/app/admin/(protected)/terms_conditions/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/testimonials` (src/app/admin/(protected)/testimonials/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/ticket_categories` (src/app/admin/(protected)/ticket_categories/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/tickets` (src/app/admin/(protected)/tickets/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/user_activity` (src/app/admin/(protected)/user_activity/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+- REVIEW `/admin/user_history` (src/app/admin/(protected)/user_history/page.tsx): 0 native requests — No native Admin API GET observed on initial page load
+
+## Remaining runtime fixes grouped (12 maximum each)
+
+- Dynamic [id] routes need known safe IDs
+- No filter or modal buttons clicked, because writes may be triggered
+- External requests and all POST/PUT/PATCH/DELETE were blocked
+- Full API parity requires role-scoped tests

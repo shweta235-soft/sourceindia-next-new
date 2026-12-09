@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { leadDate, leadText, type LeadListResult, type LeadRecord } from "@/lib/adminEnquiries";
+import { adminBulk260Mutation } from "@/lib/adminBulk260Actions";
+import { updateAdminStatus } from "@/lib/adminBulk262Status";
+import AdminStatusToast from "./AdminStatusToast";
 import { getAdminSubmissions, registrationCategories, type LocationOption, type SubmissionKind } from "@/lib/adminSubmissions";
 import AdminRowActions from "./AdminRowActions";
 import CatalogDateFilter from "./CatalogDateFilter";
@@ -44,7 +47,7 @@ const pages = {
 
 type Confirmation = "Remove" | "Restore" | "Delete" | "Delete Selected" | "Activate" | "Deactivate";
 
-function SubmissionConfirmation({ action, noun, close }: { action: Confirmation; noun: string; close: () => void }) {
+function SubmissionConfirmation({ action, noun, close, submit, busy, error }: { action: Confirmation; noun: string; close: () => void; submit: () => void; busy: boolean; error: string }) {
   const titleID = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const bulk = action === "Delete Selected";
@@ -68,9 +71,10 @@ function SubmissionConfirmation({ action, noun, close }: { action: Confirmation;
         <button type="button" className="btn-close" aria-label="Close" onClick={() => dialog.current?.close()} />
       </div>
       <div className="modal-body">Are you sure you want to {message}?</div>
+      {error && <p role="alert" className="text-danger px-3">{error}</p>}
       <div className="modal-footer justify-content-between">
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => dialog.current?.close()}>Cancel</button>
-        <button type="button" className={`btn ${deleting ? "btn-danger" : "btn-warning"}`} disabled>{changingStatus ? "Yes, Change" : action}</button>
+        <button type="button" className={`btn ${deleting ? "btn-danger" : "btn-warning"}`} disabled={busy} onClick={submit}>{busy ? "Working…" : changingStatus ? "Yes, Change" : action}</button>
       </div>
     </div></div>
   </dialog>;
@@ -166,6 +170,36 @@ export default function AdminSubmissionList({ kind, deleted = false }: { kind: S
   const [list, setList] = useState<LeadListResult>();
   const [selected, setSelected] = useState<string[]>([]);
   const [action, setAction] = useState<Confirmation>();
+  const [actionID, setActionID] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const [writeError, setWriteError] = useState("");
+  const [writeSuccess, setWriteSuccess] = useState("");
+  const [refresh, setRefresh] = useState(0);
+  function confirm(action: Confirmation, id?: string) { setActionID(id); setWriteError(""); setAction(action); }
+  async function submitAction() {
+    if (!action) return;
+    const id = actionID;
+    const base = `/v2/api/${kind}`;
+    if (action !== "Delete Selected" && (!id || !/^\d+$/.test(id))) { setWriteError("Record ID unavailable."); return; }
+    if (action === "Delete Selected" && selected.length === 0) { setWriteError("Select records first."); return; }
+    setBusy(true); setWriteError(""); setWriteSuccess("");
+    try {
+      if (action === "Delete Selected") {
+        await adminBulk260Mutation(`${base}/delete-selected`, "DELETE", { ids: selected.map(Number) });
+      } else if (action === "Activate" || action === "Deactivate") {
+        await updateAdminStatus(kind, id!, "status", action === "Activate" ? 1 : 0);
+      } else if (action === "Delete" && kind === "membership_plan") {
+        // A deleted membership plan's Delete action is permanent in the original admin flow.
+        await adminBulk260Mutation(`${base}/${encodeURIComponent(id!)}`, "DELETE");
+      } else if (action === "Delete" && kind !== "membership_plan") {
+        await adminBulk260Mutation(`${base}/${encodeURIComponent(id!)}`, "DELETE");
+      } else {
+        await adminBulk260Mutation(`${base}/${encodeURIComponent(id!)}/delete_status`, "PATCH", { is_delete: action === "Restore" ? 0 : 1 });
+      }
+      setAction(undefined); setSelected([]); setWriteSuccess(`${action} completed.`); setRefresh((n) => n + 1);
+    } catch (e) { setWriteError(e instanceof Error ? e.message : "Action failed."); }
+    finally { setBusy(false); }
+  }
   const [planForm, setPlanForm] = useState<{ row?: LeadRecord }>();
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
@@ -189,7 +223,7 @@ export default function AdminSubmissionList({ kind, deleted = false }: { kind: S
       return deleted ? <span className={`badge ${active ? "bg-success" : "bg-danger"}`}>{active ? "Active" : "InActive"}</span> :
         <div className="form-check form-switch">
           <input type="checkbox" role="switch" className="form-check-input" checked={active}
-            aria-label={`Status of ${leadText(row.name)}`} onChange={() => setAction(active ? "Deactivate" : "Activate")} />
+            aria-label={`Status of ${leadText(row.name)}`} onChange={() => confirm(active ? "Deactivate" : "Activate", leadText(row.id))} />
         </div>;
     } });
   }
@@ -197,11 +231,11 @@ export default function AdminSubmissionList({ kind, deleted = false }: { kind: S
     const id = leadText(row.id);
     const name = leadText(row[kind === "contacts" ? "full_name" : "name"]) || `${config.noun} ${id}`;
     return <AdminRowActions name={name} actions={deleted ? [
-      { label: "Restore", icon: "bx-windows", onClick: () => setAction("Restore") },
-      { label: "Delete", icon: "bx-trash", danger: membership, onClick: () => setAction("Delete") },
+      { label: "Restore", icon: "bx-windows", onClick: () => confirm("Restore", id) },
+      { label: "Delete", icon: "bx-trash", danger: membership, onClick: () => confirm("Delete", id) },
     ] : [
       ...(membership && id ? [{ label: "Edit", icon: "bx-edit", onClick: () => setPlanForm({ row }) }] : []),
-      { label: "Delete", icon: "bx-trash", danger: membership, onClick: () => setAction("Remove") },
+      { label: "Delete", icon: "bx-trash", danger: membership, onClick: () => confirm("Remove", id) },
     ]} />;
   } });
 
@@ -247,19 +281,21 @@ export default function AdminSubmissionList({ kind, deleted = false }: { kind: S
         <button type="button" className={`btn btn-primary${membership ? " btn-sm" : ""}`} disabled={exporting} onClick={exportRows}>
           <i className="bx bx-download me-1" aria-hidden="true" />{exporting ? "Exporting…" : "Excel"}
         </button>
-        {!deleted && <button className="btn btn-sm btn-danger" type="button" disabled={!selected.length} onClick={() => setAction("Delete Selected")}>
+        {!deleted && <button className="btn btn-sm btn-danger" type="button" disabled={!selected.length} onClick={() => confirm("Delete Selected")}>
           <i className="bx bx-trash me-1" aria-hidden="true" />Delete Selected
         </button>}
         <Link className={`btn btn-primary${membership ? " btn-sm" : ""}`} href={deleted ? config.activePath : config.deletedPath}>{deleted ? "Back" : config.deletedLabel}</Link>
       </div>
     </div>
     {exportError && <p role="alert" className="text-danger">{exportError}</p>}
+    <AdminStatusToast success={writeSuccess} error={writeError} />
+    {writeSuccess && <p role="status" className="text-success">{writeSuccess}</p>}
     {deleted ? <div className="card mb-3"><div className="card-body">
       <CatalogDateFilter dates={emptyDates} apply={(dates) => setFilters(dates.startDate ? new URLSearchParams(dates).toString() : "")} />
     </div></div> : registrations && <RegistrationFilters apply={setFilters} />}
-    <DashboardTable key={filters} title={title} hideHeading load={load} columns={columns}
+    <DashboardTable key={`${filters}:${refresh}`} title={title} hideHeading load={load} columns={columns}
       leadingColumn={deleted ? undefined : leadingColumn} />
     {planForm && <MembershipPlanForm row={planForm.row} close={() => setPlanForm(undefined)} />}
-    {action && <SubmissionConfirmation action={action} noun={config.noun} close={() => setAction(undefined)} />}
+    {action && <SubmissionConfirmation action={action} noun={config.noun} close={() => setAction(undefined)} submit={() => void submitAction()} busy={busy} error={writeError} />}
   </>;
 }

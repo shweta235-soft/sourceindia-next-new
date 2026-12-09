@@ -1,0 +1,30 @@
+import fs from 'node:fs';
+import {executeModules,applyRestrictions} from './execution-audit.mjs';
+import {testFinalEndpoints} from './final-endpoint-tests.mjs';
+import {testRemainingWorkflows} from './remaining-workflow-tests.mjs';
+import {testHierarchy} from './hierarchy-tests.mjs';
+import {testAdminGateways} from './admin-gateway-tests.mjs';
+import {testNativeAdminAccounts} from './native-admin-account-tests.mjs';
+import {testDashboardMediaProducts} from './dashboard-media-product-tests.mjs';
+import {testAdminHistory} from './admin-history-tests.mjs';
+import {testV2Content} from './v2-content-tests.mjs';
+import {testContentWrites} from './content-write-tests.mjs';
+import {testNativeContent} from './native-content-tests.mjs';
+import {testNativeEnquiries} from './native-enquiry-tests.mjs';
+import {testEnquiryTickets} from './enquiry-ticket-tests.mjs';
+import {testAccounts} from './account-contract-tests.mjs';
+import {testKeywordProducts} from './keyword-product-tests.mjs';
+import {testOperations} from './operations-contract-tests.mjs';
+import {testPublicContracts} from './public-contract-tests.mjs';
+import {serve} from './dashboard.mjs';
+import {testApis} from './api-tests.mjs';
+import {testCatalog} from './catalog-tests.mjs';
+import {testSharedContracts} from './shared-contract-tests.mjs';
+import {testAdminContracts} from './admin-contract-tests.mjs';
+// Independent API-only runner. A failed module's prerequisites do not suppress later modules.
+serve('api',3052,async(s,items,results,log,signal,root)=>{
+ const modules=[['Final endpoint contracts',testFinalEndpoints],['Remaining enquiry, account, legacy and media workflows',testRemainingWorkflows],['Hierarchy and taxonomy graphs',testHierarchy],['Admin gateways and session lifecycle',testAdminGateways],['Native Admin analytics, tickets and account profiles',testNativeAdminAccounts],['Dashboard, media and product contracts',testDashboardMediaProducts],['Sub Admin, Seller Mail and report contracts',testAdminHistory],['Admin content, banner and email contracts',testContentWrites],['Native content contracts',testNativeContent],['Native enquiry and directory contracts',testNativeEnquiries],['Enquiry and ticket contracts',testEnquiryTickets],['Keywords and product reads',testKeywordProducts],['Public and legacy CRUD contracts',testPublicContracts],['Applications, contacts and seller-owned products',testOperations],['Shared handler contracts',testSharedContracts],['Source-mapped admin contracts',testAdminContracts],['Catalog workflows',testCatalog],['Auth and original functional workflows',testApis],['Account reads, status, password and OTP',testAccounts],['V2 menu, knowledge, newsletter, registration and settings',testV2Content]];
+ const audit=await executeModules(modules,s,items,results,log,signal,root);
+ applyRestrictions(results,JSON.parse(fs.readFileSync(new URL('./source-contract-index.json',import.meta.url),'utf8')));
+ return audit;
+});

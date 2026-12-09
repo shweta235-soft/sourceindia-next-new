@@ -1,0 +1,73 @@
+{
+  "generated_at": "2026-12-07T11:22:53.489Z",
+  "files_scanned": 1283,
+  "client_fetch_files": 50,
+  "client_fetch_calls": 108,
+  "raw_admin_write_candidates": [],
+  "query_candidates": [
+    {
+      "file": "src\\components\\account\\AccountEdit.tsx",
+      "query": "variant=",
+      "note": "Review server contract for generated query values; static occurrence is not an HTTP failure"
+    },
+    {
+      "file": "src\\components\\admin\\AdminProductList.tsx",
+      "query": "is_approve=",
+      "note": "Review server contract for generated query values; static occurrence is not an HTTP failure"
+    },
+    {
+      "file": "src\\components\\admin\\AdminProductList.tsx",
+      "query": "variant=",
+      "note": "Review server contract for generated query values; static occurrence is not an HTTP failure"
+    },
+    {
+      "file": "src\\components\\admin\\AdminShell.tsx",
+      "query": "status=",
+      "note": "Review server contract for generated query values; static occurrence is not an HTTP failure"
+    },
+    {
+      "file": "src\\components\\admin\\CatalogMaster.tsx",
+      "query": "status=",
+      "note": "Review server contract for generated query values; static occurrence is not an HTTP failure"
+    },
+    {
+      "file": "src\\components\\home\\Homepage.tsx",
+      "query": "is_approve=",
+      "note": "Review server contract for generated query values; static occurrence is not an HTTP failure"
+    },
+    {
+      "file": "src\\components\\home\\Homepage.tsx",
+      "query": "status=",
+      "note": "Review server contract for generated query values; static occurrence is not an HTTP failure"
+    },
+    {
+      "file": "src\\components\\products\\ProductDetail.tsx",
+      "query": "status=",
+      "note": "Review server contract for generated query values; static occurrence is not an HTTP failure"
+    },
+    {
+      "file": "src\\components\\products\\ProductsListing.tsx",
+      "query": "status=",
+      "note": "Review server contract for generated query values; static occurrence is not an HTTP failure"
+    },
+    {
+      "file": "src\\components\\public\\CategoriesPage.tsx",
+      "query": "status=",
+      "note": "Review server contract for generated query values; static occurrence is not an HTTP failure"
+    },
+    {
+      "file": "src\\components\\public\\CompanyListingFilter.tsx",
+      "query": "status=",
+      "note": "Review server contract for generated query values; static occurrence is not an HTTP failure"
+    }
+  ],
+  "fixed_routes": [
+    "admin/product-company-options",
+    "products/server-side",
+    "admin/native-write",
+    "adminBulk259Crud",
+    "adminBulk260Actions",
+    "lifecycleFetch"
+  ],
+  "limitations": "Static sweep detects likely literals, not all runtime URL construction, API 400/401 causes, or successful writes. Live signed E2E is required."
+}

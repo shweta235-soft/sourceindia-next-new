@@ -7,6 +7,8 @@ import { leadDate, leadText, type LeadListResult, type LeadRecord } from "@/lib/
 import DashboardTable, { type DashboardColumn } from "./DashboardTable";
 import ReportsBreadcrumb from "./ReportsBreadcrumb";
 import { downloadAdminWorkbook } from "./exportCategoryMaster";
+import { updateAdminStatus } from "@/lib/adminBulk262Status";
+import AdminStatusToast from "./AdminStatusToast";
 import styles from "./catalog-master.module.css";
 import modalStyles from "./product-keywords.module.css";
 
@@ -126,6 +128,27 @@ export default function ProductKeywords() {
   const [count, setCount] = useState(0);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
+  const [refresh, setRefresh] = useState(0);
+  const [statusBusy, setStatusBusy] = useState("");
+  const [statusError, setStatusError] = useState("");
+  const [statusNotice, setStatusNotice] = useState("");
+
+  async function toggleItemSubcategoryStatus(row: LeadRecord) {
+    // Legacy /keywords/:id/status updates ITEM SUBCATEGORY status, not a product_keywords row.
+    const id = leadText(row.item_subcategory_id ?? row.id);
+    if (!/^[1-9]\d{0,14}$/.test(id)) { setStatusError("Invalid item subcategory ID."); return; }
+    const next: 0 | 1 = Number(row.status) === 1 ? 0 : 1;
+    const name = leadText(row.item_subcategory_name ?? row.name) || id;
+    if (!window.confirm(`${next ? "Activate" : "Deactivate"} item subcategory ${name}?`)) return;
+    setStatusBusy(id); setStatusError(""); setStatusNotice("");
+    try {
+      await updateAdminStatus("keywords", id, "status", next);
+      setStatusNotice(`Item subcategory status updated for ${name}.`);
+      setRefresh(value => value + 1);
+    } catch (error) {
+      setStatusError(error instanceof Error ? error.message : "Status update failed.");
+    } finally { setStatusBusy(""); }
+  }
 
   const load = useCallback(async (query: URLSearchParams, signal: AbortSignal) => {
     query.set("excludeItemSubCategories", "false");
@@ -162,6 +185,13 @@ export default function ProductKeywords() {
     ) },
     { key: "name", label: "Name", render: (row) => leadText(row.name) },
     { key: "itemcategory_name", label: "Item Category", render: (row) => leadText(row.itemcategory_name) },
+    { key: "status", label: "Status", sortable: false, render: (row) => {
+      const id = leadText(row.item_subcategory_id ?? row.id);
+      return <input type="checkbox" className="form-check-input" role="switch"
+        aria-label={`Item subcategory status for ${leadText(row.name)}`}
+        checked={Number(row.status) === 1} disabled={Boolean(statusBusy)}
+        onChange={() => void toggleItemSubcategoryStatus(row)} />;
+    } },
     { key: "action", label: "Action", sortable: false, render: (row) => {
       const id = leadText(row.item_subcategory_id ?? row.id);
       if (!/^[1-9]\d*$/.test(id)) return null;
@@ -189,7 +219,8 @@ export default function ProductKeywords() {
       </div>
     </div>
     {exportError && <p role="alert">{exportError}</p>}
-    <DashboardTable title="Product Keywords" columns={columns} load={load} hideHeading />
+    <AdminStatusToast success={statusNotice} error={statusError} />
+    <DashboardTable key={refresh} title="Product Keywords" columns={columns} load={load} hideHeading />
     {panel && <KeywordDialog key={panel.category.id}
       title={panel.type === "list" ? `Product Keywords – ${panel.category.name}` : "Add Product Keyword"}
       close={() => setPanel(undefined)}>

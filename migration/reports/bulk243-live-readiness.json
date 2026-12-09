@@ -1,0 +1,48 @@
+{
+  "run": "BULK243 read-only preflight",
+  "time": "2026-12-04T10:23:20.721Z",
+  "checks": [
+    {
+      "name": "Next.js environment",
+      "status": "FAIL",
+      "details": "@next/env not loadable: TypeError"
+    },
+    {
+      "name": "Production write opt-in",
+      "status": "BLOCKED",
+      "details": "SOURCEINDIA_ENABLE_PRODUCTION_WRITES not true"
+    },
+    {
+      "name": "Database env presence",
+      "status": "BLOCKED",
+      "details": "DB_HOST, DB_USER, DB_NAME and DB_PASSWORD required"
+    },
+    {
+      "name": "SMTP env presence",
+      "status": "BLOCKED",
+      "details": "SOURCEINDIA_SMTP_HOST/PORT/FROM and remote auth required"
+    },
+    {
+      "name": "Upload root",
+      "status": "INFO",
+      "details": "not configured; upload-dependent operations may fail"
+    },
+    {
+      "name": "MariaDB connection",
+      "status": "BLOCKED",
+      "details": "not attempted without DB config"
+    },
+    {
+      "name": "SMTP transport handshake",
+      "status": "BLOCKED",
+      "details": "requires write opt-in and valid SMTP config; no mail sent"
+    },
+    {
+      "name": "Local Next.js GET API",
+      "status": "BLOCKED",
+      "details": "loopback server unavailable: TypeError"
+    }
+  ],
+  "releaseReady": false,
+  "actualWriteFlowsVerified": false
+}

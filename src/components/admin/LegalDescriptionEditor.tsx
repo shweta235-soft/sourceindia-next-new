@@ -6,13 +6,13 @@ import EmailSourceDialog from "./EmailSourceDialog";
 import styles from "./admin-legal-page.module.css";
 
 export default function LegalDescriptionEditor({ description, label = "Description", showSource = false, onChange }: {
-  description: string; label?: string; showSource?: boolean; onChange?: (value: string) => void;
+  description: string; label?: string; showSource?: boolean; onChange?: (html: string) => void;
 }) {
   const labelId = useId();
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
   const [html, setHTML] = useState<string>();
   const activeEditor = useRef<ClassicEditor | null>(null);
-  const onChangeRef = useRef(onChange);
-  useEffect(() => { onChangeRef.current = onChange; }, [onChange]);
   const host = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [attempt, setAttempt] = useState(0);
@@ -35,13 +35,13 @@ export default function LegalDescriptionEditor({ description, label = "Descripti
         return;
       }
       activeEditor.current = editor;
-      onChangeRef.current?.(editor.getData());
-      // The classic build exposes model at runtime, but its published TS type omits it.
-      // Narrow only the event subscription surface instead of changing editor behavior.
-      const changeDocument = (editor as unknown as {
+      // CKEditor Classic build has model.document at runtime, but its published
+      // ClassicEditor TypeScript definition does not declare the model field.
+      // Narrow the event-listener surface while retaining the real change:data event.
+      const dataDocument = (editor as unknown as {
         model: { document: { on: (event: "change:data", callback: () => void) => void } };
       }).model.document;
-      changeDocument.on("change:data", () => onChangeRef.current?.(editor.getData()));
+      dataDocument.on("change:data", () => onChangeRef.current?.(editor.getData()));
       if (showSource && editor.ui.view.toolbar.element) {
         const button = document.createElement("button");
         button.type = "button";

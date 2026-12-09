@@ -5,6 +5,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { leadDate, leadText } from "@/lib/adminEnquiries";
 import { getAdminMemberData, type Member, type MemberKind, type MemberList, type MemberVariant } from "@/lib/adminMembers";
+import { updateAdminStatus } from "@/lib/adminBulk262Status";
+import AdminStatusToast from "./AdminStatusToast";
 import { downloadAdminWorkbook } from "./exportCategoryMaster";
 import MemberFilters from "./MemberFilters";
 import styles from "./catalog-master.module.css";
@@ -24,9 +26,10 @@ function Lines({ row, fields }: { row: Member; fields: string[] }) {
   return shown.length ? shown.map((value, index) => <div key={index}>{value}</div>) : na;
 }
 
-function Status({ value, label }: { value: unknown; label: string }) {
+function Status({ value, label, change, busy }: { value: unknown; label: string; change: () => void; busy: boolean }) {
   return <div className={`form-check form-switch ${memberStyles.status}`}>
-    <input className="form-check-input" type="checkbox" role="switch" aria-label={label} checked={isOn(value)} disabled />
+    <input className="form-check-input" type="checkbox" role="switch" aria-label={label}
+      checked={isOn(value)} disabled={busy} onChange={change} />
   </div>;
 }
 
@@ -128,6 +131,23 @@ export default function MemberListing({ kind, variant = "all" }: { kind: MemberK
   const [result, setResult] = useState<MemberList>(emptyResult);
   const [completedQuery, setCompletedQuery] = useState("");
   const [error, setError] = useState("");
+  const [refresh, setRefresh] = useState(0);
+  const [statusBusy, setStatusBusy] = useState("");
+  const [statusNotice, setStatusNotice] = useState("");
+  const [statusError, setStatusError] = useState("");
+  async function updateStatus(row: Member, field: "status" | "is_approve" | "is_seller", value?: 0 | 1) {
+    const id = leadText(row.id);
+    const next: 0 | 1 = value === undefined ? (isOn(row[field]) ? 0 : 1) : value;
+    const action = field === "is_seller" ? "change Buyer to Seller" : field === "is_approve" ? "change approval" : "change status";
+    if (!window.confirm(`Confirm ${action} for ${singular} ${id}?`)) return;
+    setStatusBusy(`${id}:${field}`); setStatusError(""); setStatusNotice("");
+    try {
+      await updateAdminStatus(kind, id, field, next);
+      setStatusNotice(`${singular} ${field} updated.`); setSelected([]);
+      setCompletedQuery(""); setRefresh(n => n + 1);
+    } catch (reason) { setStatusError(reason instanceof Error ? reason.message : "Status change failed."); }
+    finally { setStatusBusy(""); }
+  }
 
   useEffect(() => {
     const timer = setTimeout(() => { setDebouncedSearch(search.trim()); setPage(1); }, 350);
@@ -158,7 +178,7 @@ export default function MemberListing({ kind, variant = "all" }: { kind: MemberK
       if (!controller.signal.aborted) setCompletedQuery(queryKey);
     });
     return () => controller.abort();
-  }, [queryKey]);
+  }, [queryKey, refresh]);
 
   const rows = result.data;
   const allSelected = rows.length > 0 && rows.every((row) => selected.includes(leadText(row.id)));
@@ -185,13 +205,14 @@ export default function MemberListing({ kind, variant = "all" }: { kind: MemberK
       </> },
       { key: "address", label: "Location", sortable: true, render: (row) => <Lines row={row} fields={["country_name", "state_name", "city_name"]} /> },
     );
-    if (!deleted) columns.push({ key: "status", label: accountStatus ? "Account Status" : "User Status", render: (row) => <Status label={accountStatus ? "Account Status" : "User Status"} value={accountStatus ? row.is_approve : row.status} /> });
-    if (variant === "all") columns.push({ key: "is_seller", label: "Make Seller", render: (row) => <Status label="Make Seller" value={row.is_seller} /> });
+    if (!deleted) columns.push({ key: "status", label: accountStatus ? "Account Status" : "User Status", render: (row) => <Status label={accountStatus ? "Account Status" : "User Status"} value={accountStatus ? row.is_approve : row.status}
+      busy={Boolean(statusBusy)} change={() => void updateStatus(row, accountStatus ? "is_approve" : "status")} /> });
+    if (variant === "all") columns.push({ key: "is_seller", label: "Make Seller", render: (row) => <Status label="Make Seller" value={row.is_seller} busy={Boolean(statusBusy)} change={() => void updateStatus(row, "is_seller")} /> });
     columns.push({ key: "user_category", label: "User Category", sortable: true, render: (row) => leadText(row.user_category) || na });
   } else {
     if (accountStatus) columns.push({ key: "accept_status", label: "Accept/Decline", render: (row) => messages.includes(leadText(row.id))
       ? <button type="button" className="badge bg-dark rounded-pill p-2 border-0" disabled aria-label="View decline reason">{icons("bx-question-mark")}</button>
-      : <div className="d-flex gap-2"><button type="button" className="badge bg-success py-2 border-0" disabled aria-label="Accept">{icons("bx-check")}</button><button type="button" className="badge bg-danger py-2 border-0" disabled aria-label="Decline">{icons("bx-x")}</button></div> });
+      : <div className="d-flex gap-2"><button type="button" className="badge bg-success py-2 border-0" disabled={Boolean(statusBusy)} aria-label="Accept" onClick={() => void updateStatus(row, "is_approve", 1)}>{icons("bx-check")}</button><button type="button" className="badge bg-danger py-2 border-0" disabled={Boolean(statusBusy)} aria-label="Decline" onClick={() => void updateStatus(row, "is_approve", 0)}>{icons("bx-x")}</button></div> });
     columns.push(
       { key: "organization_name", label: "Company", sortable: true, render: (row) => {
         const organization = titleCase(leadText(row.organization_name));
@@ -210,7 +231,7 @@ export default function MemberListing({ kind, variant = "all" }: { kind: MemberK
     );
   }
   columns.push(dateColumn("created_at", "Created"), dateColumn("updated_at", "Last Update"));
-  if (showApproval) columns.push(dateColumn("approve_date", "Approve Date"), { key: "status", label: "Status", render: (row) => <Status label="Status" value={row.status} /> });
+  if (showApproval) columns.push(dateColumn("approve_date", "Approve Date"), { key: "status", label: "Status", render: (row) => <Status label="Status" value={row.status} busy={Boolean(statusBusy)} change={() => void updateStatus(row, "status")} /> });
   columns.push({ key: "action", label: "Action", render: (row) => <MemberActions id={leadText(row.id)} buyer={buyer} variant={variant} /> });
 
   async function exportRows() {
@@ -271,6 +292,7 @@ export default function MemberListing({ kind, variant = "all" }: { kind: MemberK
         </select> entries per page</label>
         <label className="d-flex align-items-center gap-2">Search: <input type="text" placeholder="Search..." className={`form-control form-control-sm ${styles.search}`} value={search} onChange={(event) => setSearch(event.target.value)} /></label>
       </div>
+      <AdminStatusToast success={statusNotice} error={statusError} />
       {exportError && <p className="text-danger" role="alert">{exportError}</p>}
       {error && !loading && <p className="text-danger" role="alert">{error}</p>}
       <div className="table-responsive border rounded-2 mt-4" aria-busy={loading}>

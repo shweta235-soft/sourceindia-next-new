@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { apiFetch } from "@/lib/api";
 import { adminCrud, idsForDelete } from "@/lib/adminBulk259Crud";
+import { updateAdminStatus } from "@/lib/adminBulk262Status";
+import AdminStatusToast from "./AdminStatusToast";
 import { assetUrl } from "@/lib/asset";
 import { ProductSelect, text } from "./ProductFields";
 import { downloadAdminWorkbook } from "./exportCategoryMaster";
@@ -216,6 +218,19 @@ export default function AdminContentMaster({ kind, deleted = false }: { kind: Ki
   const [mutationBusy, setMutationBusy] = useState(false);
   const [mutationError, setMutationError] = useState("");
   const [mutationNotice, setMutationNotice] = useState("");
+  const [statusBusy, setStatusBusy] = useState("");
+  async function toggleStatus(row: Row) {
+    const id = String(row.id);
+    const next = Number(row.status) === 1 ? 0 : 1;
+    if (!window.confirm(`${next ? "Activate" : "Deactivate"} ${config.singular} ${text(row.title ?? row.name ?? id)}?`)) return;
+    setStatusBusy(id); setMutationError(""); setMutationNotice("");
+    try {
+      await updateAdminStatus(config.endpoint, id, "status", next);
+      setMutationNotice(`${config.singular} status updated.`);
+      setRefresh(n => n + 1);
+    } catch (reason) { setMutationError(reason instanceof Error ? reason.message : "Status update failed."); }
+    finally { setStatusBusy(""); }
+  }
   function changed(message: string) {
     setMutationError(""); setMutationNotice(message); setSelected(new Set()); setRefresh(n => n + 1); openForm();
   }
@@ -348,6 +363,7 @@ export default function AdminContentMaster({ kind, deleted = false }: { kind: Ki
     </div>
     {exportError && <p className="alert alert-danger" role="alert">Excel export could not be loaded.</p>}
     {mutationError && <p className="alert alert-danger" role="alert">{mutationError}</p>}
+    <AdminStatusToast success={mutationNotice} error={mutationError} />
     {mutationNotice && <p className="alert alert-success" role="status">{mutationNotice}</p>}
     <div className="row gy-3">
       {hasForm && <div className="col-md-4"><div className="card"><div className="card-body">
@@ -399,7 +415,8 @@ export default function AdminContentMaster({ kind, deleted = false }: { kind: Ki
                     })}
                     <td>{deleted ? <span className={`badge bg-${active ? "success" : "danger"}`}>{active ? "Active" : "Inactive"}</span> :
                       <div className="form-check form-switch"><input className="form-check-input" type="checkbox"
-                        checked={active} disabled aria-label={`Status for ${name}`} /></div>}</td>
+                        checked={active} disabled={Boolean(statusBusy || mutationBusy)}
+                        onChange={() => void toggleStatus(row)} aria-label={`Status for ${name}`} /></div>}</td>
                     <td><div className="dropdown">
                       <button type="button" className="btn btn-sm btn-light" data-bs-toggle="dropdown" aria-expanded="false" aria-label={`Actions for ${name}`}>
                         <i className="bx bx-dots-vertical-rounded" aria-hidden="true" />

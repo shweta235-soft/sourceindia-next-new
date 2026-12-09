@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { adminBulk260Mutation } from "@/lib/adminBulk260Actions";
 import { getMenuSettings, type MenuItem, type MenuKind, type MenuList } from "@/lib/adminMenuSettings";
 import ReportsBreadcrumb from "./ReportsBreadcrumb";
 import dialogStyles from "./product-keywords.module.css";
@@ -46,9 +47,9 @@ function Badge({ value, positive, negative }: { value: boolean; positive: string
   return <span className={`badge ${value ? "bg-success" : "bg-danger"}`}>{value ? positive : negative}</span>;
 }
 
-function MenuEditor({ draft, change, front, child, positions, adding, cancel }: {
+function MenuEditor({ draft, change, front, child, positions, adding, cancel, saving, save }: {
   draft: MenuDraft; change: (draft: MenuDraft) => void; front: boolean; child: boolean;
-  positions: number; adding?: boolean; cancel?: () => void;
+  positions: number; adding?: boolean; cancel?: () => void; saving: boolean; save: () => void;
 }) {
   const prefix = adding ? "New menu" : "Edit menu";
   const positionOptions: Option[] = Array.from({ length: positions }, (_, index) => [index + 1, String(index + 1)]);
@@ -66,7 +67,7 @@ function MenuEditor({ draft, change, front, child, positions, adding, cancel }: 
     {front && !child && <td><MenuSelect label={`${prefix} position`} value={draft.position} options={positionOptions}
       change={(position) => change({ ...draft, position })} /></td>}
     <td>
-      <button type="button" className={`btn btn-sm btn-success${adding ? "" : " me-2"}`} aria-label={`Save ${prefix.toLowerCase()}`} disabled>
+      <button type="button" className={`btn btn-sm btn-success${adding ? "" : " me-2"}`} aria-label={`Save ${prefix.toLowerCase()}`} disabled={saving} onClick={save}>
         <i className={`bx bx-save${adding || child ? " pe-1" : ""}`} aria-hidden="true" />{adding || child ? "Save" : ""}
       </button>
       {cancel && <button type="button" className="btn btn-sm btn-secondary" aria-label="Cancel edit" onClick={cancel}>
@@ -85,6 +86,28 @@ function MenuTable({ kind, parent, openChildren }: { kind: MenuKind; parent?: Me
   const [newRow, setNewRow] = useState<MenuDraft>({ ...initialMenu, type: parent?.type ?? 1 });
   const [editing, setEditing] = useState<MenuItem>();
   const [remove, setRemove] = useState<MenuItem>();
+  const [busy, setBusy] = useState(false);
+  const [writeError, setWriteError] = useState("");
+  const [writeSuccess, setWriteSuccess] = useState("");
+  const root = kind === "front" ? "/v2/api/front_menu" : "/v2/api/shortcut/shortcut_menus";
+  async function saveMenu(draft: MenuDraft, id?: string) {
+    if (!draft.name.trim() || !draft.link.trim()) { setWriteError("Name and link are required."); return; }
+    setBusy(true); setWriteError(""); setWriteSuccess("");
+    try {
+      const payload = kind === "front" ? { ...draft, parent_id: parentID ? Number(parentID) : 0 } : { name: draft.name, link: draft.link, status: draft.status };
+      await adminBulk260Mutation(id ? `${root}/${encodeURIComponent(id)}` : root, id ? "PUT" : "POST", payload);
+      setEditing(undefined); setNewRow({ ...initialMenu, type: parent?.type ?? 1 });
+      setWriteSuccess(id ? "Menu updated." : "Menu saved."); setAttempt((n) => n + 1);
+    } catch (e) { setWriteError(e instanceof Error ? e.message : "Menu save failed."); }
+    finally { setBusy(false); }
+  }
+  async function deleteMenuItem() {
+    if (!remove) return; setBusy(true); setWriteError("");
+    try { await adminBulk260Mutation(`${root}/${encodeURIComponent(remove.id)}`, "DELETE");
+      setRemove(undefined); setWriteSuccess("Menu deleted."); setAttempt((n) => n + 1);
+    } catch (e) { setWriteError(e instanceof Error ? e.message : "Menu deletion failed."); }
+    finally { setBusy(false); }
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -115,6 +138,8 @@ function MenuTable({ kind, parent, openChildren }: { kind: MenuKind; parent?: Me
   const rows = result?.data?.rows ?? [];
 
   return <>
+    {writeError && <p role="alert" className="text-danger">{writeError}</p>}
+    {writeSuccess && <p role="status" className="text-success">{writeSuccess}</p>}
     <div className="table-responsive">
       <table className={`table table-bordered${child ? "" : " align-middle"}`}>
         <thead className={child ? undefined : "table-light"}><tr>
@@ -123,12 +148,12 @@ function MenuTable({ kind, parent, openChildren }: { kind: MenuKind; parent?: Me
         <tbody>
           <tr>
             <td>New</td>
-            <MenuEditor draft={newRow} change={setNewRow} front={front} child={child} positions={positionCount(newRow.type, true)} adding />
+            <MenuEditor draft={newRow} change={setNewRow} front={front} child={child} positions={positionCount(newRow.type, true)} adding saving={busy} save={() => void saveMenu(newRow)} />
           </tr>
           {rows.map((row, index) => <tr key={row.id}>
             <td>{index + 1}</td>
             {editing?.id === row.id ? <MenuEditor draft={editing} change={(draft) => setEditing({ ...draft, id: row.id })}
-              front={front} child={child} positions={positionCount(editing.type, false)} cancel={() => setEditing(undefined)} /> : <>
+              front={front} child={child} positions={positionCount(editing.type, false)} cancel={() => setEditing(undefined)} saving={busy} save={() => void saveMenu(editing, editing.id)} /> : <>
               <td>{row.name}</td><td>{row.link}</td>
               {front && <td><Badge value={(parent?.type ?? row.type) === 1} positive="Header" negative="Footer" /></td>}
               <td><Badge value={row.status === 1} positive="Active" negative="Inactive" /></td>
@@ -158,7 +183,7 @@ function MenuTable({ kind, parent, openChildren }: { kind: MenuKind; parent?: Me
       <div className="modal-body">Are you sure you want to delete {remove.name || "this menu"}?</div>
       <div className="modal-footer justify-content-between">
         <button type="button" className="btn btn-secondary btn-sm" onClick={dismiss}>Cancel</button>
-        <button type="button" className="btn btn-danger" disabled>Delete</button>
+        <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void deleteMenuItem()}>{busy ? "Deleting…" : "Delete"}</button>
       </div>
     </>}</MenuDialog>}
   </>;

@@ -1,0 +1,909 @@
+{
+  "browserState": "STARTED",
+  "staticPages": 89,
+  "visited": 89,
+  "pass": 0,
+  "fail": 1,
+  "review": 88,
+  "blockedRequests": 0,
+  "results": [
+    {
+      "file": "src/app/admin/page.tsx",
+      "path": "/admin",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/activity/page.tsx",
+      "path": "/admin/activity",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/activity-remove-list/page.tsx",
+      "path": "/admin/activity-remove-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/add_buyer/page.tsx",
+      "path": "/admin/add_buyer",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/add_email/page.tsx",
+      "path": "/admin/add_email",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/add_email_circular/page.tsx",
+      "path": "/admin/add_email_circular",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/add_product/page.tsx",
+      "path": "/admin/add_product",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/add_seller/page.tsx",
+      "path": "/admin/add_seller",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/application-remove-list/page.tsx",
+      "path": "/admin/application-remove-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/applications/page.tsx",
+      "path": "/admin/applications",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/approve_leads/page.tsx",
+      "path": "/admin/approve_leads",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/approve-product-list/page.tsx",
+      "path": "/admin/approve-product-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/buyer-enquiries/page.tsx",
+      "path": "/admin/buyer-enquiries",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/buyers/page.tsx",
+      "path": "/admin/buyers",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/category_conflict_logs/page.tsx",
+      "path": "/admin/category_conflict_logs",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/category-remove-list/page.tsx",
+      "path": "/admin/category-remove-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/contact-remove-list/page.tsx",
+      "path": "/admin/contact-remove-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/contacts-list/page.tsx",
+      "path": "/admin/contacts-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/core_activity/page.tsx",
+      "path": "/admin/core_activity",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/coreactivity-remove-list/page.tsx",
+      "path": "/admin/coreactivity-remove-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/dashboard/page.tsx",
+      "path": "/admin/dashboard",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/deleted_buyers/page.tsx",
+      "path": "/admin/deleted_buyers",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/deleted_sellers/page.tsx",
+      "path": "/admin/deleted_sellers",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/email_circular/page.tsx",
+      "path": "/admin/email_circular",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/emails-list/page.tsx",
+      "path": "/admin/emails-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/enquiries-list/page.tsx",
+      "path": "/admin/enquiries-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/enquiry-remove-list/page.tsx",
+      "path": "/admin/enquiry-remove-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/faq_categories/page.tsx",
+      "path": "/admin/faq_categories",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/faq-remove-list/page.tsx",
+      "path": "/admin/faq-remove-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/faqs/page.tsx",
+      "path": "/admin/faqs",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/front_menu/page.tsx",
+      "path": "/admin/front_menu",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/home_banners/page.tsx",
+      "path": "/admin/home_banners",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/home_settings/page.tsx",
+      "path": "/admin/home_settings",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/homebanner-remove-list/page.tsx",
+      "path": "/admin/homebanner-remove-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/inactive_buyers/page.tsx",
+      "path": "/admin/inactive_buyers",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/inactive_sellers/page.tsx",
+      "path": "/admin/inactive_sellers",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/interest_categories/page.tsx",
+      "path": "/admin/interest_categories",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/item_category/page.tsx",
+      "path": "/admin/item_category",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/item_sub_category/page.tsx",
+      "path": "/admin/item_sub_category",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/item-category-remove-list/page.tsx",
+      "path": "/admin/item-category-remove-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/item-sub-category-remove-list/page.tsx",
+      "path": "/admin/item-sub-category-remove-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/items-remove-list/page.tsx",
+      "path": "/admin/items-remove-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/knowledge_center/page.tsx",
+      "path": "/admin/knowledge_center",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/knowledgecenter-remove-list/page.tsx",
+      "path": "/admin/knowledgecenter-remove-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/leads/page.tsx",
+      "path": "/admin/leads",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/login/page.tsx",
+      "path": "/admin/login",
+      "state": "FAIL",
+      "reason": "Browser route mismatch: expected /admin/login but loaded /admin/dashboard",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/mail_history/page.tsx",
+      "path": "/admin/mail_history",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/mail-history-remove-list/page.tsx",
+      "path": "/admin/mail-history-remove-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/membership_plan/page.tsx",
+      "path": "/admin/membership_plan",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/membership-plan-remove-list/page.tsx",
+      "path": "/admin/membership-plan-remove-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/new_items/page.tsx",
+      "path": "/admin/new_items",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/not_approved_buyers/page.tsx",
+      "path": "/admin/not_approved_buyers",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/not_approved_sellers/page.tsx",
+      "path": "/admin/not_approved_sellers",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/not_completed_sellers/page.tsx",
+      "path": "/admin/not_completed_sellers",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/notapprove-product-list/page.tsx",
+      "path": "/admin/notapprove-product-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/open_enquiries/page.tsx",
+      "path": "/admin/open_enquiries",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/open-enquiry-remove-list/page.tsx",
+      "path": "/admin/open-enquiry-remove-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/privacy_policy/page.tsx",
+      "path": "/admin/privacy_policy",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/product_categories/page.tsx",
+      "path": "/admin/product_categories",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/product_category_graph/page.tsx",
+      "path": "/admin/product_category_graph",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/product_category_report/page.tsx",
+      "path": "/admin/product_category_report",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/product_keywords/page.tsx",
+      "path": "/admin/product_keywords",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/product_sub_categories/page.tsx",
+      "path": "/admin/product_sub_categories",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/product-list/page.tsx",
+      "path": "/admin/product-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/product-remove/page.tsx",
+      "path": "/admin/product-remove",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/products/page.tsx",
+      "path": "/admin/products",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/public_enquiries/page.tsx",
+      "path": "/admin/public_enquiries",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/registrations-list/page.tsx",
+      "path": "/admin/registrations-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/registrations-remove-list/page.tsx",
+      "path": "/admin/registrations-remove-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/removed_buyers/page.tsx",
+      "path": "/admin/removed_buyers",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/removed_sellers/page.tsx",
+      "path": "/admin/removed_sellers",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/reports/page.tsx",
+      "path": "/admin/reports",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/roles/page.tsx",
+      "path": "/admin/roles",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/seller_category_graph/page.tsx",
+      "path": "/admin/seller_category_graph",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/seller_category_report/page.tsx",
+      "path": "/admin/seller_category_report",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/sellers/page.tsx",
+      "path": "/admin/sellers",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/seo_pages/page.tsx",
+      "path": "/admin/seo_pages",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/shortcut-page/page.tsx",
+      "path": "/admin/shortcut-page",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/site_settings/page.tsx",
+      "path": "/admin/site_settings",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/source_interest_categories/page.tsx",
+      "path": "/admin/source_interest_categories",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/sourcing_interest_graph/page.tsx",
+      "path": "/admin/sourcing_interest_graph",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/sub_admin/page.tsx",
+      "path": "/admin/sub_admin",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/subcategory-remove-list/page.tsx",
+      "path": "/admin/subcategory-remove-list",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/terms_conditions/page.tsx",
+      "path": "/admin/terms_conditions",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/testimonials/page.tsx",
+      "path": "/admin/testimonials",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/ticket_categories/page.tsx",
+      "path": "/admin/ticket_categories",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/tickets/page.tsx",
+      "path": "/admin/tickets",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/user_activity/page.tsx",
+      "path": "/admin/user_activity",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    },
+    {
+      "file": "src/app/admin/(protected)/user_history/page.tsx",
+      "path": "/admin/user_history",
+      "state": "REVIEW",
+      "reason": "No native Admin API GET observed on initial page load",
+      "requests": [],
+      "documentStatuses": [
+        200
+      ]
+    }
+  ],
+  "runtimeFixBatches": [],
+  "blockedMethods": [],
+  "limitations": [
+    "Dynamic [id] routes need known safe IDs",
+    "No filter or modal buttons clicked, because writes may be triggered",
+    "External requests and all POST/PUT/PATCH/DELETE were blocked",
+    "Full API parity requires role-scoped tests"
+  ]
+}

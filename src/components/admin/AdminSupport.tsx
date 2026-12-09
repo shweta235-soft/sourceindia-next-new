@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { leadDate, leadText, type LeadListResult, type LeadRecord } from "@/lib/adminEnquiries";
 import { adminCrud, idsForDelete } from "@/lib/adminBulk259Crud";
+import { updateAdminStatus } from "@/lib/adminBulk262Status";
+import AdminStatusToast from "./AdminStatusToast";
 import { getSupportData, supportPriorities, supportStatuses, type SupportList, type SupportOption } from "@/lib/adminSupport";
 import CatalogDateFilter from "./CatalogDateFilter";
 import DashboardTable, { type DashboardColumn } from "./DashboardTable";
@@ -166,8 +168,8 @@ export default function AdminSupport({ kind }: { kind: SupportList }) {
     else if (action === "Delete") await adminCrud(`${tickets ? "tickets" : "ticket_categories"}/${encodeURIComponent(ids[0])}`, "DELETE");
     else if (action === "Change Status") {
       const row = list?.data.find(record => leadText(record.id) === ids[0]);
-      await adminCrud(`ticket_categories/${encodeURIComponent(ids[0])}/status`, "PATCH", { status: Number(row?.status) === 1 ? 0 : 1 });
-    } else await adminCrud(`tickets/${encodeURIComponent(ids[0])}/status`, "PATCH", { status: action === "Resolve" ? 2 : 3 });
+      await updateAdminStatus("ticket_categories", ids[0], "status", Number(row?.status) === 1 ? 0 : 1);
+    } else await updateAdminStatus("tickets", ids[0], "status", action === "Resolve" ? 2 : 3);
     changed(`${title}: ${action} completed.`);
   }
   const [exporting, setExporting] = useState(false);
@@ -278,6 +280,7 @@ export default function AdminSupport({ kind }: { kind: SupportList }) {
     </div>
     {exportError && <p role="alert" className="text-danger">{exportError}</p>}
     {mutationError && <p role="alert" className="alert alert-danger">{mutationError}</p>}
+    <AdminStatusToast success={mutationNotice} error={mutationError} />
     {mutationNotice && <p role="status" className="alert alert-success">{mutationNotice}</p>}
     <div className="row">
       <div className="col-md-4" ref={formArea}>

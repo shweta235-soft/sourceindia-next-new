@@ -58,6 +58,26 @@ async function markDeleted(c:PoolConnection,id:number):Promise<Response>{
  const [enquiry]=await rows(c,`SELECT ${enquiryColumns} FROM enquiries WHERE enquiry_id=?`,[id]);await c.commit();
  return response({message:'Enquiry and related data marked as deleted',enquiry:clean(enquiry)});
 }
+/** BULK260: Restore previously soft-deleted lead through its existing delete_status route.
+ * Mirrors exactly the related rows changed by markDeleted, under one transaction.
+ */
+async function restoreDeleted(c:PoolConnection,id:number):Promise<Response>{
+ const [enquiry]=await rows(c,'SELECT enquiry_id,is_delete FROM enquiries WHERE enquiry_id=? FOR UPDATE',[id]);
+ if(!enquiry)return closeWith(c,{message:'Enquiry not found'},404);
+ if(Number(enquiry.is_delete)!==1)return closeWith(c,{message:'Enquiry is not deleted'},409);
+ await execute(c,'UPDATE enquiries SET is_delete=0,updated_at=NOW() WHERE enquiry_id=?',[id]);
+ const messages=await rows(c,'SELECT enquiry_message_id FROM enquiry_messages WHERE enquiry_id=? ORDER BY enquiry_message_id LIMIT 1 FOR UPDATE',[id]);
+ if(messages.length)await execute(c,'UPDATE enquiry_messages SET is_delete=0,updated_at=NOW() WHERE enquiry_message_id=?',[Number(messages[0].enquiry_message_id)]);
+ const children=await rows(c,'SELECT enquiry_user_id FROM enquiry_users WHERE enquiry_id=? ORDER BY enquiry_user_id LIMIT 1 FOR UPDATE',[id]);
+ const child=children[0]?.enquiry_user_id?Number(children[0].enquiry_user_id):null;
+ if(child!==null){
+  await execute(c,'UPDATE enquiry_users SET is_delete=0,updated_at=NOW() WHERE enquiry_user_id=?',[child]);
+  const [message]=await rows(c,'SELECT user_message_id FROM user_messages WHERE message_id=? LIMIT 1 FOR UPDATE',[child]);
+  if(message)await execute(c,'UPDATE user_messages SET is_delete=0,updated_at=NOW() WHERE user_message_id=?',[Number(message.user_message_id)]);
+ }
+ const [restored]=await rows(c,`SELECT ${enquiryColumns} FROM enquiries WHERE enquiry_id=?`,[id]);
+ await c.commit();return response({message:'Enquiry restored successfully',enquiry:clean(restored)});
+}
 async function approval(c:PoolConnection,id:number,status:number):Promise<Response>{
  const [old]=await rows(c,'SELECT * FROM enquiries WHERE enquiry_id=? FOR UPDATE',[id]);if(!old)return closeWith(c,{message:'Enquiries not found'},404);
  await execute(c,'UPDATE enquiries SET is_approve=?,updated_at=NOW() WHERE enquiry_id=?',[status,id]);
@@ -170,6 +190,14 @@ export async function bulk181Write(req:NextRequest,action:Action,params?:{id:str
  let body:Obj={};if(action!=='delete'&&action!=='delete_status'){
   try{const raw:unknown=await req.json();if(!object(raw))return error('JSON object required');body=raw;}catch{return error('Invalid JSON body');}
  }
+ if(action==='delete_status'){
+  const raw=await req.text().catch(()=>null);
+  if(raw===null)return error('Invalid deletion status body');
+  if(raw.trim()){
+   try{const parsed:unknown=JSON.parse(raw);if(!object(parsed))return error('JSON object required');body=parsed;}catch{return error('Invalid JSON body');}
+  }
+  if(body.is_delete!==undefined&&body.is_delete!==0&&body.is_delete!==1)return error('Invalid delete status. Use 0 (restore) or 1 (delete).');
+ }
  const id=['delete','delete_status','account_status'].includes(action)?identifier(params?.id):null;
  if(['delete','delete_status','account_status'].includes(action)&&id===null)return error('Invalid enquiry ID');
  if(action==='account_status'&&body.is_approve!==0&&body.is_approve!==1)return response({message:'Invalid account status. Use 1 (Active) or 0 (Deactive).'},400);
@@ -181,7 +209,7 @@ export async function bulk181Write(req:NextRequest,action:Action,params?:{id:str
   await c.beginTransaction();
   switch(action){
    case 'delete':return await hardDelete(c,id!);
-   case 'delete_status':return await markDeleted(c,id!);
+   case 'delete_status':return body.is_delete===0?await restoreDeleted(c,id!):await markDeleted(c,id!);
    case 'account_status':return await approval(c,id!,Number(body.is_approve));
    case 'verify':return await issueOtp(c,email!,true);
    case 'resend-otp':return await issueOtp(c,email!,false);

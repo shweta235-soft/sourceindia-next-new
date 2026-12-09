@@ -13,6 +13,18 @@ const socialLinks = [
   { key: "instagram_url", Icon: BsInstagram, label: "Instagram" },
 ] as const;
 
+// Only configured, safe external URLs are clickable. React displays all five
+// brand icons even when a social URL is empty; keep the same visible set.
+function socialHref(value: unknown): string | null {
+  if (typeof value !== "string" || !value.trim()) return null;
+  try {
+    const parsed = new URL(value.trim());
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function FrontFooter() {
   const { siteSettings, loading } = useSiteSettings();
   if (loading || !siteSettings) return null;
@@ -88,8 +100,31 @@ export default function FrontFooter() {
               </div>
               {h.contactemail && <p className="d-flex mb-1"><i className="bx bx-envelope me-1" /><a href={`mailto:${h.contactemail}`}>{h.contactemail}</a></p>}
               {h.contactaddress && <div className="d-flex"><i className="bx bx-map me-1" />{h.contact_map_url ? <a href={h.contact_map_url} className="mb-2">{h.contactaddress.replace(/<[^>]*>/g, " ")}</a> : <div className="mb-2">{h.contactaddress.replace(/<[^>]*>/g, " ")}</div>}</div>}
-              <div className="social-icons">
-                {socialLinks.map(({ key, Icon, label }) => h[key] ? <a key={key} href={h[key]} target="_blank" rel="noopener noreferrer" aria-label={label}><Icon aria-hidden="true" /></a> : null)}
+              {/* React footer parity: five Bootstrap brand symbols, in the same order. */}
+              <div className="social-icons" style={{ display: "flex", alignItems: "center", flexWrap: "wrap" }}>
+                {socialLinks.map(({ key, Icon, label }) => {
+                  const href = socialHref(h[key]);
+                  const icon = <Icon aria-hidden="true" focusable="false" style={{ width: 16, height: 16, display: "block", flexShrink: 0 }} />;
+                  const iconStyle = {
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: 16,
+                    height: 18,
+                    marginRight: 10,
+                    lineHeight: 1,
+                    color: "#fff",
+                  } as const;
+                  return href ? (
+                    <a key={key} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} style={iconStyle}>
+                      {icon}
+                    </a>
+                  ) : (
+                    <span key={key} role="img" aria-label={`${label} link not configured`} title={`${label} link not configured`} style={iconStyle}>
+                      {icon}
+                    </span>
+                  );
+                })}
               </div>
             </div>
           </div>

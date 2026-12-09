@@ -47,7 +47,7 @@ async function body(req:NextRequest):Promise<Record<string,unknown>|null>{
 }
 const nil=(v:unknown)=>v===null||v===undefined||v==='';
 const whereEq=(p:URLSearchParams,col:string,key:string,conditions:string[],args:V[])=>{
- const raw=p.get(key);if(nil(raw))return true;const id=pos(raw);if(id===null)return false;
+ const raw=p.get(key);if(nil(raw))return true;const isFlag=key==='is_approve'||key==='product_status';const id=isFlag ? (raw==='0'||raw==='1'||raw==='2' ? Number(raw) : null) : pos(raw);if(id===null)return false;
  conditions.push(col+'=?');args.push(id);return true;
 };
 const like=(v:string)=>'%'+v.replace(/[!%_]/g,c=>'!'+c)+'%';
@@ -121,6 +121,7 @@ const productFieldSql=`p.product_id AS id,p.title,p.slug,p.code,p.article_number
 export async function serverSide(req:NextRequest){
  const p=q(req);const page=pos(p.get('page')||'1'),limit=pos(p.get('limit')||'10');
  if(!page||!limit||limit>100||page>1000000)return invalid('Invalid pagination');
+ if(p.has('getDeleted')&&!['true','false'].includes(p.get('getDeleted')??''))return invalid('Invalid getDeleted');
  const conditions=['p.is_delete=?'],values:V[]=[p.get('getDeleted')==='true'?1:0];
  for(const [key,col] of [['user_id','p.user_id'],['category','p.category'],['sub_category','p.sub_category'],
   ['item_category_id','p.item_category_id'],['item_subcategory_id','p.item_subcategory_id'],['item_id','p.item_id'],

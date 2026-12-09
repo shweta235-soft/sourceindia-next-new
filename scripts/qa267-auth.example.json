@@ -1,0 +1,9 @@
+{
+  "adminCookie": "si_admin_session=PASTE_LOCAL_VALUE",
+  "seller": {
+    "storageKey": "REPLACE_WITH_ACTUAL_LOCAL_STORAGE_KEY"
+  },
+  "buyer": {
+    "storageKey": "REPLACE_WITH_ACTUAL_LOCAL_STORAGE_KEY"
+  }
+}

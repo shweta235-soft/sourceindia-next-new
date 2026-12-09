@@ -27,7 +27,7 @@ export function parseLegacyStateFilters(url:string){
  if([...q.keys()].some(k=>!filterKeys.includes(k as typeof filterKeys[number])||q.getAll(k).length>1))return null;
  const o:Record<string,number[]>={};
  for(const k of filterKeys){
-  const input=q.get(k);if(input===null)continue;
+  const input=q.get(k);if(input===null||input.trim()==='')continue;
   const values=input.split(',');
   if(values.length<1||values.length>30||values.some(x=>locationPathId(x)===null))return null;
   o[k]=[...new Set(values.map(Number))];

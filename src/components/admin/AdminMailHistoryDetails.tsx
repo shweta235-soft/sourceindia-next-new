@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
+import { adminBulk260Mutation } from "@/lib/adminBulk260Actions";
 import { leadDate, leadText, type LeadRecord } from "@/lib/adminEnquiries";
 import { deletedMailHistoryPath, getMailHistory, mailCount, mailDeliveryStatuses, mailHistoryPath, mailLabel, mailType } from "@/lib/adminMailHistory";
 import DashboardTable, { type DashboardColumn } from "./DashboardTable";
@@ -13,6 +14,21 @@ export default function AdminMailHistoryDetails({ mailCode, deleted }: { mailCod
   const [status, setStatus] = useState("all");
   const [summary, setSummary] = useState<LeadRecord>();
   const [preview, setPreview] = useState<LeadRecord>();
+  const [busy, setBusy] = useState(false);
+  const [writeError, setWriteError] = useState("");
+  const [writeSuccess, setWriteSuccess] = useState("");
+  const [refresh, setRefresh] = useState(0);
+  async function resend(id?: string) {
+    if (!window.confirm(id ? "Resend this failed email?" : "Move failed emails to the pending queue?")) return;
+    setBusy(true); setWriteError(""); setWriteSuccess("");
+    try {
+      const route = id ? `/v2/api/seller_mail_histories/${encodeURIComponent(id)}/resend` :
+        `/v2/api/seller_mail_histories/bulk-resend-failed/${encodeURIComponent(mailCode)}`;
+      await adminBulk260Mutation(route, "POST");
+      setWriteSuccess(id ? "Email resend accepted by server." : "Failed mail queue updated."); setRefresh((n) => n + 1);
+    } catch (e) { setWriteError(e instanceof Error ? e.message : "Resend failed."); }
+    finally { setBusy(false); }
+  }
 
   const load = useCallback(async (params: URLSearchParams, signal: AbortSignal) => {
     params.set("code", mailCode);
@@ -42,7 +58,7 @@ export default function AdminMailHistoryDetails({ mailCode, deleted }: { mailCod
       <button className="btn btn-sm btn-outline-primary" type="button" aria-label="Preview email" onClick={() => setPreview(row)}>
         <i className="bx bx-show" aria-hidden="true" />
       </button>
-      {!deleted && row.is_failed === "1" && <button className="btn btn-sm btn-outline-success" type="button" aria-label="Resend email" disabled>
+      {!deleted && row.is_failed === "1" && <button className="btn btn-sm btn-outline-success" type="button" aria-label="Resend email" disabled={busy} onClick={() => void resend(leadText(row.id))}>
         <i className="bx bx-mail-send" aria-hidden="true" />
       </button>}
     </div> },
@@ -65,10 +81,12 @@ export default function AdminMailHistoryDetails({ mailCode, deleted }: { mailCod
             {mailType(leadText(summary?.mail_master_type))}
           </span>
           {!deleted && mailCount(summary?.failed_count) > 0 &&
-            <button className="btn btn-sm btn-outline-danger" type="button" disabled>Resend Failed</button>}
+            <button className="btn btn-sm btn-outline-danger" type="button" disabled={busy} onClick={() => void resend()}>Resend Failed</button>}
         </div>
       </div>
     </div></div></div>
+    {writeError && <p role="alert" className="text-danger">{writeError}</p>}
+    {writeSuccess && <p role="status" className="text-success">{writeSuccess}</p>}
     <MailHistoryCounters values={summary} />
     <div className="card mb-3"><div className="card-body"><div className="row g-2 align-items-center">
       <div className="col-12 col-sm-6 col-md-4 col-lg-3">
@@ -78,7 +96,7 @@ export default function AdminMailHistoryDetails({ mailCode, deleted }: { mailCod
         </select>
       </div>
     </div></div></div>
-    <DashboardTable key={status} title="Mail History Details" hideHeading columns={columns} load={load} />
+    <DashboardTable key={`${status}:${refresh}`} title="Mail History Details" hideHeading columns={columns} load={load} />
     {preview && <MailHistoryPreview row={preview} deleted={deleted} close={() => setPreview(undefined)} />}
   </>;
 }

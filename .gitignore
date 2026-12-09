@@ -7,3 +7,7 @@ node_modules
 # Locally generated QA credentials / never commit
 .env.bulk129.qa.local
 .env.bulk129.qa.*.local
+# Local backups, source snapshots, and QA response exports
+*.bak
+*.zip
+/qa-reports/

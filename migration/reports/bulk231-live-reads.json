@@ -1,0 +1,46 @@
+{
+  "time": "2026-12-03T09:07:14.157Z",
+  "origin": "http://127.0.0.1:3000",
+  "passed": 5,
+  "failed": 0,
+  "total": 5,
+  "authenticatedParityVerified": false,
+  "browserAcceptanceVerified": false,
+  "results": [
+    {
+      "name": "categories",
+      "path": "/v2/api/categories/category-item?is_delete=0&status=1&is_home=0&limit=50",
+      "status": "PASS",
+      "httpStatus": 200,
+      "detail": "categories=15"
+    },
+    {
+      "name": "seller companies",
+      "path": "/v2/api/products/companies?status=1&is_seller=1",
+      "status": "PASS",
+      "httpStatus": 200,
+      "detail": "total=391; page=20"
+    },
+    {
+      "name": "buyer companies",
+      "path": "/v2/api/products/companies?status=1&is_seller=0",
+      "status": "PASS",
+      "httpStatus": 200,
+      "detail": "total=179; page=20"
+    },
+    {
+      "name": "trading companies",
+      "path": "/v2/api/products/companies?status=1&is_trading=1",
+      "status": "PASS",
+      "httpStatus": 200,
+      "detail": "total=51; page=20"
+    },
+    {
+      "name": "bridge default-deny",
+      "path": "/v2/api/__bulk225_unregistered_safe_probe__",
+      "status": "PASS",
+      "httpStatus": 404,
+      "detail": "disabled header verified"
+    }
+  ]
+}

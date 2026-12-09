@@ -1,6 +1,7 @@
 /* BULK224_NATIVE_ADMIN_NO_REMOTE: remote Express URL replaced by native registered GET; signed Admin guard preserved. */
 import {nativeAdminGet} from '@/lib/localBulk224NativeAdminGet';
 import {bulk233SellerBaseline} from '@/lib/localBulk233SellerBaseline';
+import {recoverMemberGrid} from '@/lib/localBulk262MemberGrid';
 import { NextRequest, NextResponse } from "next/server";
 import { bulk168Read } from "@/lib/localBulk168Buyers";
 import { bulk170SellerGet } from "@/lib/localBulk170Sellers";
@@ -8,7 +9,7 @@ import { adminSessionCookie, readAdminSession } from "@/lib/adminSession";
 import { leadText } from "@/lib/adminEnquiries";
 import type { Member } from "@/lib/adminMembers";
 
-const variants = ["all", "inactive", "notApproved", "notCompleted", "deleted"];
+const variants = ["all", "active", "inactive", "notApproved", "notCompleted", "deleted"];
 const ids = /^\d{1,12}$/;
 const date = /^\d{4}-\d{2}-\d{2}$/;
 const buyerSort = ["id", "user_company", "address", "user_category", "full_name", "country_name", "created_at", "updated_at"];
@@ -143,7 +144,8 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    const variant = input.get("variant") ?? "all";
+    const requestedVariant = input.get("variant") ?? "all";
+    const variant = requestedVariant === "active" ? "all" : requestedVariant;
     const page = Number(input.get("page") ?? 1);
     const limit = Number(input.get("limit") ?? 25);
     if (action !== "list" || !variants.includes(variant) || !Number.isSafeInteger(page) || page < 1 || ![10, 25, 50, 100].includes(limit)) {
@@ -183,6 +185,12 @@ export async function GET(request: NextRequest) {
       return { data: result.data.map((row) => pick(row, commonFields)), totalRecords: result.totalRecords, filteredRecords: result.filteredRecords };
     }
 
+    // The original buyer grid lacks getNotCompleted and has contradictory is_approve filters
+    // for notApproved; these two variants use a real parameterized SQL query.
+    if (kind === "buyers" && (variant === "notCompleted" || variant === "notApproved")) {
+      const recovered = await recoverMemberGrid(kind, input);
+      if (recovered) return json(recovered);
+    }
     const sourcing = query.get("sourcing_interest");
     if (sourcing !== "yes" && sourcing !== "no") {
       query.delete("sourcing_interest");
@@ -237,6 +245,14 @@ export async function GET(request: NextRequest) {
     }
     return json({ data, totalRecords: first.totalRecords, filteredRecords });
   } catch (error) {
+    // BULK262: real SQL fallback for ALL five variants of BOTH member kinds.
+    // Only after native failure; do not mask invalid auth/requests or invent empty results.
+    if (action === "list" && (error instanceof UpstreamError ? error.status >= 500 : true)) {
+      try {
+        const recovered = await recoverMemberGrid(kind, input);
+        if (recovered) return json(recovered);
+      } catch { /* database/schema failure: preserve truthful 502 */ }
+    }
     // BULK233_NATIVE_SELLER_BASELINE_RECOVERY: only when rich native seller GET fails on server error.
     // Preserve signed Admin guard, scoped filters, and real SQL counts; never forge rows/counts.
     if(kind === 'sellers' && action === 'list' && error instanceof UpstreamError && error.status === 503){

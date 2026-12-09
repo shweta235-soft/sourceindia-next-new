@@ -1,0 +1,15 @@
+import fs from 'node:fs';import path from 'node:path';
+import {plan,probe} from './qa264-engine.mjs';
+import {autoFixtures} from './qa267-context.mjs';
+import {ORIGIN,sandboxEnv} from './qa268-sandbox.mjs';
+export function rolesFor(item){if(item.url==='/admin/login')return ['anonymous'];if(/^\/admin(?:\/|$)/.test(item.url))return ['admin'];if(item.kind==='page'&&item.file.includes('/(account)/'))return /^\/(add_product|my-product|edit_product|seller_enquiry|all-leads-chats)(?:\/|$)/.test(item.url)?['seller']:['buyer','seller'];if(/^\/(?:v2\/api\/signup\/profile|api\/local\/auth\/session|api\/account\/session)$/.test(item.url))return ['buyer','seller'];return ['anonymous'];}
+export async function readProbes(c,sessions,inventory,root=process.cwd()){let results=[];
+const env=sandboxEnv(c);for(const k of ['DB_HOST','DB_PORT','DB_USER','DB_PASSWORD','DB_NAME'])process.env[k]=env[k];const fixtures={...await autoFixtures(inventory,root),...JSON.parse(fs.readFileSync(path.join(root,'scripts','qa264-fixtures.json'),'utf8'))};
+ // Only the reviewed local baseline is loaded; never use stale private sessions or original DB IDs.
+ fixtures['GET /v2/api/products/companies']={url:'/v2/api/products/companies?is_approve=1',expected:[200]};fixtures['GET /admin/product-company-options']={url:'/admin/product-company-options?is_approve=2',expected:[200],role:'admin',contains:'data'};
+ for(const x of inventory){if(x.method==='GET'&&/^\/admin\/api\/local\/[\w-]+\/(count|server-side|chart|filtered|summary|list|colors)$/.test(x.url))fixtures['GET '+x.url]??={url:x.url,expected:[200],role:'admin',observation:true};}
+ for(const x of ['/v2/api/signup/profile','/api/local/auth/session','/api/account/session'])fixtures['GET '+x]={url:x,expected:[200],observation:true};
+ const list=inventory.filter(x=>x.kind==='api');for(const item of list){const p=plan(item,fixtures,'apis');if(p.skip){results.push({...item,status:'SKIP',detail:p.skip});continue;}const roles=rolesFor(item);const explicit=fixtures[item.method+' '+item.url]?.role;if(explicit&&explicit!=='anonymous'&&!roles.includes(explicit))roles.splice(0,roles.length,explicit);const per=[];for(const role of roles){if(role!=='anonymous'&&!sessions[role]){per.push({role,status:'SKIP',detail:'Dummy authentication failed preflight'});continue;}try{const r=await probe(item,{...p,role},ORIGIN,fetch,sessions);if(role!=='anonymous'&&r.status==='SKIP'&&([401,403].includes(r.http)||r.chain?.some(x=>x.path.includes('login')))){r.status='FAIL';r.detail='Verified dummy session rejected by this route; investigate authorization or role contract';}per.push({role,...r});}catch(e){per.push({role,status:'FAIL',detail:'Transport / timeout: '+e.name});}}
+ const main=per.find(r=>r.status==='FAIL')||per.find(r=>r.status==='SKIP')||per.find(r=>r.status==='OBSERVED')||per[0];results.push({...item,testUrl:p.url,...main,roleResults:per});}
+
+return results;}

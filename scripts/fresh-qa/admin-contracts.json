@@ -1,0 +1,6237 @@
+[
+  {
+    "key": "DELETE /admin/api/local/activities/[id]",
+    "url": "/admin/api/local/activities/[id]",
+    "file": "src/app/admin/api/local/activities/[id]/route.ts",
+    "method": "DELETE",
+    "handler": "bulk104Handle",
+    "resource": "activities",
+    "action": "delete",
+    "spec": {
+      "table": "activities",
+      "key": "activity_id",
+      "display": [
+        "uuid",
+        "name",
+        "coreactivity",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "coreactivity": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "DELETE /admin/api/local/activities/delete-selected",
+    "url": "/admin/api/local/activities/delete-selected",
+    "file": "src/app/admin/api/local/activities/delete-selected/route.ts",
+    "method": "DELETE",
+    "handler": "bulk104Handle",
+    "resource": "activities",
+    "action": "deleteSelected",
+    "spec": {
+      "table": "activities",
+      "key": "activity_id",
+      "display": [
+        "uuid",
+        "name",
+        "coreactivity",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "coreactivity": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "DELETE /admin/api/local/applications/[id]",
+    "url": "/admin/api/local/applications/[id]",
+    "file": "src/app/admin/api/local/applications/[id]/route.ts",
+    "method": "DELETE",
+    "handler": "bulk104Handle",
+    "resource": "applications",
+    "action": "delete",
+    "spec": {
+      "table": "applications",
+      "key": "application_id",
+      "display": [
+        "uuid",
+        "name",
+        "cat_file_id",
+        "stock_file_id",
+        "prefix",
+        "status",
+        "top_category",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "prefix"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "cat_file_id": {
+          "type": "int",
+          "min": 0
+        },
+        "stock_file_id": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "prefix": {
+          "type": "optionalText",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        },
+        "top_category": {
+          "type": "int",
+          "min": 0
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "DELETE /admin/api/local/applications/delete-selected",
+    "url": "/admin/api/local/applications/delete-selected",
+    "file": "src/app/admin/api/local/applications/delete-selected/route.ts",
+    "method": "DELETE",
+    "handler": "bulk104Handle",
+    "resource": "applications",
+    "action": "deleteSelected",
+    "spec": {
+      "table": "applications",
+      "key": "application_id",
+      "display": [
+        "uuid",
+        "name",
+        "cat_file_id",
+        "stock_file_id",
+        "prefix",
+        "status",
+        "top_category",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "prefix"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "cat_file_id": {
+          "type": "int",
+          "min": 0
+        },
+        "stock_file_id": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "prefix": {
+          "type": "optionalText",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        },
+        "top_category": {
+          "type": "int",
+          "min": 0
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "DELETE /admin/api/local/contacts/[id]",
+    "url": "/admin/api/local/contacts/[id]",
+    "file": "src/app/admin/api/local/contacts/[id]/route.ts",
+    "method": "DELETE",
+    "handler": "bulk104Handle",
+    "resource": "contacts",
+    "action": "delete",
+    "spec": {
+      "table": "contacts",
+      "key": "contact_id",
+      "display": [
+        "uuid",
+        "fname",
+        "lname",
+        "email",
+        "subject",
+        "message",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "fname",
+        "lname",
+        "email",
+        "subject"
+      ],
+      "softDelete": true,
+      "status": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "DELETE /admin/api/local/contacts/delete-selected",
+    "url": "/admin/api/local/contacts/delete-selected",
+    "file": "src/app/admin/api/local/contacts/delete-selected/route.ts",
+    "method": "DELETE",
+    "handler": "bulk104Handle",
+    "resource": "contacts",
+    "action": "deleteSelected",
+    "spec": {
+      "table": "contacts",
+      "key": "contact_id",
+      "display": [
+        "uuid",
+        "fname",
+        "lname",
+        "email",
+        "subject",
+        "message",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "fname",
+        "lname",
+        "email",
+        "subject"
+      ],
+      "softDelete": true,
+      "status": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "DELETE /admin/api/local/core-activities/[id]",
+    "url": "/admin/api/local/core-activities/[id]",
+    "file": "src/app/admin/api/local/core-activities/[id]/route.ts",
+    "method": "DELETE",
+    "handler": "bulk104Handle",
+    "resource": "core-activities",
+    "action": "delete",
+    "spec": {
+      "table": "core_activities",
+      "key": "core_activity_id",
+      "display": [
+        "uuid",
+        "name",
+        "color",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "color": {
+          "type": "text",
+          "max": 255
+        },
+        "file_id": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "DELETE /admin/api/local/core-activities/delete-selected",
+    "url": "/admin/api/local/core-activities/delete-selected",
+    "file": "src/app/admin/api/local/core-activities/delete-selected/route.ts",
+    "method": "DELETE",
+    "handler": "bulk104Handle",
+    "resource": "core-activities",
+    "action": "deleteSelected",
+    "spec": {
+      "table": "core_activities",
+      "key": "core_activity_id",
+      "display": [
+        "uuid",
+        "name",
+        "color",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "color": {
+          "type": "text",
+          "max": 255
+        },
+        "file_id": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "DELETE /admin/api/local/home-banners/[id]",
+    "url": "/admin/api/local/home-banners/[id]",
+    "file": "src/app/admin/api/local/home-banners/[id]/route.ts",
+    "method": "DELETE",
+    "handler": "bulk107Handle",
+    "resource": "home-banners",
+    "action": "delete",
+    "spec": {
+      "table": "home_banners",
+      "key": "home_banner_id",
+      "columns": [
+        "uuid",
+        "title",
+        "sub_title",
+        "description",
+        "button_text",
+        "button_url",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "title",
+        "sub_title"
+      ],
+      "status": true,
+      "deleted": true
+    },
+    "config": {
+      "required": [
+        "file_id"
+      ],
+      "fields": {
+        "title": "nullableShort",
+        "sub_title": "nullableShort",
+        "description": "nullableLong",
+        "button_text": "nullableShort",
+        "button_url": "nullableShort",
+        "file_id": "int",
+        "status": "bit"
+      },
+      "slug": false,
+      "softDelete": true,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "DELETE /admin/api/local/interest-subcategories/[id]",
+    "url": "/admin/api/local/interest-subcategories/[id]",
+    "file": "src/app/admin/api/local/interest-subcategories/[id]/route.ts",
+    "method": "DELETE",
+    "handler": "bulk104Handle",
+    "resource": "interest-subcategories",
+    "action": "delete",
+    "spec": {
+      "table": "interest_sub_categories",
+      "key": "interest_sub_category_id",
+      "display": [
+        "uuid",
+        "name",
+        "interest_category_id",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "interest_category_id": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": false,
+      "status": true
+    },
+    "config": null,
+    "unsupported": true
+  },
+  {
+    "key": "DELETE /admin/api/local/interest-subcategories/delete-selected",
+    "url": "/admin/api/local/interest-subcategories/delete-selected",
+    "file": "src/app/admin/api/local/interest-subcategories/delete-selected/route.ts",
+    "method": "DELETE",
+    "handler": "bulk104Handle",
+    "resource": "interest-subcategories",
+    "action": "deleteSelected",
+    "spec": {
+      "table": "interest_sub_categories",
+      "key": "interest_sub_category_id",
+      "display": [
+        "uuid",
+        "name",
+        "interest_category_id",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "interest_category_id": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": false,
+      "status": true
+    },
+    "config": null,
+    "unsupported": true
+  },
+  {
+    "key": "DELETE /admin/api/local/membership-plans/[id]",
+    "url": "/admin/api/local/membership-plans/[id]",
+    "file": "src/app/admin/api/local/membership-plans/[id]/route.ts",
+    "method": "DELETE",
+    "handler": "bulk104Handle",
+    "resource": "membership-plans",
+    "action": "delete",
+    "spec": {
+      "table": "membership_plans",
+      "key": "membership_plan_id",
+      "display": [
+        "uuid",
+        "name",
+        "sub_title",
+        "status",
+        "price",
+        "free",
+        "user",
+        "enquiries",
+        "category",
+        "product",
+        "is_default",
+        "expire_days",
+        "is_delete",
+        "elcina_plan",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "sub_title"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "sub_title": {
+          "type": "optionalText",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        },
+        "price": {
+          "type": "int",
+          "min": 0
+        },
+        "free": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "user": {
+          "type": "int",
+          "min": 0
+        },
+        "enquiries": {
+          "type": "int",
+          "min": 0
+        },
+        "category": {
+          "type": "int",
+          "min": 0
+        },
+        "product": {
+          "type": "int",
+          "min": 0
+        },
+        "is_default": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "expire_days": {
+          "type": "int",
+          "min": 1
+        },
+        "elcina_plan": {
+          "type": "optionalInt",
+          "min": 0
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "DELETE /admin/api/local/membership-plans/delete-selected",
+    "url": "/admin/api/local/membership-plans/delete-selected",
+    "file": "src/app/admin/api/local/membership-plans/delete-selected/route.ts",
+    "method": "DELETE",
+    "handler": "bulk104Handle",
+    "resource": "membership-plans",
+    "action": "deleteSelected",
+    "spec": {
+      "table": "membership_plans",
+      "key": "membership_plan_id",
+      "display": [
+        "uuid",
+        "name",
+        "sub_title",
+        "status",
+        "price",
+        "free",
+        "user",
+        "enquiries",
+        "category",
+        "product",
+        "is_default",
+        "expire_days",
+        "is_delete",
+        "elcina_plan",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "sub_title"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "sub_title": {
+          "type": "optionalText",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        },
+        "price": {
+          "type": "int",
+          "min": 0
+        },
+        "free": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "user": {
+          "type": "int",
+          "min": 0
+        },
+        "enquiries": {
+          "type": "int",
+          "min": 0
+        },
+        "category": {
+          "type": "int",
+          "min": 0
+        },
+        "product": {
+          "type": "int",
+          "min": 0
+        },
+        "is_default": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "expire_days": {
+          "type": "int",
+          "min": 1
+        },
+        "elcina_plan": {
+          "type": "optionalInt",
+          "min": 0
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "DELETE /admin/api/local/roles/[id]",
+    "url": "/admin/api/local/roles/[id]",
+    "file": "src/app/admin/api/local/roles/[id]/route.ts",
+    "method": "DELETE",
+    "handler": "bulk104Handle",
+    "resource": "roles",
+    "action": "delete",
+    "spec": {
+      "table": "roles",
+      "key": "role_id",
+      "display": [
+        "uuid",
+        "name",
+        "ticket_category",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "ticket_category": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "DELETE /admin/api/local/roles/delete-selected",
+    "url": "/admin/api/local/roles/delete-selected",
+    "file": "src/app/admin/api/local/roles/delete-selected/route.ts",
+    "method": "DELETE",
+    "handler": "bulk104Handle",
+    "resource": "roles",
+    "action": "deleteSelected",
+    "spec": {
+      "table": "roles",
+      "key": "role_id",
+      "display": [
+        "uuid",
+        "name",
+        "ticket_category",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "ticket_category": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "DELETE /admin/api/local/shortcut-menus/[id]",
+    "url": "/admin/api/local/shortcut-menus/[id]",
+    "file": "src/app/admin/api/local/shortcut-menus/[id]/route.ts",
+    "method": "DELETE",
+    "handler": "bulk104Handle",
+    "resource": "shortcut-menus",
+    "action": "delete",
+    "spec": {
+      "table": "shortcut_menus",
+      "key": "shortcut_id",
+      "display": [
+        "uuid",
+        "name",
+        "link",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "link": {
+          "type": "url",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "DELETE /admin/api/local/shortcut-menus/delete-selected",
+    "url": "/admin/api/local/shortcut-menus/delete-selected",
+    "file": "src/app/admin/api/local/shortcut-menus/delete-selected/route.ts",
+    "method": "DELETE",
+    "handler": "bulk104Handle",
+    "resource": "shortcut-menus",
+    "action": "deleteSelected",
+    "spec": {
+      "table": "shortcut_menus",
+      "key": "shortcut_id",
+      "display": [
+        "uuid",
+        "name",
+        "link",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "link": {
+          "type": "url",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "DELETE /admin/api/local/static-pages/[id]",
+    "url": "/admin/api/local/static-pages/[id]",
+    "file": "src/app/admin/api/local/static-pages/[id]/route.ts",
+    "method": "DELETE",
+    "handler": "bulk107Handle",
+    "resource": "static-pages",
+    "action": "delete",
+    "spec": {
+      "table": "pages",
+      "key": "page_id",
+      "columns": [
+        "uuid",
+        "title",
+        "description",
+        "is_edit",
+        "meta_title",
+        "meta_keyword",
+        "meta_description",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "title",
+        "meta_title"
+      ],
+      "status": false,
+      "deleted": true
+    },
+    "config": {
+      "required": [
+        "title",
+        "description",
+        "is_edit"
+      ],
+      "fields": {
+        "title": "short",
+        "description": "long",
+        "is_edit": "bit",
+        "meta_title": "nullableShort",
+        "meta_keyword": "nullableShort",
+        "meta_description": "nullableShort"
+      },
+      "slug": false,
+      "softDelete": true,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/activities",
+    "url": "/admin/api/local/activities",
+    "file": "src/app/admin/api/local/activities/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "activities",
+    "action": "list",
+    "spec": {
+      "table": "activities",
+      "key": "activity_id",
+      "display": [
+        "uuid",
+        "name",
+        "coreactivity",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "coreactivity": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/activities/[id]",
+    "url": "/admin/api/local/activities/[id]",
+    "file": "src/app/admin/api/local/activities/[id]/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "activities",
+    "action": "detail",
+    "spec": {
+      "table": "activities",
+      "key": "activity_id",
+      "display": [
+        "uuid",
+        "name",
+        "coreactivity",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "coreactivity": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/activities/count",
+    "url": "/admin/api/local/activities/count",
+    "file": "src/app/admin/api/local/activities/count/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "activities",
+    "action": "count",
+    "spec": {
+      "table": "activities",
+      "key": "activity_id",
+      "display": [
+        "uuid",
+        "name",
+        "coreactivity",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "coreactivity": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/activities/server-side",
+    "url": "/admin/api/local/activities/server-side",
+    "file": "src/app/admin/api/local/activities/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "activities",
+    "action": "serverSide",
+    "spec": {
+      "table": "activities",
+      "key": "activity_id",
+      "display": [
+        "uuid",
+        "name",
+        "coreactivity",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "coreactivity": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/applications",
+    "url": "/admin/api/local/applications",
+    "file": "src/app/admin/api/local/applications/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "applications",
+    "action": "list",
+    "spec": {
+      "table": "applications",
+      "key": "application_id",
+      "display": [
+        "uuid",
+        "name",
+        "cat_file_id",
+        "stock_file_id",
+        "prefix",
+        "status",
+        "top_category",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "prefix"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "cat_file_id": {
+          "type": "int",
+          "min": 0
+        },
+        "stock_file_id": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "prefix": {
+          "type": "optionalText",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        },
+        "top_category": {
+          "type": "int",
+          "min": 0
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/applications/[id]",
+    "url": "/admin/api/local/applications/[id]",
+    "file": "src/app/admin/api/local/applications/[id]/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "applications",
+    "action": "detail",
+    "spec": {
+      "table": "applications",
+      "key": "application_id",
+      "display": [
+        "uuid",
+        "name",
+        "cat_file_id",
+        "stock_file_id",
+        "prefix",
+        "status",
+        "top_category",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "prefix"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "cat_file_id": {
+          "type": "int",
+          "min": 0
+        },
+        "stock_file_id": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "prefix": {
+          "type": "optionalText",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        },
+        "top_category": {
+          "type": "int",
+          "min": 0
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/applications/count",
+    "url": "/admin/api/local/applications/count",
+    "file": "src/app/admin/api/local/applications/count/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "applications",
+    "action": "count",
+    "spec": {
+      "table": "applications",
+      "key": "application_id",
+      "display": [
+        "uuid",
+        "name",
+        "cat_file_id",
+        "stock_file_id",
+        "prefix",
+        "status",
+        "top_category",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "prefix"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "cat_file_id": {
+          "type": "int",
+          "min": 0
+        },
+        "stock_file_id": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "prefix": {
+          "type": "optionalText",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        },
+        "top_category": {
+          "type": "int",
+          "min": 0
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/applications/server-side",
+    "url": "/admin/api/local/applications/server-side",
+    "file": "src/app/admin/api/local/applications/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "applications",
+    "action": "serverSide",
+    "spec": {
+      "table": "applications",
+      "key": "application_id",
+      "display": [
+        "uuid",
+        "name",
+        "cat_file_id",
+        "stock_file_id",
+        "prefix",
+        "status",
+        "top_category",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "prefix"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "cat_file_id": {
+          "type": "int",
+          "min": 0
+        },
+        "stock_file_id": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "prefix": {
+          "type": "optionalText",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        },
+        "top_category": {
+          "type": "int",
+          "min": 0
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/contacts",
+    "url": "/admin/api/local/contacts",
+    "file": "src/app/admin/api/local/contacts/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "contacts",
+    "action": "list",
+    "spec": {
+      "table": "contacts",
+      "key": "contact_id",
+      "display": [
+        "uuid",
+        "fname",
+        "lname",
+        "email",
+        "subject",
+        "message",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "fname",
+        "lname",
+        "email",
+        "subject"
+      ],
+      "softDelete": true,
+      "status": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/contacts/[id]",
+    "url": "/admin/api/local/contacts/[id]",
+    "file": "src/app/admin/api/local/contacts/[id]/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "contacts",
+    "action": "detail",
+    "spec": {
+      "table": "contacts",
+      "key": "contact_id",
+      "display": [
+        "uuid",
+        "fname",
+        "lname",
+        "email",
+        "subject",
+        "message",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "fname",
+        "lname",
+        "email",
+        "subject"
+      ],
+      "softDelete": true,
+      "status": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/contacts/count",
+    "url": "/admin/api/local/contacts/count",
+    "file": "src/app/admin/api/local/contacts/count/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "contacts",
+    "action": "count",
+    "spec": {
+      "table": "contacts",
+      "key": "contact_id",
+      "display": [
+        "uuid",
+        "fname",
+        "lname",
+        "email",
+        "subject",
+        "message",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "fname",
+        "lname",
+        "email",
+        "subject"
+      ],
+      "softDelete": true,
+      "status": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/contacts/server-side",
+    "url": "/admin/api/local/contacts/server-side",
+    "file": "src/app/admin/api/local/contacts/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "contacts",
+    "action": "serverSide",
+    "spec": {
+      "table": "contacts",
+      "key": "contact_id",
+      "display": [
+        "uuid",
+        "fname",
+        "lname",
+        "email",
+        "subject",
+        "message",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "fname",
+        "lname",
+        "email",
+        "subject"
+      ],
+      "softDelete": true,
+      "status": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/core-activities",
+    "url": "/admin/api/local/core-activities",
+    "file": "src/app/admin/api/local/core-activities/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "core-activities",
+    "action": "list",
+    "spec": {
+      "table": "core_activities",
+      "key": "core_activity_id",
+      "display": [
+        "uuid",
+        "name",
+        "color",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "color": {
+          "type": "text",
+          "max": 255
+        },
+        "file_id": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/core-activities/[id]",
+    "url": "/admin/api/local/core-activities/[id]",
+    "file": "src/app/admin/api/local/core-activities/[id]/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "core-activities",
+    "action": "detail",
+    "spec": {
+      "table": "core_activities",
+      "key": "core_activity_id",
+      "display": [
+        "uuid",
+        "name",
+        "color",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "color": {
+          "type": "text",
+          "max": 255
+        },
+        "file_id": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/core-activities/count",
+    "url": "/admin/api/local/core-activities/count",
+    "file": "src/app/admin/api/local/core-activities/count/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "core-activities",
+    "action": "count",
+    "spec": {
+      "table": "core_activities",
+      "key": "core_activity_id",
+      "display": [
+        "uuid",
+        "name",
+        "color",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "color": {
+          "type": "text",
+          "max": 255
+        },
+        "file_id": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/core-activities/server-side",
+    "url": "/admin/api/local/core-activities/server-side",
+    "file": "src/app/admin/api/local/core-activities/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "core-activities",
+    "action": "serverSide",
+    "spec": {
+      "table": "core_activities",
+      "key": "core_activity_id",
+      "display": [
+        "uuid",
+        "name",
+        "color",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "color": {
+          "type": "text",
+          "max": 255
+        },
+        "file_id": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/designations",
+    "url": "/admin/api/local/designations",
+    "file": "src/app/admin/api/local/designations/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "designations",
+    "action": "list",
+    "spec": {
+      "table": "designations",
+      "key": "designation_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/designations/[id]",
+    "url": "/admin/api/local/designations/[id]",
+    "file": "src/app/admin/api/local/designations/[id]/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "designations",
+    "action": "detail",
+    "spec": {
+      "table": "designations",
+      "key": "designation_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/designations/count",
+    "url": "/admin/api/local/designations/count",
+    "file": "src/app/admin/api/local/designations/count/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "designations",
+    "action": "count",
+    "spec": {
+      "table": "designations",
+      "key": "designation_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/designations/server-side",
+    "url": "/admin/api/local/designations/server-side",
+    "file": "src/app/admin/api/local/designations/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "designations",
+    "action": "serverSide",
+    "spec": {
+      "table": "designations",
+      "key": "designation_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/home-banners",
+    "url": "/admin/api/local/home-banners",
+    "file": "src/app/admin/api/local/home-banners/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "home-banners",
+    "action": "list",
+    "spec": {
+      "table": "home_banners",
+      "key": "home_banner_id",
+      "columns": [
+        "uuid",
+        "title",
+        "sub_title",
+        "description",
+        "button_text",
+        "button_url",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "title",
+        "sub_title"
+      ],
+      "status": true,
+      "deleted": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/home-banners/[id]",
+    "url": "/admin/api/local/home-banners/[id]",
+    "file": "src/app/admin/api/local/home-banners/[id]/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "home-banners",
+    "action": "detail",
+    "spec": {
+      "table": "home_banners",
+      "key": "home_banner_id",
+      "columns": [
+        "uuid",
+        "title",
+        "sub_title",
+        "description",
+        "button_text",
+        "button_url",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "title",
+        "sub_title"
+      ],
+      "status": true,
+      "deleted": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/home-banners/count",
+    "url": "/admin/api/local/home-banners/count",
+    "file": "src/app/admin/api/local/home-banners/count/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "home-banners",
+    "action": "count",
+    "spec": {
+      "table": "home_banners",
+      "key": "home_banner_id",
+      "columns": [
+        "uuid",
+        "title",
+        "sub_title",
+        "description",
+        "button_text",
+        "button_url",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "title",
+        "sub_title"
+      ],
+      "status": true,
+      "deleted": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/home-banners/server-side",
+    "url": "/admin/api/local/home-banners/server-side",
+    "file": "src/app/admin/api/local/home-banners/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "home-banners",
+    "action": "serverSide",
+    "spec": {
+      "table": "home_banners",
+      "key": "home_banner_id",
+      "columns": [
+        "uuid",
+        "title",
+        "sub_title",
+        "description",
+        "button_text",
+        "button_url",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "title",
+        "sub_title"
+      ],
+      "status": true,
+      "deleted": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/home-settings",
+    "url": "/admin/api/local/home-settings",
+    "file": "src/app/admin/api/local/home-settings/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "home-settings",
+    "action": "list",
+    "spec": {
+      "table": "home_settings",
+      "key": "home_setting_id",
+      "columns": [
+        "uuid",
+        "page",
+        "section",
+        "meta_key",
+        "meta_value",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "page",
+        "section",
+        "meta_key"
+      ],
+      "status": false,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/home-settings/[id]",
+    "url": "/admin/api/local/home-settings/[id]",
+    "file": "src/app/admin/api/local/home-settings/[id]/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "home-settings",
+    "action": "detail",
+    "spec": {
+      "table": "home_settings",
+      "key": "home_setting_id",
+      "columns": [
+        "uuid",
+        "page",
+        "section",
+        "meta_key",
+        "meta_value",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "page",
+        "section",
+        "meta_key"
+      ],
+      "status": false,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/home-settings/count",
+    "url": "/admin/api/local/home-settings/count",
+    "file": "src/app/admin/api/local/home-settings/count/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "home-settings",
+    "action": "count",
+    "spec": {
+      "table": "home_settings",
+      "key": "home_setting_id",
+      "columns": [
+        "uuid",
+        "page",
+        "section",
+        "meta_key",
+        "meta_value",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "page",
+        "section",
+        "meta_key"
+      ],
+      "status": false,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/home-settings/server-side",
+    "url": "/admin/api/local/home-settings/server-side",
+    "file": "src/app/admin/api/local/home-settings/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "home-settings",
+    "action": "serverSide",
+    "spec": {
+      "table": "home_settings",
+      "key": "home_setting_id",
+      "columns": [
+        "uuid",
+        "page",
+        "section",
+        "meta_key",
+        "meta_value",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "page",
+        "section",
+        "meta_key"
+      ],
+      "status": false,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/interest-subcategories/server-side",
+    "url": "/admin/api/local/interest-subcategories/server-side",
+    "file": "src/app/admin/api/local/interest-subcategories/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "interest-subcategories",
+    "action": "serverSide",
+    "spec": {
+      "table": "interest_sub_categories",
+      "key": "interest_sub_category_id",
+      "display": [
+        "uuid",
+        "name",
+        "interest_category_id",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "interest_category_id": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": false,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/item-categories",
+    "url": "/admin/api/local/item-categories",
+    "file": "src/app/admin/api/local/item-categories/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "item-categories",
+    "action": "list",
+    "spec": {
+      "table": "item_category",
+      "key": "item_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "file_id",
+        "category_id",
+        "subcategory_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "category_id"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/item-categories/[id]",
+    "url": "/admin/api/local/item-categories/[id]",
+    "file": "src/app/admin/api/local/item-categories/[id]/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "item-categories",
+    "action": "detail",
+    "spec": {
+      "table": "item_category",
+      "key": "item_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "file_id",
+        "category_id",
+        "subcategory_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "category_id"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/item-categories/count",
+    "url": "/admin/api/local/item-categories/count",
+    "file": "src/app/admin/api/local/item-categories/count/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "item-categories",
+    "action": "count",
+    "spec": {
+      "table": "item_category",
+      "key": "item_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "file_id",
+        "category_id",
+        "subcategory_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "category_id"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/item-categories/server-side",
+    "url": "/admin/api/local/item-categories/server-side",
+    "file": "src/app/admin/api/local/item-categories/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "item-categories",
+    "action": "serverSide",
+    "spec": {
+      "table": "item_category",
+      "key": "item_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "file_id",
+        "category_id",
+        "subcategory_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "category_id"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/item-subcategories",
+    "url": "/admin/api/local/item-subcategories",
+    "file": "src/app/admin/api/local/item-subcategories/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "item-subcategories",
+    "action": "list",
+    "spec": {
+      "table": "item_subcategory",
+      "key": "item_subcategory_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "file_id",
+        "item_category_id",
+        "category_id",
+        "subcategory_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "item_category_id"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/item-subcategories/[id]",
+    "url": "/admin/api/local/item-subcategories/[id]",
+    "file": "src/app/admin/api/local/item-subcategories/[id]/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "item-subcategories",
+    "action": "detail",
+    "spec": {
+      "table": "item_subcategory",
+      "key": "item_subcategory_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "file_id",
+        "item_category_id",
+        "category_id",
+        "subcategory_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "item_category_id"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/item-subcategories/count",
+    "url": "/admin/api/local/item-subcategories/count",
+    "file": "src/app/admin/api/local/item-subcategories/count/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "item-subcategories",
+    "action": "count",
+    "spec": {
+      "table": "item_subcategory",
+      "key": "item_subcategory_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "file_id",
+        "item_category_id",
+        "category_id",
+        "subcategory_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "item_category_id"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/item-subcategories/server-side",
+    "url": "/admin/api/local/item-subcategories/server-side",
+    "file": "src/app/admin/api/local/item-subcategories/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "item-subcategories",
+    "action": "serverSide",
+    "spec": {
+      "table": "item_subcategory",
+      "key": "item_subcategory_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "file_id",
+        "item_category_id",
+        "category_id",
+        "subcategory_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "item_category_id"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/mail-master",
+    "url": "/admin/api/local/mail-master",
+    "file": "src/app/admin/api/local/mail-master/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "mail-master",
+    "action": "list",
+    "spec": {
+      "table": "mail_master",
+      "key": "mail_master_id",
+      "columns": [
+        "code",
+        "list",
+        "type",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "code",
+        "list",
+        "type"
+      ],
+      "status": false,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/mail-master/[id]",
+    "url": "/admin/api/local/mail-master/[id]",
+    "file": "src/app/admin/api/local/mail-master/[id]/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "mail-master",
+    "action": "detail",
+    "spec": {
+      "table": "mail_master",
+      "key": "mail_master_id",
+      "columns": [
+        "code",
+        "list",
+        "type",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "code",
+        "list",
+        "type"
+      ],
+      "status": false,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/mail-master/count",
+    "url": "/admin/api/local/mail-master/count",
+    "file": "src/app/admin/api/local/mail-master/count/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "mail-master",
+    "action": "count",
+    "spec": {
+      "table": "mail_master",
+      "key": "mail_master_id",
+      "columns": [
+        "code",
+        "list",
+        "type",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "code",
+        "list",
+        "type"
+      ],
+      "status": false,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/mail-master/server-side",
+    "url": "/admin/api/local/mail-master/server-side",
+    "file": "src/app/admin/api/local/mail-master/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "mail-master",
+    "action": "serverSide",
+    "spec": {
+      "table": "mail_master",
+      "key": "mail_master_id",
+      "columns": [
+        "code",
+        "list",
+        "type",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "code",
+        "list",
+        "type"
+      ],
+      "status": false,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/membership-plans",
+    "url": "/admin/api/local/membership-plans",
+    "file": "src/app/admin/api/local/membership-plans/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "membership-plans",
+    "action": "list",
+    "spec": {
+      "table": "membership_plans",
+      "key": "membership_plan_id",
+      "display": [
+        "uuid",
+        "name",
+        "sub_title",
+        "status",
+        "price",
+        "free",
+        "user",
+        "enquiries",
+        "category",
+        "product",
+        "is_default",
+        "expire_days",
+        "is_delete",
+        "elcina_plan",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "sub_title"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "sub_title": {
+          "type": "optionalText",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        },
+        "price": {
+          "type": "int",
+          "min": 0
+        },
+        "free": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "user": {
+          "type": "int",
+          "min": 0
+        },
+        "enquiries": {
+          "type": "int",
+          "min": 0
+        },
+        "category": {
+          "type": "int",
+          "min": 0
+        },
+        "product": {
+          "type": "int",
+          "min": 0
+        },
+        "is_default": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "expire_days": {
+          "type": "int",
+          "min": 1
+        },
+        "elcina_plan": {
+          "type": "optionalInt",
+          "min": 0
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/membership-plans/[id]",
+    "url": "/admin/api/local/membership-plans/[id]",
+    "file": "src/app/admin/api/local/membership-plans/[id]/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "membership-plans",
+    "action": "detail",
+    "spec": {
+      "table": "membership_plans",
+      "key": "membership_plan_id",
+      "display": [
+        "uuid",
+        "name",
+        "sub_title",
+        "status",
+        "price",
+        "free",
+        "user",
+        "enquiries",
+        "category",
+        "product",
+        "is_default",
+        "expire_days",
+        "is_delete",
+        "elcina_plan",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "sub_title"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "sub_title": {
+          "type": "optionalText",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        },
+        "price": {
+          "type": "int",
+          "min": 0
+        },
+        "free": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "user": {
+          "type": "int",
+          "min": 0
+        },
+        "enquiries": {
+          "type": "int",
+          "min": 0
+        },
+        "category": {
+          "type": "int",
+          "min": 0
+        },
+        "product": {
+          "type": "int",
+          "min": 0
+        },
+        "is_default": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "expire_days": {
+          "type": "int",
+          "min": 1
+        },
+        "elcina_plan": {
+          "type": "optionalInt",
+          "min": 0
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/membership-plans/count",
+    "url": "/admin/api/local/membership-plans/count",
+    "file": "src/app/admin/api/local/membership-plans/count/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "membership-plans",
+    "action": "count",
+    "spec": {
+      "table": "membership_plans",
+      "key": "membership_plan_id",
+      "display": [
+        "uuid",
+        "name",
+        "sub_title",
+        "status",
+        "price",
+        "free",
+        "user",
+        "enquiries",
+        "category",
+        "product",
+        "is_default",
+        "expire_days",
+        "is_delete",
+        "elcina_plan",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "sub_title"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "sub_title": {
+          "type": "optionalText",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        },
+        "price": {
+          "type": "int",
+          "min": 0
+        },
+        "free": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "user": {
+          "type": "int",
+          "min": 0
+        },
+        "enquiries": {
+          "type": "int",
+          "min": 0
+        },
+        "category": {
+          "type": "int",
+          "min": 0
+        },
+        "product": {
+          "type": "int",
+          "min": 0
+        },
+        "is_default": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "expire_days": {
+          "type": "int",
+          "min": 1
+        },
+        "elcina_plan": {
+          "type": "optionalInt",
+          "min": 0
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/membership-plans/server-side",
+    "url": "/admin/api/local/membership-plans/server-side",
+    "file": "src/app/admin/api/local/membership-plans/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "membership-plans",
+    "action": "serverSide",
+    "spec": {
+      "table": "membership_plans",
+      "key": "membership_plan_id",
+      "display": [
+        "uuid",
+        "name",
+        "sub_title",
+        "status",
+        "price",
+        "free",
+        "user",
+        "enquiries",
+        "category",
+        "product",
+        "is_default",
+        "expire_days",
+        "is_delete",
+        "elcina_plan",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "sub_title"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "sub_title": {
+          "type": "optionalText",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        },
+        "price": {
+          "type": "int",
+          "min": 0
+        },
+        "free": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "user": {
+          "type": "int",
+          "min": 0
+        },
+        "enquiries": {
+          "type": "int",
+          "min": 0
+        },
+        "category": {
+          "type": "int",
+          "min": 0
+        },
+        "product": {
+          "type": "int",
+          "min": 0
+        },
+        "is_default": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "expire_days": {
+          "type": "int",
+          "min": 1
+        },
+        "elcina_plan": {
+          "type": "optionalInt",
+          "min": 0
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/nature-businesses",
+    "url": "/admin/api/local/nature-businesses",
+    "file": "src/app/admin/api/local/nature-businesses/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "nature-businesses",
+    "action": "list",
+    "spec": {
+      "table": "nature_businesses",
+      "key": "nature_business_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/nature-businesses/[id]",
+    "url": "/admin/api/local/nature-businesses/[id]",
+    "file": "src/app/admin/api/local/nature-businesses/[id]/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "nature-businesses",
+    "action": "detail",
+    "spec": {
+      "table": "nature_businesses",
+      "key": "nature_business_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/nature-businesses/count",
+    "url": "/admin/api/local/nature-businesses/count",
+    "file": "src/app/admin/api/local/nature-businesses/count/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "nature-businesses",
+    "action": "count",
+    "spec": {
+      "table": "nature_businesses",
+      "key": "nature_business_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/nature-businesses/server-side",
+    "url": "/admin/api/local/nature-businesses/server-side",
+    "file": "src/app/admin/api/local/nature-businesses/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "nature-businesses",
+    "action": "serverSide",
+    "spec": {
+      "table": "nature_businesses",
+      "key": "nature_business_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/product-categories",
+    "url": "/admin/api/local/product-categories",
+    "file": "src/app/admin/api/local/product-categories/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "product-categories",
+    "action": "list",
+    "spec": {
+      "table": "categories",
+      "key": "category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "cat_file_id",
+        "stock_file_id",
+        "prefix",
+        "status",
+        "top_category",
+        "is_other",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug",
+        "prefix"
+      ],
+      "status": true,
+      "deleted": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/product-categories/[id]",
+    "url": "/admin/api/local/product-categories/[id]",
+    "file": "src/app/admin/api/local/product-categories/[id]/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "product-categories",
+    "action": "detail",
+    "spec": {
+      "table": "categories",
+      "key": "category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "cat_file_id",
+        "stock_file_id",
+        "prefix",
+        "status",
+        "top_category",
+        "is_other",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug",
+        "prefix"
+      ],
+      "status": true,
+      "deleted": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/product-categories/count",
+    "url": "/admin/api/local/product-categories/count",
+    "file": "src/app/admin/api/local/product-categories/count/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "product-categories",
+    "action": "count",
+    "spec": {
+      "table": "categories",
+      "key": "category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "cat_file_id",
+        "stock_file_id",
+        "prefix",
+        "status",
+        "top_category",
+        "is_other",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug",
+        "prefix"
+      ],
+      "status": true,
+      "deleted": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/product-categories/server-side",
+    "url": "/admin/api/local/product-categories/server-side",
+    "file": "src/app/admin/api/local/product-categories/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "product-categories",
+    "action": "serverSide",
+    "spec": {
+      "table": "categories",
+      "key": "category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "cat_file_id",
+        "stock_file_id",
+        "prefix",
+        "status",
+        "top_category",
+        "is_other",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug",
+        "prefix"
+      ],
+      "status": true,
+      "deleted": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/product-keywords",
+    "url": "/admin/api/local/product-keywords",
+    "file": "src/app/admin/api/local/product-keywords/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "product-keywords",
+    "action": "list",
+    "spec": {
+      "table": "product_keywords",
+      "key": "product_keyword_id",
+      "columns": [
+        "name",
+        "item_subcategory_id",
+        "status",
+        "is_main",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false,
+      "filterColumn": "item_subcategory_id"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/product-keywords/[id]",
+    "url": "/admin/api/local/product-keywords/[id]",
+    "file": "src/app/admin/api/local/product-keywords/[id]/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "product-keywords",
+    "action": "detail",
+    "spec": {
+      "table": "product_keywords",
+      "key": "product_keyword_id",
+      "columns": [
+        "name",
+        "item_subcategory_id",
+        "status",
+        "is_main",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false,
+      "filterColumn": "item_subcategory_id"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/product-keywords/count",
+    "url": "/admin/api/local/product-keywords/count",
+    "file": "src/app/admin/api/local/product-keywords/count/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "product-keywords",
+    "action": "count",
+    "spec": {
+      "table": "product_keywords",
+      "key": "product_keyword_id",
+      "columns": [
+        "name",
+        "item_subcategory_id",
+        "status",
+        "is_main",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false,
+      "filterColumn": "item_subcategory_id"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/product-keywords/server-side",
+    "url": "/admin/api/local/product-keywords/server-side",
+    "file": "src/app/admin/api/local/product-keywords/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "product-keywords",
+    "action": "serverSide",
+    "spec": {
+      "table": "product_keywords",
+      "key": "product_keyword_id",
+      "columns": [
+        "name",
+        "item_subcategory_id",
+        "status",
+        "is_main",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false,
+      "filterColumn": "item_subcategory_id"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/product-subcategories",
+    "url": "/admin/api/local/product-subcategories",
+    "file": "src/app/admin/api/local/product-subcategories/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "product-subcategories",
+    "action": "list",
+    "spec": {
+      "table": "sub_categories",
+      "key": "sub_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "category",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "category"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/product-subcategories/[id]",
+    "url": "/admin/api/local/product-subcategories/[id]",
+    "file": "src/app/admin/api/local/product-subcategories/[id]/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "product-subcategories",
+    "action": "detail",
+    "spec": {
+      "table": "sub_categories",
+      "key": "sub_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "category",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "category"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/product-subcategories/count",
+    "url": "/admin/api/local/product-subcategories/count",
+    "file": "src/app/admin/api/local/product-subcategories/count/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "product-subcategories",
+    "action": "count",
+    "spec": {
+      "table": "sub_categories",
+      "key": "sub_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "category",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "category"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/product-subcategories/server-side",
+    "url": "/admin/api/local/product-subcategories/server-side",
+    "file": "src/app/admin/api/local/product-subcategories/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "product-subcategories",
+    "action": "serverSide",
+    "spec": {
+      "table": "sub_categories",
+      "key": "sub_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "category",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "category"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/roles",
+    "url": "/admin/api/local/roles",
+    "file": "src/app/admin/api/local/roles/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "roles",
+    "action": "list",
+    "spec": {
+      "table": "roles",
+      "key": "role_id",
+      "display": [
+        "uuid",
+        "name",
+        "ticket_category",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "ticket_category": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/roles/[id]",
+    "url": "/admin/api/local/roles/[id]",
+    "file": "src/app/admin/api/local/roles/[id]/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "roles",
+    "action": "detail",
+    "spec": {
+      "table": "roles",
+      "key": "role_id",
+      "display": [
+        "uuid",
+        "name",
+        "ticket_category",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "ticket_category": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/roles/count",
+    "url": "/admin/api/local/roles/count",
+    "file": "src/app/admin/api/local/roles/count/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "roles",
+    "action": "count",
+    "spec": {
+      "table": "roles",
+      "key": "role_id",
+      "display": [
+        "uuid",
+        "name",
+        "ticket_category",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "ticket_category": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/roles/server-side",
+    "url": "/admin/api/local/roles/server-side",
+    "file": "src/app/admin/api/local/roles/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "roles",
+    "action": "serverSide",
+    "spec": {
+      "table": "roles",
+      "key": "role_id",
+      "display": [
+        "uuid",
+        "name",
+        "ticket_category",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "ticket_category": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/shortcut-menus/server-side",
+    "url": "/admin/api/local/shortcut-menus/server-side",
+    "file": "src/app/admin/api/local/shortcut-menus/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk104Handle",
+    "resource": "shortcut-menus",
+    "action": "serverSide",
+    "spec": {
+      "table": "shortcut_menus",
+      "key": "shortcut_id",
+      "display": [
+        "uuid",
+        "name",
+        "link",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "link": {
+          "type": "url",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/static-pages",
+    "url": "/admin/api/local/static-pages",
+    "file": "src/app/admin/api/local/static-pages/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "static-pages",
+    "action": "list",
+    "spec": {
+      "table": "pages",
+      "key": "page_id",
+      "columns": [
+        "uuid",
+        "title",
+        "description",
+        "is_edit",
+        "meta_title",
+        "meta_keyword",
+        "meta_description",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "title",
+        "meta_title"
+      ],
+      "status": false,
+      "deleted": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/static-pages/[id]",
+    "url": "/admin/api/local/static-pages/[id]",
+    "file": "src/app/admin/api/local/static-pages/[id]/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "static-pages",
+    "action": "detail",
+    "spec": {
+      "table": "pages",
+      "key": "page_id",
+      "columns": [
+        "uuid",
+        "title",
+        "description",
+        "is_edit",
+        "meta_title",
+        "meta_keyword",
+        "meta_description",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "title",
+        "meta_title"
+      ],
+      "status": false,
+      "deleted": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/static-pages/count",
+    "url": "/admin/api/local/static-pages/count",
+    "file": "src/app/admin/api/local/static-pages/count/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "static-pages",
+    "action": "count",
+    "spec": {
+      "table": "pages",
+      "key": "page_id",
+      "columns": [
+        "uuid",
+        "title",
+        "description",
+        "is_edit",
+        "meta_title",
+        "meta_keyword",
+        "meta_description",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "title",
+        "meta_title"
+      ],
+      "status": false,
+      "deleted": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/static-pages/server-side",
+    "url": "/admin/api/local/static-pages/server-side",
+    "file": "src/app/admin/api/local/static-pages/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "static-pages",
+    "action": "serverSide",
+    "spec": {
+      "table": "pages",
+      "key": "page_id",
+      "columns": [
+        "uuid",
+        "title",
+        "description",
+        "is_edit",
+        "meta_title",
+        "meta_keyword",
+        "meta_description",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "title",
+        "meta_title"
+      ],
+      "status": false,
+      "deleted": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/user-categories",
+    "url": "/admin/api/local/user-categories",
+    "file": "src/app/admin/api/local/user-categories/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "user-categories",
+    "action": "list",
+    "spec": {
+      "table": "user_category",
+      "key": "user_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "type",
+        "user_type",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "user_type"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/user-categories/[id]",
+    "url": "/admin/api/local/user-categories/[id]",
+    "file": "src/app/admin/api/local/user-categories/[id]/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "user-categories",
+    "action": "detail",
+    "spec": {
+      "table": "user_category",
+      "key": "user_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "type",
+        "user_type",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "user_type"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/user-categories/count",
+    "url": "/admin/api/local/user-categories/count",
+    "file": "src/app/admin/api/local/user-categories/count/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "user-categories",
+    "action": "count",
+    "spec": {
+      "table": "user_category",
+      "key": "user_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "type",
+        "user_type",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "user_type"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "GET /admin/api/local/user-categories/server-side",
+    "url": "/admin/api/local/user-categories/server-side",
+    "file": "src/app/admin/api/local/user-categories/server-side/route.ts",
+    "method": "GET",
+    "handler": "bulk106Handle",
+    "resource": "user-categories",
+    "action": "serverSide",
+    "spec": {
+      "table": "user_category",
+      "key": "user_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "type",
+        "user_type",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "user_type"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PATCH /admin/api/local/activities/[id]/status",
+    "url": "/admin/api/local/activities/[id]/status",
+    "file": "src/app/admin/api/local/activities/[id]/status/route.ts",
+    "method": "PATCH",
+    "handler": "bulk104Handle",
+    "resource": "activities",
+    "action": "status",
+    "spec": {
+      "table": "activities",
+      "key": "activity_id",
+      "display": [
+        "uuid",
+        "name",
+        "coreactivity",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "coreactivity": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PATCH /admin/api/local/applications/[id]/status",
+    "url": "/admin/api/local/applications/[id]/status",
+    "file": "src/app/admin/api/local/applications/[id]/status/route.ts",
+    "method": "PATCH",
+    "handler": "bulk104Handle",
+    "resource": "applications",
+    "action": "status",
+    "spec": {
+      "table": "applications",
+      "key": "application_id",
+      "display": [
+        "uuid",
+        "name",
+        "cat_file_id",
+        "stock_file_id",
+        "prefix",
+        "status",
+        "top_category",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "prefix"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "cat_file_id": {
+          "type": "int",
+          "min": 0
+        },
+        "stock_file_id": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "prefix": {
+          "type": "optionalText",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        },
+        "top_category": {
+          "type": "int",
+          "min": 0
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PATCH /admin/api/local/core-activities/[id]/status",
+    "url": "/admin/api/local/core-activities/[id]/status",
+    "file": "src/app/admin/api/local/core-activities/[id]/status/route.ts",
+    "method": "PATCH",
+    "handler": "bulk104Handle",
+    "resource": "core-activities",
+    "action": "status",
+    "spec": {
+      "table": "core_activities",
+      "key": "core_activity_id",
+      "display": [
+        "uuid",
+        "name",
+        "color",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "color": {
+          "type": "text",
+          "max": 255
+        },
+        "file_id": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PATCH /admin/api/local/designations/[id]/status",
+    "url": "/admin/api/local/designations/[id]/status",
+    "file": "src/app/admin/api/local/designations/[id]/status/route.ts",
+    "method": "PATCH",
+    "handler": "bulk106Handle",
+    "resource": "designations",
+    "action": "status",
+    "spec": {
+      "table": "designations",
+      "key": "designation_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PATCH /admin/api/local/email-templates/[id]/status",
+    "url": "/admin/api/local/email-templates/[id]/status",
+    "file": "src/app/admin/api/local/email-templates/[id]/status/route.ts",
+    "method": "PATCH",
+    "handler": "bulk106Handle",
+    "resource": "email-templates",
+    "action": "status",
+    "spec": {
+      "table": "emails",
+      "key": "email_id",
+      "columns": [
+        "uuid",
+        "title",
+        "email_for",
+        "description",
+        "subject",
+        "is_seller_direct",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "title",
+        "email_for",
+        "subject"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PATCH /admin/api/local/home-banners/[id]/status",
+    "url": "/admin/api/local/home-banners/[id]/status",
+    "file": "src/app/admin/api/local/home-banners/[id]/status/route.ts",
+    "method": "PATCH",
+    "handler": "bulk106Handle",
+    "resource": "home-banners",
+    "action": "status",
+    "spec": {
+      "table": "home_banners",
+      "key": "home_banner_id",
+      "columns": [
+        "uuid",
+        "title",
+        "sub_title",
+        "description",
+        "button_text",
+        "button_url",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "title",
+        "sub_title"
+      ],
+      "status": true,
+      "deleted": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PATCH /admin/api/local/interest-subcategories/[id]/status",
+    "url": "/admin/api/local/interest-subcategories/[id]/status",
+    "file": "src/app/admin/api/local/interest-subcategories/[id]/status/route.ts",
+    "method": "PATCH",
+    "handler": "bulk104Handle",
+    "resource": "interest-subcategories",
+    "action": "status",
+    "spec": {
+      "table": "interest_sub_categories",
+      "key": "interest_sub_category_id",
+      "display": [
+        "uuid",
+        "name",
+        "interest_category_id",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "interest_category_id": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": false,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PATCH /admin/api/local/item-categories/[id]/status",
+    "url": "/admin/api/local/item-categories/[id]/status",
+    "file": "src/app/admin/api/local/item-categories/[id]/status/route.ts",
+    "method": "PATCH",
+    "handler": "bulk106Handle",
+    "resource": "item-categories",
+    "action": "status",
+    "spec": {
+      "table": "item_category",
+      "key": "item_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "file_id",
+        "category_id",
+        "subcategory_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "category_id"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PATCH /admin/api/local/item-subcategories/[id]/status",
+    "url": "/admin/api/local/item-subcategories/[id]/status",
+    "file": "src/app/admin/api/local/item-subcategories/[id]/status/route.ts",
+    "method": "PATCH",
+    "handler": "bulk106Handle",
+    "resource": "item-subcategories",
+    "action": "status",
+    "spec": {
+      "table": "item_subcategory",
+      "key": "item_subcategory_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "file_id",
+        "item_category_id",
+        "category_id",
+        "subcategory_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "item_category_id"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PATCH /admin/api/local/membership-plans/[id]/status",
+    "url": "/admin/api/local/membership-plans/[id]/status",
+    "file": "src/app/admin/api/local/membership-plans/[id]/status/route.ts",
+    "method": "PATCH",
+    "handler": "bulk104Handle",
+    "resource": "membership-plans",
+    "action": "status",
+    "spec": {
+      "table": "membership_plans",
+      "key": "membership_plan_id",
+      "display": [
+        "uuid",
+        "name",
+        "sub_title",
+        "status",
+        "price",
+        "free",
+        "user",
+        "enquiries",
+        "category",
+        "product",
+        "is_default",
+        "expire_days",
+        "is_delete",
+        "elcina_plan",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "sub_title"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "sub_title": {
+          "type": "optionalText",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        },
+        "price": {
+          "type": "int",
+          "min": 0
+        },
+        "free": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "user": {
+          "type": "int",
+          "min": 0
+        },
+        "enquiries": {
+          "type": "int",
+          "min": 0
+        },
+        "category": {
+          "type": "int",
+          "min": 0
+        },
+        "product": {
+          "type": "int",
+          "min": 0
+        },
+        "is_default": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "expire_days": {
+          "type": "int",
+          "min": 1
+        },
+        "elcina_plan": {
+          "type": "optionalInt",
+          "min": 0
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PATCH /admin/api/local/nature-businesses/[id]/status",
+    "url": "/admin/api/local/nature-businesses/[id]/status",
+    "file": "src/app/admin/api/local/nature-businesses/[id]/status/route.ts",
+    "method": "PATCH",
+    "handler": "bulk106Handle",
+    "resource": "nature-businesses",
+    "action": "status",
+    "spec": {
+      "table": "nature_businesses",
+      "key": "nature_business_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PATCH /admin/api/local/product-categories/[id]/status",
+    "url": "/admin/api/local/product-categories/[id]/status",
+    "file": "src/app/admin/api/local/product-categories/[id]/status/route.ts",
+    "method": "PATCH",
+    "handler": "bulk106Handle",
+    "resource": "product-categories",
+    "action": "status",
+    "spec": {
+      "table": "categories",
+      "key": "category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "cat_file_id",
+        "stock_file_id",
+        "prefix",
+        "status",
+        "top_category",
+        "is_other",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug",
+        "prefix"
+      ],
+      "status": true,
+      "deleted": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PATCH /admin/api/local/product-keywords/[id]/status",
+    "url": "/admin/api/local/product-keywords/[id]/status",
+    "file": "src/app/admin/api/local/product-keywords/[id]/status/route.ts",
+    "method": "PATCH",
+    "handler": "bulk106Handle",
+    "resource": "product-keywords",
+    "action": "status",
+    "spec": {
+      "table": "product_keywords",
+      "key": "product_keyword_id",
+      "columns": [
+        "name",
+        "item_subcategory_id",
+        "status",
+        "is_main",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false,
+      "filterColumn": "item_subcategory_id"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PATCH /admin/api/local/product-subcategories/[id]/status",
+    "url": "/admin/api/local/product-subcategories/[id]/status",
+    "file": "src/app/admin/api/local/product-subcategories/[id]/status/route.ts",
+    "method": "PATCH",
+    "handler": "bulk106Handle",
+    "resource": "product-subcategories",
+    "action": "status",
+    "spec": {
+      "table": "sub_categories",
+      "key": "sub_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "category",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "category"
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PATCH /admin/api/local/roles/[id]/status",
+    "url": "/admin/api/local/roles/[id]/status",
+    "file": "src/app/admin/api/local/roles/[id]/status/route.ts",
+    "method": "PATCH",
+    "handler": "bulk104Handle",
+    "resource": "roles",
+    "action": "status",
+    "spec": {
+      "table": "roles",
+      "key": "role_id",
+      "display": [
+        "uuid",
+        "name",
+        "ticket_category",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "ticket_category": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PATCH /admin/api/local/shortcut-menus/[id]/status",
+    "url": "/admin/api/local/shortcut-menus/[id]/status",
+    "file": "src/app/admin/api/local/shortcut-menus/[id]/status/route.ts",
+    "method": "PATCH",
+    "handler": "bulk104Handle",
+    "resource": "shortcut-menus",
+    "action": "status",
+    "spec": {
+      "table": "shortcut_menus",
+      "key": "shortcut_id",
+      "display": [
+        "uuid",
+        "name",
+        "link",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "link": {
+          "type": "url",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PATCH /admin/api/local/user-categories/[id]/status",
+    "url": "/admin/api/local/user-categories/[id]/status",
+    "file": "src/app/admin/api/local/user-categories/[id]/status/route.ts",
+    "method": "PATCH",
+    "handler": "bulk106Handle",
+    "resource": "user-categories",
+    "action": "status",
+    "spec": {
+      "table": "user_category",
+      "key": "user_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "type",
+        "user_type",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "user_type"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/activities",
+    "url": "/admin/api/local/activities",
+    "file": "src/app/admin/api/local/activities/route.ts",
+    "method": "POST",
+    "handler": "bulk104Handle",
+    "resource": "activities",
+    "action": "create",
+    "spec": {
+      "table": "activities",
+      "key": "activity_id",
+      "display": [
+        "uuid",
+        "name",
+        "coreactivity",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "coreactivity": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/applications",
+    "url": "/admin/api/local/applications",
+    "file": "src/app/admin/api/local/applications/route.ts",
+    "method": "POST",
+    "handler": "bulk104Handle",
+    "resource": "applications",
+    "action": "create",
+    "spec": {
+      "table": "applications",
+      "key": "application_id",
+      "display": [
+        "uuid",
+        "name",
+        "cat_file_id",
+        "stock_file_id",
+        "prefix",
+        "status",
+        "top_category",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "prefix"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "cat_file_id": {
+          "type": "int",
+          "min": 0
+        },
+        "stock_file_id": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "prefix": {
+          "type": "optionalText",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        },
+        "top_category": {
+          "type": "int",
+          "min": 0
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/core-activities",
+    "url": "/admin/api/local/core-activities",
+    "file": "src/app/admin/api/local/core-activities/route.ts",
+    "method": "POST",
+    "handler": "bulk104Handle",
+    "resource": "core-activities",
+    "action": "create",
+    "spec": {
+      "table": "core_activities",
+      "key": "core_activity_id",
+      "display": [
+        "uuid",
+        "name",
+        "color",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "color": {
+          "type": "text",
+          "max": 255
+        },
+        "file_id": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/designations",
+    "url": "/admin/api/local/designations",
+    "file": "src/app/admin/api/local/designations/route.ts",
+    "method": "POST",
+    "handler": "bulk107Handle",
+    "resource": "designations",
+    "action": "create",
+    "spec": {
+      "table": "designations",
+      "key": "designation_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": {
+      "required": [
+        "name"
+      ],
+      "fields": {
+        "name": "short",
+        "status": "bit"
+      },
+      "slug": false,
+      "softDelete": false,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/home-banners",
+    "url": "/admin/api/local/home-banners",
+    "file": "src/app/admin/api/local/home-banners/route.ts",
+    "method": "POST",
+    "handler": "bulk107Handle",
+    "resource": "home-banners",
+    "action": "create",
+    "spec": {
+      "table": "home_banners",
+      "key": "home_banner_id",
+      "columns": [
+        "uuid",
+        "title",
+        "sub_title",
+        "description",
+        "button_text",
+        "button_url",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "title",
+        "sub_title"
+      ],
+      "status": true,
+      "deleted": true
+    },
+    "config": {
+      "required": [
+        "file_id"
+      ],
+      "fields": {
+        "title": "nullableShort",
+        "sub_title": "nullableShort",
+        "description": "nullableLong",
+        "button_text": "nullableShort",
+        "button_url": "nullableShort",
+        "file_id": "int",
+        "status": "bit"
+      },
+      "slug": false,
+      "softDelete": true,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/home-settings",
+    "url": "/admin/api/local/home-settings",
+    "file": "src/app/admin/api/local/home-settings/route.ts",
+    "method": "POST",
+    "handler": "bulk107Handle",
+    "resource": "home-settings",
+    "action": "create",
+    "spec": {
+      "table": "home_settings",
+      "key": "home_setting_id",
+      "columns": [
+        "uuid",
+        "page",
+        "section",
+        "meta_key",
+        "meta_value",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "page",
+        "section",
+        "meta_key"
+      ],
+      "status": false,
+      "deleted": false
+    },
+    "config": {
+      "required": [
+        "page",
+        "section",
+        "meta_key",
+        "meta_value"
+      ],
+      "fields": {
+        "page": "short",
+        "section": "short",
+        "meta_key": "short",
+        "meta_value": "long"
+      },
+      "slug": false,
+      "softDelete": false,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/interest-subcategories",
+    "url": "/admin/api/local/interest-subcategories",
+    "file": "src/app/admin/api/local/interest-subcategories/route.ts",
+    "method": "POST",
+    "handler": "bulk104Handle",
+    "resource": "interest-subcategories",
+    "action": "create",
+    "spec": {
+      "table": "interest_sub_categories",
+      "key": "interest_sub_category_id",
+      "display": [
+        "uuid",
+        "name",
+        "interest_category_id",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "interest_category_id": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": false,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/item-categories",
+    "url": "/admin/api/local/item-categories",
+    "file": "src/app/admin/api/local/item-categories/route.ts",
+    "method": "POST",
+    "handler": "bulk107Handle",
+    "resource": "item-categories",
+    "action": "create",
+    "spec": {
+      "table": "item_category",
+      "key": "item_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "file_id",
+        "category_id",
+        "subcategory_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "category_id"
+    },
+    "config": {
+      "required": [
+        "name",
+        "category_id",
+        "subcategory_id"
+      ],
+      "fields": {
+        "name": "short",
+        "category_id": "int",
+        "subcategory_id": "int",
+        "file_id": "nullableInt",
+        "status": "bit"
+      },
+      "slug": true,
+      "softDelete": false,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/item-subcategories",
+    "url": "/admin/api/local/item-subcategories",
+    "file": "src/app/admin/api/local/item-subcategories/route.ts",
+    "method": "POST",
+    "handler": "bulk107Handle",
+    "resource": "item-subcategories",
+    "action": "create",
+    "spec": {
+      "table": "item_subcategory",
+      "key": "item_subcategory_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "file_id",
+        "item_category_id",
+        "category_id",
+        "subcategory_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "item_category_id"
+    },
+    "config": {
+      "required": [
+        "name",
+        "item_category_id",
+        "category_id",
+        "subcategory_id"
+      ],
+      "fields": {
+        "name": "short",
+        "item_category_id": "int",
+        "category_id": "int",
+        "subcategory_id": "int",
+        "file_id": "nullableInt",
+        "status": "bit"
+      },
+      "slug": true,
+      "softDelete": false,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/mail-master",
+    "url": "/admin/api/local/mail-master",
+    "file": "src/app/admin/api/local/mail-master/route.ts",
+    "method": "POST",
+    "handler": "bulk107Handle",
+    "resource": "mail-master",
+    "action": "create",
+    "spec": {
+      "table": "mail_master",
+      "key": "mail_master_id",
+      "columns": [
+        "code",
+        "list",
+        "type",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "code",
+        "list",
+        "type"
+      ],
+      "status": false,
+      "deleted": false
+    },
+    "config": {
+      "required": [
+        "code",
+        "list",
+        "type"
+      ],
+      "fields": {
+        "code": "short",
+        "list": "short",
+        "type": "short"
+      },
+      "slug": false,
+      "softDelete": false,
+      "uuid": false
+    },
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/membership-plans",
+    "url": "/admin/api/local/membership-plans",
+    "file": "src/app/admin/api/local/membership-plans/route.ts",
+    "method": "POST",
+    "handler": "bulk104Handle",
+    "resource": "membership-plans",
+    "action": "create",
+    "spec": {
+      "table": "membership_plans",
+      "key": "membership_plan_id",
+      "display": [
+        "uuid",
+        "name",
+        "sub_title",
+        "status",
+        "price",
+        "free",
+        "user",
+        "enquiries",
+        "category",
+        "product",
+        "is_default",
+        "expire_days",
+        "is_delete",
+        "elcina_plan",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "sub_title"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "sub_title": {
+          "type": "optionalText",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        },
+        "price": {
+          "type": "int",
+          "min": 0
+        },
+        "free": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "user": {
+          "type": "int",
+          "min": 0
+        },
+        "enquiries": {
+          "type": "int",
+          "min": 0
+        },
+        "category": {
+          "type": "int",
+          "min": 0
+        },
+        "product": {
+          "type": "int",
+          "min": 0
+        },
+        "is_default": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "expire_days": {
+          "type": "int",
+          "min": 1
+        },
+        "elcina_plan": {
+          "type": "optionalInt",
+          "min": 0
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/nature-businesses",
+    "url": "/admin/api/local/nature-businesses",
+    "file": "src/app/admin/api/local/nature-businesses/route.ts",
+    "method": "POST",
+    "handler": "bulk107Handle",
+    "resource": "nature-businesses",
+    "action": "create",
+    "spec": {
+      "table": "nature_businesses",
+      "key": "nature_business_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": {
+      "required": [
+        "name"
+      ],
+      "fields": {
+        "name": "short",
+        "status": "bit"
+      },
+      "slug": false,
+      "softDelete": false,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/product-categories",
+    "url": "/admin/api/local/product-categories",
+    "file": "src/app/admin/api/local/product-categories/route.ts",
+    "method": "POST",
+    "handler": "bulk107Handle",
+    "resource": "product-categories",
+    "action": "create",
+    "spec": {
+      "table": "categories",
+      "key": "category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "cat_file_id",
+        "stock_file_id",
+        "prefix",
+        "status",
+        "top_category",
+        "is_other",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug",
+        "prefix"
+      ],
+      "status": true,
+      "deleted": true
+    },
+    "config": {
+      "required": [
+        "name"
+      ],
+      "fields": {
+        "name": "short",
+        "prefix": "nullableShort",
+        "cat_file_id": "nullableInt",
+        "stock_file_id": "nullableInt",
+        "top_category": "bit",
+        "is_other": "bit",
+        "status": "bit"
+      },
+      "slug": true,
+      "softDelete": false,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/product-keywords",
+    "url": "/admin/api/local/product-keywords",
+    "file": "src/app/admin/api/local/product-keywords/route.ts",
+    "method": "POST",
+    "handler": "bulk107Handle",
+    "resource": "product-keywords",
+    "action": "create",
+    "spec": {
+      "table": "product_keywords",
+      "key": "product_keyword_id",
+      "columns": [
+        "name",
+        "item_subcategory_id",
+        "status",
+        "is_main",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false,
+      "filterColumn": "item_subcategory_id"
+    },
+    "config": {
+      "required": [
+        "name",
+        "item_subcategory_id"
+      ],
+      "fields": {
+        "name": "short",
+        "item_subcategory_id": "int",
+        "status": "bit"
+      },
+      "slug": false,
+      "softDelete": false,
+      "uuid": false
+    },
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/product-subcategories",
+    "url": "/admin/api/local/product-subcategories",
+    "file": "src/app/admin/api/local/product-subcategories/route.ts",
+    "method": "POST",
+    "handler": "bulk107Handle",
+    "resource": "product-subcategories",
+    "action": "create",
+    "spec": {
+      "table": "sub_categories",
+      "key": "sub_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "category",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "category"
+    },
+    "config": {
+      "required": [
+        "name",
+        "category"
+      ],
+      "fields": {
+        "name": "short",
+        "category": "int",
+        "file_id": "nullableInt",
+        "status": "bit"
+      },
+      "slug": true,
+      "softDelete": false,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/roles",
+    "url": "/admin/api/local/roles",
+    "file": "src/app/admin/api/local/roles/route.ts",
+    "method": "POST",
+    "handler": "bulk104Handle",
+    "resource": "roles",
+    "action": "create",
+    "spec": {
+      "table": "roles",
+      "key": "role_id",
+      "display": [
+        "uuid",
+        "name",
+        "ticket_category",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "ticket_category": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/shortcut-menus",
+    "url": "/admin/api/local/shortcut-menus",
+    "file": "src/app/admin/api/local/shortcut-menus/route.ts",
+    "method": "POST",
+    "handler": "bulk104Handle",
+    "resource": "shortcut-menus",
+    "action": "create",
+    "spec": {
+      "table": "shortcut_menus",
+      "key": "shortcut_id",
+      "display": [
+        "uuid",
+        "name",
+        "link",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "link": {
+          "type": "url",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/static-pages",
+    "url": "/admin/api/local/static-pages",
+    "file": "src/app/admin/api/local/static-pages/route.ts",
+    "method": "POST",
+    "handler": "bulk107Handle",
+    "resource": "static-pages",
+    "action": "create",
+    "spec": {
+      "table": "pages",
+      "key": "page_id",
+      "columns": [
+        "uuid",
+        "title",
+        "description",
+        "is_edit",
+        "meta_title",
+        "meta_keyword",
+        "meta_description",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "title",
+        "meta_title"
+      ],
+      "status": false,
+      "deleted": true
+    },
+    "config": {
+      "required": [
+        "title",
+        "description",
+        "is_edit"
+      ],
+      "fields": {
+        "title": "short",
+        "description": "long",
+        "is_edit": "bit",
+        "meta_title": "nullableShort",
+        "meta_keyword": "nullableShort",
+        "meta_description": "nullableShort"
+      },
+      "slug": false,
+      "softDelete": true,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "POST /admin/api/local/user-categories",
+    "url": "/admin/api/local/user-categories",
+    "file": "src/app/admin/api/local/user-categories/route.ts",
+    "method": "POST",
+    "handler": "bulk107Handle",
+    "resource": "user-categories",
+    "action": "create",
+    "spec": {
+      "table": "user_category",
+      "key": "user_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "type",
+        "user_type",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "user_type"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": {
+      "required": [
+        "name",
+        "type",
+        "user_type"
+      ],
+      "fields": {
+        "name": "short",
+        "type": "int",
+        "user_type": "short",
+        "status": "bit"
+      },
+      "slug": false,
+      "softDelete": false,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/activities/[id]",
+    "url": "/admin/api/local/activities/[id]",
+    "file": "src/app/admin/api/local/activities/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk104Handle",
+    "resource": "activities",
+    "action": "update",
+    "spec": {
+      "table": "activities",
+      "key": "activity_id",
+      "display": [
+        "uuid",
+        "name",
+        "coreactivity",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "coreactivity": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/applications/[id]",
+    "url": "/admin/api/local/applications/[id]",
+    "file": "src/app/admin/api/local/applications/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk104Handle",
+    "resource": "applications",
+    "action": "update",
+    "spec": {
+      "table": "applications",
+      "key": "application_id",
+      "display": [
+        "uuid",
+        "name",
+        "cat_file_id",
+        "stock_file_id",
+        "prefix",
+        "status",
+        "top_category",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "prefix"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "cat_file_id": {
+          "type": "int",
+          "min": 0
+        },
+        "stock_file_id": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "prefix": {
+          "type": "optionalText",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        },
+        "top_category": {
+          "type": "int",
+          "min": 0
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/core-activities/[id]",
+    "url": "/admin/api/local/core-activities/[id]",
+    "file": "src/app/admin/api/local/core-activities/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk104Handle",
+    "resource": "core-activities",
+    "action": "update",
+    "spec": {
+      "table": "core_activities",
+      "key": "core_activity_id",
+      "display": [
+        "uuid",
+        "name",
+        "color",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "color": {
+          "type": "text",
+          "max": 255
+        },
+        "file_id": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/designations/[id]",
+    "url": "/admin/api/local/designations/[id]",
+    "file": "src/app/admin/api/local/designations/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk107Handle",
+    "resource": "designations",
+    "action": "update",
+    "spec": {
+      "table": "designations",
+      "key": "designation_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": {
+      "required": [
+        "name"
+      ],
+      "fields": {
+        "name": "short",
+        "status": "bit"
+      },
+      "slug": false,
+      "softDelete": false,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/home-banners/[id]",
+    "url": "/admin/api/local/home-banners/[id]",
+    "file": "src/app/admin/api/local/home-banners/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk107Handle",
+    "resource": "home-banners",
+    "action": "update",
+    "spec": {
+      "table": "home_banners",
+      "key": "home_banner_id",
+      "columns": [
+        "uuid",
+        "title",
+        "sub_title",
+        "description",
+        "button_text",
+        "button_url",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "title",
+        "sub_title"
+      ],
+      "status": true,
+      "deleted": true
+    },
+    "config": {
+      "required": [
+        "file_id"
+      ],
+      "fields": {
+        "title": "nullableShort",
+        "sub_title": "nullableShort",
+        "description": "nullableLong",
+        "button_text": "nullableShort",
+        "button_url": "nullableShort",
+        "file_id": "int",
+        "status": "bit"
+      },
+      "slug": false,
+      "softDelete": true,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/home-settings/[id]",
+    "url": "/admin/api/local/home-settings/[id]",
+    "file": "src/app/admin/api/local/home-settings/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk107Handle",
+    "resource": "home-settings",
+    "action": "update",
+    "spec": {
+      "table": "home_settings",
+      "key": "home_setting_id",
+      "columns": [
+        "uuid",
+        "page",
+        "section",
+        "meta_key",
+        "meta_value",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "page",
+        "section",
+        "meta_key"
+      ],
+      "status": false,
+      "deleted": false
+    },
+    "config": {
+      "required": [
+        "page",
+        "section",
+        "meta_key",
+        "meta_value"
+      ],
+      "fields": {
+        "page": "short",
+        "section": "short",
+        "meta_key": "short",
+        "meta_value": "long"
+      },
+      "slug": false,
+      "softDelete": false,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/interest-subcategories/[id]",
+    "url": "/admin/api/local/interest-subcategories/[id]",
+    "file": "src/app/admin/api/local/interest-subcategories/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk104Handle",
+    "resource": "interest-subcategories",
+    "action": "update",
+    "spec": {
+      "table": "interest_sub_categories",
+      "key": "interest_sub_category_id",
+      "display": [
+        "uuid",
+        "name",
+        "interest_category_id",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "interest_category_id": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": false,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/item-categories/[id]",
+    "url": "/admin/api/local/item-categories/[id]",
+    "file": "src/app/admin/api/local/item-categories/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk107Handle",
+    "resource": "item-categories",
+    "action": "update",
+    "spec": {
+      "table": "item_category",
+      "key": "item_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "file_id",
+        "category_id",
+        "subcategory_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "category_id"
+    },
+    "config": {
+      "required": [
+        "name",
+        "category_id",
+        "subcategory_id"
+      ],
+      "fields": {
+        "name": "short",
+        "category_id": "int",
+        "subcategory_id": "int",
+        "file_id": "nullableInt",
+        "status": "bit"
+      },
+      "slug": true,
+      "softDelete": false,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/item-subcategories/[id]",
+    "url": "/admin/api/local/item-subcategories/[id]",
+    "file": "src/app/admin/api/local/item-subcategories/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk107Handle",
+    "resource": "item-subcategories",
+    "action": "update",
+    "spec": {
+      "table": "item_subcategory",
+      "key": "item_subcategory_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "file_id",
+        "item_category_id",
+        "category_id",
+        "subcategory_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "item_category_id"
+    },
+    "config": {
+      "required": [
+        "name",
+        "item_category_id",
+        "category_id",
+        "subcategory_id"
+      ],
+      "fields": {
+        "name": "short",
+        "item_category_id": "int",
+        "category_id": "int",
+        "subcategory_id": "int",
+        "file_id": "nullableInt",
+        "status": "bit"
+      },
+      "slug": true,
+      "softDelete": false,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/mail-master/[id]",
+    "url": "/admin/api/local/mail-master/[id]",
+    "file": "src/app/admin/api/local/mail-master/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk107Handle",
+    "resource": "mail-master",
+    "action": "update",
+    "spec": {
+      "table": "mail_master",
+      "key": "mail_master_id",
+      "columns": [
+        "code",
+        "list",
+        "type",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "code",
+        "list",
+        "type"
+      ],
+      "status": false,
+      "deleted": false
+    },
+    "config": {
+      "required": [
+        "code",
+        "list",
+        "type"
+      ],
+      "fields": {
+        "code": "short",
+        "list": "short",
+        "type": "short"
+      },
+      "slug": false,
+      "softDelete": false,
+      "uuid": false
+    },
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/membership-plans/[id]",
+    "url": "/admin/api/local/membership-plans/[id]",
+    "file": "src/app/admin/api/local/membership-plans/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk104Handle",
+    "resource": "membership-plans",
+    "action": "update",
+    "spec": {
+      "table": "membership_plans",
+      "key": "membership_plan_id",
+      "display": [
+        "uuid",
+        "name",
+        "sub_title",
+        "status",
+        "price",
+        "free",
+        "user",
+        "enquiries",
+        "category",
+        "product",
+        "is_default",
+        "expire_days",
+        "is_delete",
+        "elcina_plan",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "sub_title"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "sub_title": {
+          "type": "optionalText",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        },
+        "price": {
+          "type": "int",
+          "min": 0
+        },
+        "free": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "user": {
+          "type": "int",
+          "min": 0
+        },
+        "enquiries": {
+          "type": "int",
+          "min": 0
+        },
+        "category": {
+          "type": "int",
+          "min": 0
+        },
+        "product": {
+          "type": "int",
+          "min": 0
+        },
+        "is_default": {
+          "type": "optionalInt",
+          "min": 0
+        },
+        "expire_days": {
+          "type": "int",
+          "min": 1
+        },
+        "elcina_plan": {
+          "type": "optionalInt",
+          "min": 0
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/nature-businesses/[id]",
+    "url": "/admin/api/local/nature-businesses/[id]",
+    "file": "src/app/admin/api/local/nature-businesses/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk107Handle",
+    "resource": "nature-businesses",
+    "action": "update",
+    "spec": {
+      "table": "nature_businesses",
+      "key": "nature_business_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": {
+      "required": [
+        "name"
+      ],
+      "fields": {
+        "name": "short",
+        "status": "bit"
+      },
+      "slug": false,
+      "softDelete": false,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/product-categories/[id]",
+    "url": "/admin/api/local/product-categories/[id]",
+    "file": "src/app/admin/api/local/product-categories/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk107Handle",
+    "resource": "product-categories",
+    "action": "update",
+    "spec": {
+      "table": "categories",
+      "key": "category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "cat_file_id",
+        "stock_file_id",
+        "prefix",
+        "status",
+        "top_category",
+        "is_other",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug",
+        "prefix"
+      ],
+      "status": true,
+      "deleted": true
+    },
+    "config": {
+      "required": [
+        "name"
+      ],
+      "fields": {
+        "name": "short",
+        "prefix": "nullableShort",
+        "cat_file_id": "nullableInt",
+        "stock_file_id": "nullableInt",
+        "top_category": "bit",
+        "is_other": "bit",
+        "status": "bit"
+      },
+      "slug": true,
+      "softDelete": false,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/product-keywords/[id]",
+    "url": "/admin/api/local/product-keywords/[id]",
+    "file": "src/app/admin/api/local/product-keywords/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk107Handle",
+    "resource": "product-keywords",
+    "action": "update",
+    "spec": {
+      "table": "product_keywords",
+      "key": "product_keyword_id",
+      "columns": [
+        "name",
+        "item_subcategory_id",
+        "status",
+        "is_main",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "status": true,
+      "deleted": false,
+      "filterColumn": "item_subcategory_id"
+    },
+    "config": {
+      "required": [
+        "name",
+        "item_subcategory_id"
+      ],
+      "fields": {
+        "name": "short",
+        "item_subcategory_id": "int",
+        "status": "bit"
+      },
+      "slug": false,
+      "softDelete": false,
+      "uuid": false
+    },
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/product-subcategories/[id]",
+    "url": "/admin/api/local/product-subcategories/[id]",
+    "file": "src/app/admin/api/local/product-subcategories/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk107Handle",
+    "resource": "product-subcategories",
+    "action": "update",
+    "spec": {
+      "table": "sub_categories",
+      "key": "sub_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "slug",
+        "category",
+        "file_id",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "slug"
+      ],
+      "status": true,
+      "deleted": true,
+      "filterColumn": "category"
+    },
+    "config": {
+      "required": [
+        "name",
+        "category"
+      ],
+      "fields": {
+        "name": "short",
+        "category": "int",
+        "file_id": "nullableInt",
+        "status": "bit"
+      },
+      "slug": true,
+      "softDelete": false,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/roles/[id]",
+    "url": "/admin/api/local/roles/[id]",
+    "file": "src/app/admin/api/local/roles/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk104Handle",
+    "resource": "roles",
+    "action": "update",
+    "spec": {
+      "table": "roles",
+      "key": "role_id",
+      "display": [
+        "uuid",
+        "name",
+        "ticket_category",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "ticket_category": {
+          "type": "int",
+          "min": 1
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/shortcut-menus/[id]",
+    "url": "/admin/api/local/shortcut-menus/[id]",
+    "file": "src/app/admin/api/local/shortcut-menus/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk104Handle",
+    "resource": "shortcut-menus",
+    "action": "update",
+    "spec": {
+      "table": "shortcut_menus",
+      "key": "shortcut_id",
+      "display": [
+        "uuid",
+        "name",
+        "link",
+        "status",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name"
+      ],
+      "edit": {
+        "name": {
+          "type": "text",
+          "max": 255
+        },
+        "link": {
+          "type": "url",
+          "max": 255
+        },
+        "status": {
+          "type": "bit"
+        }
+      },
+      "softDelete": true,
+      "status": true
+    },
+    "config": null,
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/static-pages/[id]",
+    "url": "/admin/api/local/static-pages/[id]",
+    "file": "src/app/admin/api/local/static-pages/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk107Handle",
+    "resource": "static-pages",
+    "action": "update",
+    "spec": {
+      "table": "pages",
+      "key": "page_id",
+      "columns": [
+        "uuid",
+        "title",
+        "description",
+        "is_edit",
+        "meta_title",
+        "meta_keyword",
+        "meta_description",
+        "is_delete",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "title",
+        "meta_title"
+      ],
+      "status": false,
+      "deleted": true
+    },
+    "config": {
+      "required": [
+        "title",
+        "description",
+        "is_edit"
+      ],
+      "fields": {
+        "title": "short",
+        "description": "long",
+        "is_edit": "bit",
+        "meta_title": "nullableShort",
+        "meta_keyword": "nullableShort",
+        "meta_description": "nullableShort"
+      },
+      "slug": false,
+      "softDelete": true,
+      "uuid": true
+    },
+    "unsupported": false
+  },
+  {
+    "key": "PUT /admin/api/local/user-categories/[id]",
+    "url": "/admin/api/local/user-categories/[id]",
+    "file": "src/app/admin/api/local/user-categories/[id]/route.ts",
+    "method": "PUT",
+    "handler": "bulk107Handle",
+    "resource": "user-categories",
+    "action": "update",
+    "spec": {
+      "table": "user_category",
+      "key": "user_category_id",
+      "columns": [
+        "uuid",
+        "name",
+        "status",
+        "type",
+        "user_type",
+        "created_at",
+        "updated_at"
+      ],
+      "search": [
+        "name",
+        "user_type"
+      ],
+      "status": true,
+      "deleted": false
+    },
+    "config": {
+      "required": [
+        "name",
+        "type",
+        "user_type"
+      ],
+      "fields": {
+        "name": "short",
+        "type": "int",
+        "user_type": "short",
+        "status": "bit"
+      },
+      "slug": false,
+      "softDelete": false,
+      "uuid": true
+    },
+    "unsupported": false
+  }
+]

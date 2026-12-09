@@ -1,0 +1,245 @@
+{
+  "name": "BULK261 V3 SourceIndia API E2E",
+  "at": "2026-12-07T08:35:42.752Z",
+  "base": "http://localhost:3000",
+  "qaWritesEnabled": false,
+  "checks": [
+    {
+      "name": "Mailpit API",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Chrome/Edge DOM smoke",
+      "outcome": "UNVERIFIED",
+      "detail": "Browser CDP unavailable after trying installed browsers. msedge.exe --headless=new: Exited with code 0; msedge.exe --headless: Exited with code 0; chrome.exe --headless=new: Exited with code 0; chrome.exe --headless: Exited with code 0. Browser launch or local"
+    },
+    {
+      "name": "Public page /",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public page /products?category_id=1&subcategory_id=9&item_category_id=17&item_subcategory_id=69",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public page /categories",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public page /companies",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public page /registration",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public page /login",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public page /contact-us",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public page /faq",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public page /knowledge-center",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public page /get-support",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public page /plans",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API location/countries",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API location/states",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API location/cities",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API location/cities/1",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API categories?is_delete=0",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API sub_categories?is_delete=0",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API item_category?is_delete=0",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API item_sub_category?is_delete=0",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API products?is_delete=0&status=1&is_approve=1&page=1&limit=2",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API products/count",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API products/companies?is_delete=0",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API faqs",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API faq_categories",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API knowledge_center",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API front_menu",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API ticket_categories",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API testimonials",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API settings/front-site",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API categories/count",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API sub_categories/count",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API item_category/count",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API item_sub_category/count",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API items/count",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API enquiries/count",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Public API open_enquiries/count",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Private site settings rejects anonymous access",
+      "outcome": "PASS"
+    },
+    {
+      "name": "States no filter",
+      "outcome": "PASS"
+    },
+    {
+      "name": "States empty filters",
+      "outcome": "PASS"
+    },
+    {
+      "name": "States empty-filter equivalence",
+      "outcome": "PASS"
+    },
+    {
+      "name": "States mixed empty and populated",
+      "outcome": "PASS"
+    },
+    {
+      "name": "States invalid CSV rejection",
+      "outcome": "PASS"
+    },
+    {
+      "name": "States duplicate parameter rejection",
+      "outcome": "PASS"
+    },
+    {
+      "name": "States invalid country rejection",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Category POST empty selection",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Category POST empty returns []",
+      "outcome": "PASS",
+      "detail": "Expected [] with no selection"
+    },
+    {
+      "name": "Anonymous account authorization",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Anonymous admin authorization",
+      "outcome": "PASS"
+    },
+    {
+      "name": "Buyer E2E",
+      "outcome": "UNVERIFIED",
+      "detail": "SI_E2E_BUYER_TOKEN is required to test signed buyer workflows"
+    },
+    {
+      "name": "Seller E2E",
+      "outcome": "UNVERIFIED",
+      "detail": "SI_E2E_SELLER_TOKEN is required to test signed seller workflows"
+    },
+    {
+      "name": "Admin E2E",
+      "outcome": "UNVERIFIED",
+      "detail": "SI_E2E_ADMIN_COOKIE is required for signed Admin API workflows"
+    },
+    {
+      "name": "QA CRUD writes",
+      "outcome": "UNVERIFIED",
+      "detail": "Writes require an isolated *_qa DB, SI_E2E_ALLOW_QA_WRITES=1 and matching SI_E2E_QA_DB_ACK; original DB left untouched"
+    },
+    {
+      "name": "Remaining Public/Account/Admin write flows",
+      "outcome": "UNVERIFIED",
+      "detail": "OTP registration, account uploads, Admin Enquiry/Mail/Settings and other writes require disposable QA fixtures and complete cleanup contracts"
+    },
+    {
+      "name": "Automated UI form interactions",
+      "outcome": "UNVERIFIED",
+      "detail": "HTTP probes cannot validate DOM interactions, CKEditor, file uploads, or actual browser click handlers"
+    }
+  ],
+  "failures": 0,
+  "unverified": 7,
+  "passed": 49,
+  "certified": false,
+  "note": "HTTP API checks and CDP browser DOM; QA-only fixture writes. Unverified workflows remain unverified."
+}

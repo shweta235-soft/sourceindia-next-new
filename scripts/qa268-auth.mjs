@@ -1,0 +1,19 @@
+import {ORIGIN} from './qa268-sandbox.mjs';
+export async function attest(c,fetcher=fetch){
+ const url=ORIGIN+'/api/qa-test-center/attest';
+ for(let attempt=1;attempt<=2;attempt++){
+  let r,v;
+  try{r=await fetcher(url,{headers:{'x-qa268-marker':c.marker},redirect:'error',signal:AbortSignal.timeout(60000)});v=await r.json().catch(e=>{if(['TimeoutError','AbortError'].includes(e?.name))throw e;return null;});}
+  catch(e){const name=e?.name||'Error';if(attempt===1&&['TimeoutError','AbortError'].includes(name))continue;throw Error('QA sandbox verification failed at GET /api/qa-test-center/attest (port 3001): '+name+'. Check sandbox terminal and DB connection. No testing authorized.');}
+  if(!r.ok||v?.isolated!==true||v.database!==c.database)throw Error('QA sandbox verification rejected (HTTP '+r.status+'): isolated database or marker mismatch. No testing authorized.');
+  return;
+ }
+}
+export async function authenticate(c,fetcher=fetch){const sessions={},checks=[];const check=(role,test,ok,http)=>checks.push({role,test,status:ok?'PASS':'FAIL',http});
+ const req=async(url,opt={})=>{try{const r=await fetcher(ORIGIN+url,{...opt,redirect:'error',signal:AbortSignal.timeout(60000)});return {r,v:await r.json().catch(e=>{if(['TimeoutError','AbortError'].includes(e?.name))throw e;return null;})};}catch(e){throw Error('Authentication '+(opt.method||'GET')+' '+url+': '+(e?.name||'Error'));}};
+ const login=async(role,password)=>{const a=c.accounts[role];return req(role==='admin'?'/api/admin-session':'/v2/api/signup/login',{method:'POST',headers:{'Content-Type':'application/json',Origin:ORIGIN},body:JSON.stringify({email:a.email,password})});};
+ for(const role of ['admin','seller','buyer']){try{const a=c.accounts[role];const negative=await login(role,'Invalid-QA-'+a.password);check(role,'Wrong password denied',[401,403].includes(negative.r.status),negative.r.status);const {r,v}=await login(role,a.password);
+ if(role==='admin'){const raw=r.headers.get('set-cookie')||'';const m=raw.match(/(?:^|,\s*)si_admin_session=([^;\s,]+)/);check(role,'Real password login and signed cookie',r.ok&&!!m,r.status);if(!r.ok||!m)continue;const cookie='si_admin_session='+m[1];const anon=await req('/admin/session-status');check(role,'Anonymous admin rejected',anon.r.ok&&anon.v?.authenticated===false,anon.r.status);const live=await req('/admin/session-status',{headers:{Cookie:cookie}});check(role,'Signed admin session verified',live.r.ok&&live.v?.authenticated===true,live.r.status);if(live.r.ok&&live.v?.authenticated===true)sessions.admin={cookies:[{name:'si_admin_session',value:m[1],domain:'127.0.0.1',path:'/admin',expires:-1,httpOnly:true,secure:false,sameSite:'Lax'}],origins:[],cookie};
+ }else{const token=v?.token;const roleFlag=role==='seller'?1:0;const ok=r.ok&&typeof token==='string'&&token.split('.').length===3&&Number(v?.user?.id)===a.id&&Number(v?.user?.is_seller)===roleFlag;check(role,'Real password login and identity',ok,r.status);if(!ok)continue;const anon=await req('/api/local/auth/session');check(role,'Anonymous bearer rejected',anon.r.status===401,anon.r.status);const headers={Authorization:'Bearer '+token};const live=await req('/api/local/auth/session',{headers});const valid=live.r.ok&&Number(live.v?.user?.id)===a.id&&Number(live.v?.user?.is_seller)===roleFlag;check(role,'JWT signature and role verified',valid,live.r.status);const profile=await req('/v2/api/signup/profile',{headers});const profileOK=profile.r.ok&&Number(profile.v?.user?.id)===a.id&&Number(profile.v?.user?.is_seller)===roleFlag;check(role,'Frontend profile contract',profileOK,profile.r.status);if(valid&&profileOK)sessions[role]={cookies:[],origins:[{origin:ORIGIN,localStorage:[{name:'user_token',value:token}]}],token};}
+ }catch(e){check(role,'Authentication transport or contract error',false,0);checks[checks.length-1].detail=String(e.message||e).slice(0,180);}}
+ return {sessions,checks};}

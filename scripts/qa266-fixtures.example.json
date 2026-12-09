@@ -1,0 +1,4 @@
+{
+  "GET /products/[slug]": {"url":"/products/REPLACE_WITH_REAL_SLUG","expected":[200],"role":"anonymous"},
+  "GET /edit_product/[productId]": {"url":"/edit_product/REPLACE_WITH_REAL_ID","expected":[200],"role":"seller"}
+}

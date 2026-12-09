@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { enquiryGroups, getAdminEnquiryData, leadDate, leadText, type BuyerEnquiryOption, type EnquiryGroup, type LeadListResult, type LeadRecord } from "@/lib/adminEnquiries";
+import { adminBulk260Mutation } from "@/lib/adminBulk260Actions";
+import { updateAdminStatus } from "@/lib/adminBulk262Status";
+import AdminStatusToast from "./AdminStatusToast";
 import { ProductSelect } from "./ProductFields";
 import { downloadAdminWorkbook } from "./exportCategoryMaster";
 import styles from "./catalog-master.module.css";
@@ -134,16 +137,16 @@ function BuyerFilter({ label, action, value, onChange }: {
   </>;
 }
 
-function RowActions({ row, open, deleted }: { row: TableRow; open: boolean; deleted: boolean }) {
+function RowActions({ row, open, deleted, perform, busy }: { row: TableRow; open: boolean; deleted: boolean; perform: (row: TableRow, action: "Restore" | "Delete" | "Mail") => void; busy: boolean }) {
   return <div className="dropdown">
     <button className="btn btn-sm btn-light" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label={`Actions for ${row.id}`}>
       <i className="bx bx-dots-vertical-rounded" aria-hidden="true" />
     </button>
     <ul className="dropdown-menu">
-      {deleted && <li><button className="dropdown-item" type="button" disabled><i className="bx bx-windows me-2" />Restore</button></li>}
-      <li><button className="dropdown-item text-danger" type="button" disabled><i className="bx bx-trash me-2" />Delete</button></li>
+      {deleted && <li><button className="dropdown-item" type="button" disabled={busy} onClick={() => perform(row, "Restore")} ><i className="bx bx-windows me-2" />Restore</button></li>}
+      <li><button className="dropdown-item text-danger" type="button" disabled={busy} onClick={() => perform(row, "Delete")} ><i className="bx bx-trash me-2" />Delete</button></li>
       {open && !deleted && <>
-        <li><button className="dropdown-item" type="button" disabled><i className="bx bx-envelope me-2" />Mail</button></li>
+        <li><button className="dropdown-item" type="button" disabled={busy} onClick={() => perform(row, "Mail")}><i className="bx bx-envelope me-2" />Mail</button></li>
         <li><Link className="dropdown-item" href={`/admin/open-enquiries/${encodeURIComponent(row.id)}`}><i className="bx bx-history me-2" />View</Link></li>
       </>}
     </ul>
@@ -175,6 +178,47 @@ export default function AdminEnquiryList({ group }: { group: EnquiryGroup }) {
   const [counts, setCounts] = useState<LeadRecord>();
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [writeError, setWriteError] = useState("");
+  const [writeSuccess, setWriteSuccess] = useState("");
+  const [refresh, setRefresh] = useState(0);
+  async function updateHome(row: TableRow) {
+    if (!window.confirm(`${row.showHome ? "Remove" : "Show"} ${row.title || row.id} ${row.showHome ? "from" : "on"} homepage?`)) return;
+    setBusy(true); setWriteError(""); setWriteSuccess("");
+    try {
+      await updateAdminStatus("open_enquiries", row.id, "is_home", row.showHome ? 0 : 1);
+      setWriteSuccess("Homepage visibility updated."); setRefresh(v => v + 1);
+    } catch (reason) { setWriteError(reason instanceof Error ? reason.message : "Homepage visibility update failed."); }
+    finally { setBusy(false); }
+  }
+
+  async function perform(row: TableRow | null, action: "Approve" | "Restore" | "Delete" | "Mail" | "Delete Selected") {
+    if (action === "Mail") { setWriteError("Mail delivery must use the verified mail composer and delivery flow; no direct send endpoint is available for this Open Enquiry action."); return; }
+    if (action === "Delete Selected" && !selected.size) return;
+    if (row && !/^\d+$/.test(row.id)) { setWriteError("Numeric record ID unavailable."); return; }
+    if (!window.confirm(`${action} ${row?.enquiryNumber || row?.id || selected.size + " selected enquiries"}?`)) return;
+    setBusy(true); setWriteError(""); setWriteSuccess("");
+    try {
+      if (action === "Delete Selected") {
+        await adminBulk260Mutation("/v2/api/enquiries/delete-selected", "DELETE", { ids: [...selected].map(Number) });
+      } else if (open) {
+        if (action === "Approve") throw new Error("Open Enquiry approval not supported.");
+        if (action === "Restore") await adminBulk260Mutation(`/v2/api/open_enquiries/${encodeURIComponent(row!.id)}/delete_status`, "PATCH", { is_delete: 0 });
+        else if (deleted) await adminBulk260Mutation(`/v2/api/open_enquiries/${encodeURIComponent(row!.id)}`, "DELETE");
+        else await adminBulk260Mutation(`/v2/api/open_enquiries/${encodeURIComponent(row!.id)}/delete_status`, "PATCH", { is_delete: 1 });
+      } else if (action === "Approve") {
+        await updateAdminStatus("enquiries", row!.id, "is_approve", 1);
+      } else if (action === "Restore") {
+        await adminBulk260Mutation(`/v2/api/enquiries/${encodeURIComponent(row!.id)}/delete_status`, "PATCH", { is_delete: 0 });
+      } else if (deleted) {
+        await adminBulk260Mutation(`/v2/api/enquiries/${encodeURIComponent(row!.id)}`, "DELETE");
+      } else {
+        await adminBulk260Mutation(`/v2/api/enquiries/${encodeURIComponent(row!.id)}/delete_status`, "PATCH", { is_delete: 1 });
+      }
+      setSelected(new Set()); setWriteSuccess(`${action} completed.`); setRefresh((n) => n + 1);
+    } catch (e) { setWriteError(e instanceof Error ? e.message : `${action} failed.`); }
+    finally { setBusy(false); }
+  }
   const params = new URLSearchParams({
     view: group, page: String(page), limit: String(limit), search,
     sortBy: sort.column.sortKey ?? "id", sort: sort.direction === 1 ? "ASC" : "DESC",
@@ -183,7 +227,7 @@ export default function AdminEnquiryList({ group }: { group: EnquiryGroup }) {
   });
   if (buyer && user) params.set("user_id", user);
   if (buyer && company) params.set("company_id", company);
-  const key = params.toString();
+  const key = `${params.toString()}&bulk260refresh=${refresh}`;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -200,7 +244,7 @@ export default function AdminEnquiryList({ group }: { group: EnquiryGroup }) {
       .then((result) => { if (!controller.signal.aborted) setCounts(result); })
       .catch(() => {});
     return () => controller.abort();
-  }, [lead, group]);
+  }, [lead, group, refresh]);
   const liveState = live?.key === key ? live : undefined;
   const filtered = liveState?.result?.filteredRecords ?? 0;
   const total = liveState?.result?.totalRecords ?? 0;
@@ -271,13 +315,16 @@ export default function AdminEnquiryList({ group }: { group: EnquiryGroup }) {
       </div>
       {!buyer && <div className="d-flex flex-wrap gap-2 mb-2">
         <button className="btn btn-sm btn-primary" type="button" disabled={exporting} onClick={() => void exportRows()}><i className="bx bx-download me-1" />{exporting ? "Exporting…" : "Excel"}</button>
-        {hasSelection && <button className="btn btn-sm btn-danger" type="button" disabled><i className="bx bx-trash me-1" />Delete Selected</button>}
+        {hasSelection && <button className="btn btn-sm btn-danger" type="button" disabled={busy || !selected.size} onClick={() => void perform(null, "Delete Selected")}><i className="bx bx-trash me-1" />Delete Selected</button>}
         <Link className="btn btn-sm btn-primary" href={open ? deleted ? "/admin/open_enquiries" : "/admin/open-enquiry-remove-list" : deleted ? "/admin/enquiries-list" : "/admin/enquiry-remove-list"}>
           {deleted ? "Back" : open ? "Recently Deleted Open Enquiries" : "Recently Deleted Enquiry"}
         </Link>
       </div>}
     </div>
-    {exportError && <p className="alert alert-danger" role="alert">{exportError}</p>}
+    {exportError && <p role="alert" className="text-danger">{exportError}</p>}
+      {writeError && <p role="alert" className="text-danger">{writeError}</p>}
+      <AdminStatusToast success={writeSuccess} error={writeError} />
+      {writeSuccess && <p role="status" className="text-success">{writeSuccess}</p>}
     {lead && group !== "public" && <div className="row py-3 mb-3">
       {leadCounts.map(([label, field]) => <div className="col-sm-3" key={label}>
         <div className="card mb-3"><div className="card-body bg-light rounded d-flex align-items-center">
@@ -355,10 +402,11 @@ export default function AdminEnquiryList({ group }: { group: EnquiryGroup }) {
               <td>{start + index + 1}</td>
               {columns.map((column) => <td key={column.label}>{column.render?.(row) ?? column.value(row)}</td>)}
               {hasHome && <td><div className="form-check form-switch">
-                <input className="form-check-input" type="checkbox" checked={row.showHome} disabled aria-label={`Show ${row.id} on home`} />
+                <input className="form-check-input" type="checkbox" checked={row.showHome} disabled={busy}
+                  onChange={() => void updateHome(row)} aria-label={`Show ${row.id} on home`} />
               </div></td>}
-              {hasApproval && <td><button className="btn btn-sm btn-success" type="button" disabled>Approve</button></td>}
-              {!buyer && <td><RowActions row={row} open={open} deleted={deleted} /></td>}
+              {hasApproval && <td><button className="btn btn-sm btn-success" type="button" disabled={busy} onClick={() => void perform(row, "Approve")}>Approve</button></td>}
+              {!buyer && <td><RowActions row={row} open={open} deleted={deleted} perform={(row, action) => void perform(row, action)} busy={busy} /></td>}
             </tr>)}
           </tbody>
         </table>

@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {attest} from './qa268-auth.mjs';
+const c={marker:'test-marker',database:'sourceindia_qa_123456abcdef'};
+test('cold start timeout retries isolated verification only',async()=>{let n=0;await attest(c,async(u,o)=>{assert.equal(o.headers['x-qa268-marker'],c.marker);assert.equal(u,'http://127.0.0.1:3001/api/qa-test-center/attest');if(++n===1)throw new DOMException('slow','TimeoutError');return Response.json({isolated:true,database:c.database});});assert.equal(n,2);});
+test('wrong database rejected without retry',async()=>{let n=0;await assert.rejects(attest(c,async()=>{n++;return Response.json({isolated:true,database:'sourceindia_next'});}),/verification rejected/);assert.equal(n,1);});
+test('persistent timeout fails closed with endpoint diagnostic',async()=>{let n=0;await assert.rejects(attest(c,async()=>{n++;throw new DOMException('slow','TimeoutError');}),/port 3001.*TimeoutError.*No testing authorized/);assert.equal(n,2);});
+test('HTTP denial is not retried',async()=>{let n=0;await assert.rejects(attest(c,async()=>{n++;return new Response(null,{status:404});}),/HTTP 404/);assert.equal(n,1);});

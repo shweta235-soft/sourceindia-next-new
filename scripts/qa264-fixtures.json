@@ -1,0 +1,50 @@
+{
+  "GET /v2/api/items/count": {
+    "expected": [
+      200
+    ],
+    "contains": "items"
+  },
+  "GET /v2/api/item_category/count": {
+    "expected": [
+      200
+    ],
+    "contains": "total"
+  },
+  "GET /v2/api/item_sub_category/count": {
+    "expected": [
+      200
+    ],
+    "contains": "total"
+  },
+  "GET /v2/api/products/count": {
+    "expected": [
+      200
+    ]
+  },
+  "GET /v2/api/enquiries/count": {
+    "expected": [
+      200
+    ]
+  },
+  "GET /v2/api/products/companies": {
+    "url": "/v2/api/products/companies?is_approve=1",
+    "expected": [
+      200
+    ]
+  },
+  "GET /v2/api/products/server-side": {
+    "url": "/v2/api/products/server-side?page=1&limit=25&search=&sortBy=id&sort=DESC&getDeleted=false&is_approve=0",
+    "expected": [
+      200
+    ]
+  },
+  "GET /admin/product-company-options": {
+    "url": "/admin/product-company-options?is_approve=2",
+    "expected": [
+      200
+    ],
+    "role": "admin",
+    "contains": "data"
+  }
+}

@@ -47,8 +47,14 @@ export function ProductSelect({ label, value, onChange, endpoint, nameKey = "nam
   useEffect(() => {
     if (!endpoint) return;
     const controller = new AbortController();
-    apiFetch<ProductRow[] | { data?: ProductRow[] }>(endpoint, { signal: controller.signal })
-      .then((response) => {
+    const request: Promise<ProductRow[] | { data?: ProductRow[] }> = endpoint.startsWith("/admin/")
+      ? fetch(endpoint, { signal: controller.signal, cache: "no-store", credentials: "same-origin" })
+          .then(async (response) => {
+            if (!response.ok) throw new Error(`Admin options HTTP ${response.status}`);
+            return await response.json() as ProductRow[] | { data?: ProductRow[] };
+          })
+      : apiFetch<ProductRow[] | { data?: ProductRow[] }>(endpoint, { signal: controller.signal });
+    request.then((response) => {
         const rows = Array.isArray(response) ? response : response?.data;
         if (!Array.isArray(rows)) throw new Error("Invalid dropdown response");
         if (!controller.signal.aborted) setResult({

@@ -1,10 +1,10 @@
 "use client";
-
-// BULK259: Explicit same-origin mutations. Server-side auth and QA/production gates remain authoritative.
+/** BULK263: authenticated /admin write route; native handlers retain all existing gates. */
 import { lifecycleFetch } from "@/lib/lifecycleFetch";
 
 export async function adminCrud(path: string, method: "POST" | "PUT" | "PATCH" | "DELETE", payload?: Record<string, unknown> | FormData): Promise<unknown> {
-  const url = `/v2/api/${path.replace(/^\/+/, "")}`;
+  const native = path.replace(/^\/?v2\/api\//, "").replace(/^\/+/, "");
+  const url = `/admin/native-write?path=${encodeURIComponent(native)}`;
   const form = payload instanceof FormData;
   const response = await lifecycleFetch(url, {
     method, credentials: "same-origin", cache: "no-store",
@@ -12,7 +12,8 @@ export async function adminCrud(path: string, method: "POST" | "PUT" | "PATCH" |
     body: payload === undefined ? undefined : form ? payload : JSON.stringify(payload),
   });
   const data: unknown = await response.json().catch(() => null);
-  if (!response.ok) {
+  if (!response.ok || (data && typeof data === "object" && !Array.isArray(data) &&
+      ((data as {success?: unknown}).success === false || (data as {status?: unknown}).status === false))) {
     const message = data && typeof data === "object" && "message" in data && typeof data.message === "string"
       ? data.message : `Request failed (HTTP ${response.status})`;
     throw new Error(message);

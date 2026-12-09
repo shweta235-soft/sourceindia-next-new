@@ -1,0 +1,708 @@
+﻿
+> sourceindia-next16@0.1.0 prebuild
+> node scripts/check-local-api-deps.mjs
+
+[SourceIndia Phase 67] Local API dependencies found: mysql2/promise and bcryptjs.
+
+> sourceindia-next16@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 59ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 26.2s
+  Running TypeScript ...
+src/app/admin/status-write/route.ts(56,94): error TS2322: Type 'Promise<Response | undefined>' is not assignable to type 'Promise<Response>'.
+  Type 'Response | undefined' is not assignable to type 'Response'.
+    Type 'undefined' is not assignable to type 'Response'.
+npm.cmd : Failed to type check.
+At C:\Users\SHWETA\Downloads\apply-bulk262-admin-v4-self-contained-session-status-direct-write.ps1:3960 char:5
++     & npm.cmd run build *>&1 | Out-File -LiteralPath $buildLog -Encod ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Failed to type check.:Strin    g) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Turbopack build encountered 24 warnings:
+./src/app/upload/products/[filename]/route.ts:28:24
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m26 |[0m [32m     WHERE ui.file=? AND p.is_delete=0 LIMIT 1`[0m,[relative]);
+  [90m27 |[0m   [36mif[0m(!matches.length)[36mreturn[0m noFile();
+[33m[1m>[0m [90m28 |[0m   [36mconst[0m rootReal=[36mawait[0m realpath(root);
+  [90m   |[0m                        [33m[1m^^^^^^^^^^^^^^[0m
+  [90m29 |[0m   [36mconst[0m filePath=[36mawait[0m realpath(join(root,[32m'upload'[0m,[32m'products'[0m,filename));
+  [90m30 |[0m   [36mif[0m(!filePath.startsWith(rootReal+sep))[36mreturn[0m noFile();
+  [90m31 |[0m   [36mconst[0m info=[36mawait[0m stat(filePath);
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.realpath(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import trace:
+  App Route:
+    ./src/app/upload/products/[filename]/route.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+
+./src/app/upload/products/[filename]/route.ts:17:13
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m15 |[0m  [36mconst[0m input=(productionWritesEnabled()?process.env.[33mSOURCEINDIA_UPLOAD_ROOT[0m:process.env.[33mBU...[0m
+  [90m16 |[0m  [36mif[0m(!input||!isAbsolute(input))[36mreturn[0m noFile();
+[33m[1m>[0m [90m17 |[0m  [36mconst[0m root=resolve(input),project=resolve(process.cwd());
+  [90m   |[0m             [33m[1m^^^^^^^^^^^^^^[0m
+  [90m18 |[0m  [36mif[0m(root.length<[35m12[0m||root===project||root.startsWith(project+sep)||root===resolve([32m'/'[0m))[36mretu..[0m.
+  [90m19 |[0m  [36mif[0m(!productionWritesEnabled()&&!root.split([35m/[\\/]/[0m).some(x=>[35m/^(qa|test|sandbox)([-_].*)?$..[0m.
+  [90m20 |[0m  [36mconst[0m relative=[32m`upload/products/[0m${filename[32m}`[0m;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import trace:
+  App Route:
+    ./src/app/upload/products/[filename]/route.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+
+./src/app/upload/products/[filename]/route.ts:17:36
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m15 |[0m ...[36mnst[0m input=(productionWritesEnabled()?process.env.[33mSOURCEINDIA_UPLOAD_ROOT[0m:process.env.[33mBU...[0m
+  [90m16 |[0m ...(!input||!isAbsolute(input))[36mreturn[0m noFile();
+[33m[1m>[0m [90m17 |[0m ...[36mnst[0m root=resolve(input),project=resolve(process.cwd());
+  [90m   |[0m                                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m18 |[0m ...(root.length<[35m12[0m||root===project||root.startsWith(project+sep)||root===resolve([32m'/'[0m))[36mretu..[0m.
+  [90m19 |[0m ...(!productionWritesEnabled()&&!root.split([35m/[\\/]/[0m).some(x=>[35m/^(qa|test|sandbox)([-_].*)?$..[0m.
+  [90m20 |[0m ...[36mnst[0m relative=[32m`upload/products/[0m${filename[32m}`[0m;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import trace:
+  App Route:
+    ./src/app/upload/products/[filename]/route.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+
+./src/app/upload/seo/[filename]/route.ts:14:46
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m12 |[0m ...nput = (process.env.[33mSOURCEINDIA_UPLOAD_ROOT[0m || process.env.[33mBULK190_QA_UPLOAD_ROOT[0m || [32m""[0m...
+  [90m13 |[0m ...lute(rootInput)) [36mreturn[0m missing();
+[33m[1m>[0m [90m14 |[0m ...= resolve(rootInput), project = resolve(process.cwd());
+  [90m   |[0m                                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m15 |[0m ...ngth < [35m12[0m || root === project || root.startsWith(project + sep) || root === resolve([32m"/"[0m...
+  [90m16 |[0m ...= [32m`upload/seo/[0m${filename[32m}`[0m;
+  [90m17 |[0m ...localAccountDatabase();
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import trace:
+  App Route:
+    ./src/app/upload/seo/[filename]/route.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+
+./src/lib/localBulk125KnowledgeCenter.ts:100:9
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m 98 |[0m [36mfunction[0m owned(relative:unknown):string|[36mnull[0m{
+  [90m 99 |[0m  [36mconst[0m root=qaRoot();[36mif[0m(!root||[36mtypeof[0m relative!==[32m'string'[0m||![35m/^upload\/knowledge_center\/s...[0m
+[33m[1m>[0m [90m100 |[0m  [36mreturn[0m join(root,relative);
+  [90m    |[0m         [33m[1m^^^^^^^^^^^^^^^^^^^[0m
+  [90m101 |[0m }
+  [90m102 |[0m [36masync[0m [36mfunction[0m parseRequest(req:[33mNextRequest[0m):[33mPromise[0m<{fields:[33mKnowledgeBody[0m;image:{relativ...
+  [90m103 |[0m  [36mconst[0m mime=req.headers.get([32m'content-type'[0m)||[32m''[0m;[36mif[0m([33mNumber[0m(req.headers.get([32m'content-length.[0m..
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.join(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk125KnowledgeCenter.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk125KnowledgeCenter.ts
+    ./src/app/v2/api/knowledge_center/server-side/route.ts
+
+
+./src/lib/localBulk125KnowledgeCenter.ts:94:42
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m92 |[0m ...[36mtion[0m qaRoot():string|[36mnull[0m{
+  [90m93 |[0m ...[36mst[0m raw=process.env.[33mSOURCEINDIA_KNOWLEDGE_QA_UPLOAD_ROOT[0m||[32m''[0m;
+[33m[1m>[0m [90m94 |[0m ...!isAbsolute(raw))[36mreturn[0m [36mnull[0m;[36mconst[0m v=resolve(raw),cwd=resolve(process.cwd());
+  [90m   |[0m                                         [33m[1m^^^^^^^^^^^^[0m
+  [90m95 |[0m ...v.length<[35m12[0m||v===cwd||v.startsWith(cwd+sep)||!v.split([35m/[\\/]/[0m).some(s=>[35m/^(qa|test|sandb...[0m
+  [90m96 |[0m ...[36murn[0m v;
+  [90m97 |[0m ...
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk125KnowledgeCenter.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk125KnowledgeCenter.ts
+    ./src/app/v2/api/knowledge_center/server-side/route.ts
+
+
+./src/lib/localBulk125KnowledgeCenter.ts:94:59
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m92 |[0m ...[36mull[0m{
+  [90m93 |[0m ...[33mRCEINDIA_KNOWLEDGE_QA_UPLOAD_ROOT[0m||[32m''[0m;
+[33m[1m>[0m [90m94 |[0m ...[36mn[0m [36mnull[0m;[36mconst[0m v=resolve(raw),cwd=resolve(process.cwd());
+  [90m   |[0m                                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m95 |[0m ...v.startsWith(cwd+sep)||!v.split([35m/[\\/]/[0m).some(s=>[35m/^(qa|test|sandbox)(?:[-_].*)?$/i[0m.test...
+  [90m96 |[0m ...
+  [90m97 |[0m ...
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk125KnowledgeCenter.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk125KnowledgeCenter.ts
+    ./src/app/v2/api/knowledge_center/server-side/route.ts
+
+
+./src/lib/localBulk139BannerWrites.ts:25:12
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m23 |[0m  [36mconst[0m path=resolve(raw);
+  [90m24 |[0m  [36mif[0m(!productionWritesEnabled()&&![35m/(^|[\\/])(qa|test|sandbox)([\\/]|$)/i[0m.test(path))[36mreturn[0m [36m...[0m
+[33m[1m>[0m [90m25 |[0m  [36mif[0m(path===resolve([32m'.'[0m)||path===resolve([32m'upload'[0m)||path===resolve([32m'public'[0m)||path===resolv..[32m.[0m
+  [90m   |[0m            [33m[1m^^^^^^^^^^^^[0m
+  [90m26 |[0m  [36mreturn[0m path;
+  [90m27 |[0m }
+  [90m28 |[0m [36mexport[0m [36mfunction[0m bannerQaStorageRoot(){[36mreturn[0m qaRoot();}
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk139BannerWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk139BannerWrites.ts
+    ./src/app/upload/home_banners/[filename]/route.ts
+
+
+./src/lib/localBulk143InterestCategories.ts:29:225
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m27 |[0m ...
+  [90m28 |[0m ...test(file)?file:[36mnull[0m;}
+[33m[1m>[0m [90m29 |[0m ...[35m[\\/]|$)/i[0m.test(abs))[36mreturn[0m [36mnull[0m;[36mif[0m([resolve([32m'.'[0m),resolve([32m'upload'[0m),resolve([32m'public'[0m)]....
+  [90m   |[0m                                         [33m[1m^^^^^^^^^^^^[0m
+  [90m30 |[0m ...||bytes.length<[35m12[0m||bytes.length>[33mMAX_FILE[0m)[36mreturn[0m [36mnull[0m;
+  [90m31 |[0m ...
+  [90m32 |[0m ...
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk143InterestCategories.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk143InterestCategories.ts
+    ./src/app/v2/api/interest_categories/server-side/route.ts
+
+
+./src/lib/localBulk169BuyersWrites.ts:54:12
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m52 |[0m  [36mconst[0m pieces=root.split([35m/[\\/]/[0m).filter([33mBoolean[0m);
+  [90m53 |[0m  [36mif[0m(!productionWritesEnabled()&&!pieces.some(x=>[35m/^(qa|test|sandbox)(?:[-_].*)?$/i[0m.test(x)).[36m..[0m
+[33m[1m>[0m [90m54 |[0m  [36mconst[0m cwd=resolve(process.cwd());
+  [90m   |[0m            [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m55 |[0m  [36mif[0m(root===cwd||root===resolve(cwd,[32m'public'[0m)||root===resolve(cwd,[32m'upload'[0m)||root.startsWit...
+  [90m56 |[0m  [36mif[0m(root===resolve([32m'/'[0m)||root.length<[35m12[0m)[36mreturn[0m [36mnull[0m;
+  [90m57 |[0m  [36mreturn[0m root;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk169BuyersWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk169BuyersWrites.ts
+    ./src/app/v2/api/buyers/[id]/delete_status/route.ts
+
+
+./src/lib/localBulk170SellerCreate.ts:33:134
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m31 |[0m ...
+  [90m32 |[0m ...process.env.[33mNODE_ENV[0m!==[32m'production'[0m&&process.env.[33mBULK170_SELLER_WRITES_ENABLED[0m===[32m'true'[0m...
+[33m[1m>[0m [90m33 |[0m ...[36mull[0m;[36mconst[0m root=resolve(raw),cwd=resolve(process.cwd());[36mif[0m(!root.split([35m/[\\/]/[0m).filter([33mB...[0m
+  [90m   |[0m                                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m34 |[0m ...([36mtypeof[0m input!==[32m'string'[0m||input.length>[35m4000[0m)[36mreturn[0m [36mnull[0m;[36mconst[0m values=input.split([32m','[0m).m...
+  [90m35 |[0m ...[33mFile[0m>}|[36mnull[0m>{
+  [90m36 |[0m ...[33mr[0m(declared)>[35m20[0m*[35m1024[0m*[35m1024[0m))[36mreturn[0m [36mnull[0m;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk170SellerCreate.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk170SellerCreate.ts
+    ./src/app/v2/api/sellers/route.ts
+
+
+./src/lib/localBulk177TestimonialsFiles.ts:27:31
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m25 |[0m [36mfunction[0m root():string|[36mnull[0m{
+  [90m26 |[0m  [36mconst[0m raw=process.env.[33mBULK177_QA_UPLOAD_ROOT[0m?.trim();[36mif[0m(!raw||!isAbsolute(raw))[36mreturn[0m [36mnull[0m;
+[33m[1m>[0m [90m27 |[0m  [36mconst[0m path=resolve(raw), cwd=resolve(process.cwd());
+  [90m   |[0m                               [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m28 |[0m  [36mif[0m(!path.split([35m/[\\/]/[0m).filter([33mBoolean[0m).some(x=>[35m/^(qa|test|sandbox)(?:[-_].*)?$/i[0m.test(x)..[36m.[0m
+  [90m29 |[0m  [36mif[0m(path===cwd||path.startsWith(cwd+sep)||path===resolve([32m'/'[0m)||path.length<[35m12[0m)[36mreturn[0m [36mnull[0m;
+  [90m30 |[0m  [36mreturn[0m path;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk177TestimonialsFiles.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk177TestimonialsFiles.ts
+    ./src/app/v2/api/testimonials/[id]/status/route.ts
+
+
+./src/lib/localBulk183UsersProfile.ts:75:34
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m73 |[0m ...[36mxport[0m [36mfunction[0m qaStorageRoot():string|[36mnull[0m{
+  [90m74 |[0m ...[36mconst[0m raw=(productionWritesEnabled()?(process.env.[33mSOURCEINDIA_UPLOAD_ROOT[0m??[32m''[0m):(process...
+[33m[1m>[0m [90m75 |[0m ...[36mconst[0m root=resolve(raw),project=resolve(process.cwd());
+  [90m   |[0m                                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m76 |[0m ...[36mif[0m(!productionWritesEnabled()&&!root.split([35m/[\\/]/[0m).some(s=>[35m/^(qa|test|sandbox)(?:[-_]....[0m
+  [90m77 |[0m ...[36mif[0m(root===project||root===resolve(project,[32m'public'[0m)||root===resolve(project,[32m'upload'[0m)||...
+  [90m78 |[0m ...[36mif[0m(root.length<[35m12[0m||root===resolve([32m'/'[0m))[36mreturn[0m [36mnull[0m;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk183UsersProfile.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk183UsersProfile.ts
+    ./src/app/v2/api/users/update-profile/route.ts
+
+
+./src/lib/localBulk188Products.ts:359:15
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m357 |[0m    }
+  [90m358 |[0m    [36mconst[0m rootInput=(process.env.[33mBULK188_QA_UPLOAD_ROOT[0m??[32m''[0m).trim();
+[33m[1m>[0m [90m359 |[0m    [36mconst[0m root=resolve(rootInput||[32m'.'[0m);
+  [90m    |[0m               [33m[1m^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m360 |[0m    [36mif[0m(!isAbsolute(rootInput)||![35m/(^|[\\/])(qa|test|sandbox)([\\/]|$)/i[0m.test(root)||root===...
+  [90m361 |[0m     [36mawait[0m conn.rollback();[36mreturn[0m json({message:[32m'Isolated QA upload storage required'[0m},[35m403[0m);
+  [90m362 |[0m    }
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk188Products.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk188Products.ts
+    ./src/app/v2/api/products/suggested-item-subcategories/route.ts
+
+
+./src/lib/localBulk188Products.ts:360:90
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m358 |[0m ...[33mOT[0m??[32m''[0m).trim();
+  [90m359 |[0m ...
+[33m[1m>[0m [90m360 |[0m ...[35mndbox)([\\/]|$)/i[0m.test(root)||root===resolve([32m'.'[0m)||root===resolve([32m'/'[0m)||root.length<[35m12[0m){
+  [90m    |[0m                                         [33m[1m^^^^^^^^^^^^[0m
+  [90m361 |[0m ...[32mated QA upload storage required'[0m},[35m403[0m);
+  [90m362 |[0m ...
+  [90m363 |[0m ...
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk188Products.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk188Products.ts
+    ./src/app/v2/api/products/suggested-item-subcategories/route.ts
+
+
+./src/lib/localBulk189ProductWrites.ts:69:23
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m67 |[0m  [36mconst[0m root=qaRoot();[36mif[0m(!root)[36mthrow[0m [33mError[0m([32m'Isolated QA upload root required'[0m);
+  [90m68 |[0m  [36mconst[0m target=join(root,[32m'upload'[0m,[32m'products'[0m);[36mawait[0m mkdir(target,{recursive:[36mtrue[0m});
+[33m[1m>[0m [90m69 |[0m  [36mconst[0m rootReal=[36mawait[0m realpath(root),targetReal=[36mawait[0m realpath(target);
+  [90m   |[0m                       [33m[1m^^^^^^^^^^^^^^[0m
+  [90m70 |[0m  [36mif[0m(!targetReal.startsWith(rootReal+sep))[36mthrow[0m [33mError[0m([32m'QA storage escaped root'[0m);
+  [90m71 |[0m  [36mconst[0m created:string[]=[];
+  [90m72 |[0m  [36mtry[0m{[36mfor[0m([36mconst[0m item [36mof[0m uploads){[36mconst[0m dst=join(targetReal,item.name);[36mawait[0m writeFile(dst,i...
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.realpath(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk189ProductWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk189ProductWrites.ts
+    ./src/app/v2/api/products/[id]/status/route.ts
+
+
+./src/lib/localBulk189ProductWrites.ts:43:13
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m41 |[0m  [36mconst[0m raw=(productionWritesEnabled()?process.env.[33mSOURCEINDIA_UPLOAD_ROOT[0m:process.env.[33mBULK...[0m
+  [90m42 |[0m  [36mif[0m(!raw||!isAbsolute(raw))[36mreturn[0m [36mnull[0m;
+[33m[1m>[0m [90m43 |[0m  [36mconst[0m root=resolve(raw),project=resolve(process.cwd());
+  [90m   |[0m             [33m[1m^^^^^^^^^^^^[0m
+  [90m44 |[0m  [36mif[0m(root.length<[35m12[0m||root===project||root.startsWith(project+sep)||root===resolve([32m'/'[0m))[36mretu..[0m.
+  [90m45 |[0m  [36mif[0m(!productionWritesEnabled()&&!root.split([35m/[\\/]/[0m).some(part=>[35m/^(qa|test|sandbox)([-_].*...[0m
+  [90m46 |[0m  [36mreturn[0m root;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk189ProductWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk189ProductWrites.ts
+    ./src/app/v2/api/products/[id]/status/route.ts
+
+
+./src/lib/localBulk189ProductWrites.ts:43:34
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m41 |[0m ...[36mconst[0m raw=(productionWritesEnabled()?process.env.[33mSOURCEINDIA_UPLOAD_ROOT[0m:process.env.[33mBU...[0m
+  [90m42 |[0m ...[36mif[0m(!raw||!isAbsolute(raw))[36mreturn[0m [36mnull[0m;
+[33m[1m>[0m [90m43 |[0m ...[36mconst[0m root=resolve(raw),project=resolve(process.cwd());
+  [90m   |[0m                                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m44 |[0m ...[36mif[0m(root.length<[35m12[0m||root===project||root.startsWith(project+sep)||root===resolve([32m'/'[0m))[36mre...[0m
+  [90m45 |[0m ...[36mif[0m(!productionWritesEnabled()&&!root.split([35m/[\\/]/[0m).some(part=>[35m/^(qa|test|sandbox)([-_]...[0m
+  [90m46 |[0m ...[36mreturn[0m root;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk189ProductWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk189ProductWrites.ts
+    ./src/app/v2/api/products/[id]/status/route.ts
+
+
+./src/lib/localBulk190SeoWrites.ts:56:210
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m54 |[0m ...
+  [90m55 |[0m ...
+[33m[1m>[0m [90m56 |[0m ...cursive:[36mtrue[0m});[36mconst[0m realRoot=[36mawait[0m realpath(root),realDir=[36mawait[0m realpath(dir);[36mif[0m(!real...
+  [90m   |[0m                                        [33m[1m^^^^^^^^^^^^^^[0m
+  [90m57 |[0m ...[36mturn[0m [36mnull[0m;[36mreturn[0m join(root,...value.split([32m'/'[0m));}
+  [90m58 |[0m ...[32me,created_at,updated_at FROM seo_pages WHERE seo_page_id=?'[0m+(lock?[32m' FOR UPDATE'[0m:[32m''[0m),[id...
+  [90m59 |[0m ...
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.realpath(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk190SeoWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk190SeoWrites.ts
+    ./src/app/v2/api/seo_pages/[id]/route.ts
+
+
+./src/lib/localBulk190SeoWrites.ts:57:191
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m55 |[0m ...
+  [90m56 |[0m ...dir(dir,{recursive:[36mtrue[0m});[36mconst[0m realRoot=[36mawait[0m realpath(root),realDir=[36mawait[0m realpath(di...
+[33m[1m>[0m [90m57 |[0m ...t(value))[36mreturn[0m [36mnull[0m;[36mreturn[0m join(root,...value.split([32m'/'[0m));}
+  [90m   |[0m                                [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m58 |[0m ...[32mn,meta_image,created_at,updated_at FROM seo_pages WHERE seo_page_id=?'[0m+(lock?[32m' FOR UPDA...[0m
+  [90m59 |[0m ...
+  [90m60 |[0m ...ssage:[32m'Invalid SEO input'[0m},[35m400[0m);[36mif[0m(!mediaAllowed(b.media))[36mreturn[0m out({message:[32m'Isolated...[0m
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.join(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk190SeoWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk190SeoWrites.ts
+    ./src/app/v2/api/seo_pages/[id]/route.ts
+
+
+./src/lib/localBulk190SeoWrites.ts:42:36
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m40 |[0m ...[36mnst[0m input=(productionWritesEnabled()?(process.env.[33mSOURCEINDIA_UPLOAD_ROOT[0m??[32m''[0m):(process...
+  [90m41 |[0m ...(!input||!isAbsolute(input))[36mreturn[0m [36mnull[0m;
+[33m[1m>[0m [90m42 |[0m ...[36mnst[0m root=resolve(input),project=resolve(process.cwd());
+  [90m   |[0m                                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m43 |[0m ...(root.length<[35m12[0m||root===project||root.startsWith(project+sep)||root===resolve([32m'/'[0m))[36mretu..[0m.
+  [90m44 |[0m ...(!productionWritesEnabled()&&!root.split([35m/[\\/]/[0m).some(part=>[35m/^(qa|test|sandbox)([-_].*...[0m
+  [90m45 |[0m ...[36mturn[0m root;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk190SeoWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk190SeoWrites.ts
+    ./src/app/v2/api/seo_pages/[id]/route.ts
+
+
+./src/lib/localBulk191CoreActivityWrites.ts:34:195
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m32 |[0m ...
+  [90m33 |[0m ...cwd());[36mif[0m(root.length<[35m12[0m||root===cwd||root.startsWith(cwd+sep)||!root.split([35m/[\\/]/[0m).so...
+[33m[1m>[0m [90m34 |[0m ...[35mbp)$/[0m.test(file))[36mreturn[0m [36mnull[0m;[36mreturn[0m join(root,file);}
+  [90m   |[0m                                        [33m[1m^^^^^^^^^^^^^^^[0m
+  [90m35 |[0m ...
+  [90m36 |[0m ...
+  [90m37 |[0m ...
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.join(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk191CoreActivityWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk191CoreActivityWrites.ts
+    ./src/app/v2/api/core_activities/delete-selected/route.ts
+
+
+./src/lib/localBulk191CoreActivityWrites.ts:33:126
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m31 |[0m ...[36mif[0m(response.status>=[35m400[0m){[36mawait[0m c.rollback();[36mreturn[0m response;}[36mawait[0m c.commit();[36mreturn[0m re...
+  [90m32 |[0m ...
+[33m[1m>[0m [90m33 |[0m ...Absolute(raw))[36mreturn[0m [36mnull[0m;[36mconst[0m root=resolve(raw),cwd=resolve(process.cwd());[36mif[0m(root.le...
+  [90m   |[0m                                         [33m[1m^^^^^^^^^^^^[0m
+  [90m34 |[0m ...e!==[32m'string'[0m||![35m/^upload\/coreactivity\/si191-[a-f0-9]{32}\.(png|jpg|webp)$/[0m.test(file))[36m...[0m
+  [90m35 |[0m ...[33mle[0m|[36mnull[0m}|[36mnull[0m>{
+  [90m36 |[0m ...[36mrn[0m [36mnull[0m;
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk191CoreActivityWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk191CoreActivityWrites.ts
+    ./src/app/v2/api/core_activities/delete-selected/route.ts
+
+
+./src/lib/localBulk191CoreActivityWrites.ts:33:143
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m31 |[0m ...[35m0[0m){[36mawait[0m c.rollback();[36mreturn[0m response;}[36mawait[0m c.commit();[36mreturn[0m response;}
+  [90m32 |[0m ...
+[33m[1m>[0m [90m33 |[0m ...[36mull[0m;[36mconst[0m root=resolve(raw),cwd=resolve(process.cwd());[36mif[0m(root.length<[35m12[0m||root===cwd||r...
+  [90m   |[0m                                    [33m[1m^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m34 |[0m ...[35md\/coreactivity\/si191-[a-f0-9]{32}\.(png|jpg|webp)$/[0m.test(file))[36mreturn[0m [36mnull[0m;[36mreturn[0m joi...
+  [90m35 |[0m ...
+  [90m36 |[0m ...
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.resolve(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./src/lib/localBulk191CoreActivityWrites.ts
+    ./src/app/upload/products/[filename]/route.ts
+
+  #2 [App Route]:
+    ./src/lib/localBulk191CoreActivityWrites.ts
+    ./src/app/v2/api/core_activities/delete-selected/route.ts
+
+

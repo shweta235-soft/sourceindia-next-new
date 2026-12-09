@@ -1,7 +1,8 @@
 "use client";
+import { adminBulk260Mutation } from "@/lib/adminBulk260Actions";
 import { lifecycleFetch } from "@/lib/lifecycleFetch";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { SettingField, SettingsSection } from "@/lib/adminSettings";
 import { assetUrl } from "@/lib/asset";
 import LegalDescriptionEditor from "./LegalDescriptionEditor";
@@ -45,8 +46,9 @@ function ImageSetting({ name, label, value }: { name: string; label: string; val
 
 function SettingControl({ field, value }: { field: SettingField; value: string }) {
   const [name, label, type = "text", , options] = field;
+  const [editorValue, setEditorValue] = useState(value);
   if (type === "image") return <ImageSetting name={name} label={label} value={value} />;
-  if (type === "editor") return <LegalDescriptionEditor label={label} description={value} />;
+  if (type === "editor") return <><LegalDescriptionEditor label={label} description={value} onChange={setEditorValue} /><input type="hidden" id={name} value={editorValue} readOnly /></>;
   if (type === "switch") return <div className="form-check form-switch">
     <input type="checkbox" role="switch" className="form-check-input" id={name} defaultChecked={value === "1"} />
     <label className="form-check-label" htmlFor={name}>{label}</label>
@@ -75,6 +77,31 @@ export default function AdminSettings({ heading, title, sidebar, endpoint, secti
   const [visited, setVisited] = useState(() => new Set([0]));
   const [data, setData] = useState<{ settings?: HomeValues; error?: string }>();
   const [attempt, setAttempt] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [writeError, setWriteError] = useState("");
+  const [writeSuccess, setWriteSuccess] = useState("");
+  async function saveSection(event: FormEvent<HTMLFormElement>, fields: SettingField[]) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData();
+    const names = new Set(fields.map((field) => field[0]));
+    let containsFile = false;
+    for (const element of Array.from(form.elements)) {
+      if (!(element instanceof HTMLInputElement || element instanceof HTMLSelectElement || element instanceof HTMLTextAreaElement)) continue;
+      if (!element.id || !names.has(element.id)) continue;
+      if (element instanceof HTMLInputElement && element.type === "file") {
+        if (element.files?.length) { values.append(element.id, element.files[0]); containsFile = true; }
+      } else if (element instanceof HTMLInputElement && element.type === "checkbox") values.set(element.id, element.checked ? "1" : "0");
+      else values.set(element.id, element.value);
+    }
+    setBusy(true); setWriteError(""); setWriteSuccess("");
+    try {
+      const body = containsFile ? values : Object.fromEntries(values.entries()) as Record<string, string>;
+      await adminBulk260Mutation(site ? "/v2/api/settings/site" : "/v2/api/settings/home", "PUT", body);
+      setWriteSuccess("Settings updated."); setAttempt((n) => n + 1);
+    } catch (e) { setWriteError(e instanceof Error ? e.message : "Settings update failed."); }
+    finally { setBusy(false); }
+  }
   const tabButtons = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
@@ -138,6 +165,8 @@ export default function AdminSettings({ heading, title, sidebar, endpoint, secti
             setData(undefined);
             setAttempt((value) => value + 1);
           }}>Retry</button></p>}
+          {writeError && <p role="alert" className="text-danger">{writeError}</p>}
+          {writeSuccess && <p role="status" className="text-success">{writeSuccess}</p>}
           <div className="tab-content">
             {sections.map(({ id, title, uppercase, fields }, index) => (
               <div id={`primary-pills-${id}`} className={`tab-pane${active === index ? " show active" : ""}`}
@@ -145,12 +174,12 @@ export default function AdminSettings({ heading, title, sidebar, endpoint, secti
                 {visited.has(index) && data && <>
                   <h6 className={`mb-0 ${uppercase ? "text-uppercase" : "fw-bold"}`}>{title}</h6>
                   <hr />
-                  <form className="row g-3" onSubmit={(event) => event.preventDefault()}>
+                  <form className="row g-3" onSubmit={(event) => void saveSection(event, fields)}>
                     {fields.map((field) => <div key={field[0]} className={`col-md-${field[3] ?? 6}`}>
                       <SettingControl field={field} value={data.settings?.[field[0]] ?? ""} />
                     </div>)}
                     <div className="col-12 text-end mt-4">
-                      <button type="submit" className="btn btn-primary btn-sm px-4" disabled>Update</button>
+                      <button type="submit" className="btn btn-primary btn-sm px-4" disabled={busy}>{busy ? "Updating…" : "Update"}</button>
                     </div>
                   </form>
                 </>}

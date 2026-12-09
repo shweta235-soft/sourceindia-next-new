@@ -1,0 +1,1691 @@
+{
+  "generated": "2026-12-03T10:00:56.303Z",
+  "adminFiles": 382,
+  "uiAndReachableFiles": 196,
+  "adapterFiles": 277,
+  "nativeRouteFiles": 422,
+  "sourceCallReferences": 30,
+  "distinctCallContracts": 16,
+  "queryValues": 71,
+  "unresolvedDynamicCalls": 123,
+  "calls": [
+    {
+      "url": "/admin/api/local/testimonials/images/",
+      "state": "ADMIN_ROUTE_PRESENT",
+      "detail": "Admin route registered",
+      "refs": [
+        "src/components/admin/AdminContentMaster.tsx:66"
+      ]
+    },
+    {
+      "url": "/admin/api/local/testimonials/images/${encodeURIComponent",
+      "state": "DYNAMIC_REVIEW",
+      "detail": "requires runtime URL resolution",
+      "refs": [
+        "src/components/admin/AdminContentMaster.tsx:63"
+      ]
+    },
+    {
+      "url": "/admin/circular-data?${query",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified",
+      "refs": [
+        "src/lib/adminCircular.ts:16",
+        "src/lib/adminCircular.ts:16"
+      ]
+    },
+    {
+      "url": "/admin/enquiry-data?${params",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified",
+      "refs": [
+        "src/lib/adminEnquiries.ts:47",
+        "src/lib/adminEnquiries.ts:47"
+      ]
+    },
+    {
+      "url": "/admin/home-settings-data",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified",
+      "refs": [
+        "src/components/admin/AdminHomeSettings.tsx:6"
+      ]
+    },
+    {
+      "url": "/admin/mail-history-data?${params",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified",
+      "refs": [
+        "src/lib/adminMailHistory.ts:54",
+        "src/lib/adminMailHistory.ts:54"
+      ]
+    },
+    {
+      "url": "/admin/management-data?${query",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified",
+      "refs": [
+        "src/lib/adminManagement.ts:32",
+        "src/lib/adminManagement.ts:32"
+      ]
+    },
+    {
+      "url": "/admin/member-data?${params",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified",
+      "refs": [
+        "src/lib/adminMembers.ts:7",
+        "src/lib/adminMembers.ts:7"
+      ]
+    },
+    {
+      "url": "/admin/menu-data?${params",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified",
+      "refs": [
+        "src/lib/adminMenuSettings.ts:8",
+        "src/lib/adminMenuSettings.ts:8"
+      ]
+    },
+    {
+      "url": "/admin/report-data?${params",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified",
+      "refs": [
+        "src/components/admin/AdminReports.tsx:26",
+        "src/components/admin/AdminReports.tsx:26"
+      ]
+    },
+    {
+      "url": "/admin/site-settings-data",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified",
+      "refs": [
+        "src/app/admin/(protected)/site_settings/page.tsx:6"
+      ]
+    },
+    {
+      "url": "/admin/submission-data?${params",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified",
+      "refs": [
+        "src/lib/adminSubmissions.ts:7",
+        "src/lib/adminSubmissions.ts:7"
+      ]
+    },
+    {
+      "url": "/admin/support-data?${query",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified",
+      "refs": [
+        "src/lib/adminSupport.ts:13",
+        "src/lib/adminSupport.ts:13"
+      ]
+    },
+    {
+      "url": "/admin/user-activity-data?${query",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified",
+      "refs": [
+        "src/lib/adminUserActivity.ts:11",
+        "src/lib/adminUserActivity.ts:11"
+      ]
+    },
+    {
+      "url": "/admin/user-history-data?${query",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified",
+      "refs": [
+        "src/lib/adminUserHistory.ts:29",
+        "src/lib/adminUserHistory.ts:29"
+      ]
+    },
+    {
+      "url": "/api/admin-session",
+      "state": "APP_API_PRESENT",
+      "detail": "Next app API route registered",
+      "refs": [
+        "src/components/admin/AdminLogin.tsx:46",
+        "src/components/admin/AdminLogin.tsx:46",
+        "src/components/admin/AdminShell.tsx:32",
+        "src/components/admin/AdminShell.tsx:32"
+      ]
+    }
+  ],
+  "queryKeys": [
+    {
+      "file": "src/components/admin/AdminContentMaster.tsx",
+      "line": 192,
+      "key": "sortBy",
+      "value": "sort.field",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminContentMaster.tsx",
+      "line": 192,
+      "key": "sort",
+      "value": "sort.direction",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminContentMaster.tsx",
+      "line": 194,
+      "key": "getDeleted",
+      "value": "String(deleted)",
+      "source": "URLSearchParams.set"
+    },
+    {
+      "file": "src/components/admin/AdminEmailForm.tsx",
+      "line": 20,
+      "key": "kind",
+      "value": "emails",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminEmailForm.tsx",
+      "line": 20,
+      "key": "action",
+      "value": "detail",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminEmailList.tsx",
+      "line": 53,
+      "key": "kind",
+      "value": "emails",
+      "source": "URLSearchParams.set"
+    },
+    {
+      "file": "src/components/admin/AdminEmailList.tsx",
+      "line": 76,
+      "key": "kind",
+      "value": "emails",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminEmailList.tsx",
+      "line": 76,
+      "key": "action",
+      "value": "export",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminEnquiryDetail.tsx",
+      "line": 58,
+      "key": "action",
+      "value": "open-detail",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminEnquiryDetail.tsx",
+      "line": 113,
+      "key": "action",
+      "value": "detail",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminEnquiryList.tsx",
+      "line": 36,
+      "key": "type",
+      "value": "leadText",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/components/admin/AdminEnquiryList.tsx",
+      "line": 53,
+      "key": "type",
+      "value": "leadText",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/components/admin/AdminEnquiryList.tsx",
+      "line": 179,
+      "key": "view",
+      "value": "group",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminEnquiryList.tsx",
+      "line": 180,
+      "key": "sortBy",
+      "value": "sort.column.sortKey ?? \"id\"",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminEnquiryList.tsx",
+      "line": 180,
+      "key": "sort",
+      "value": "sort.direction === 1 ? \"ASC\" : \"DESC\"",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminEnquiryList.tsx",
+      "line": 199,
+      "key": "action",
+      "value": "counts",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminMailHistory.tsx",
+      "line": 36,
+      "key": "type",
+      "value": "leadText",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/components/admin/AdminManagement.tsx",
+      "line": 35,
+      "key": "status",
+      "value": "action",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/components/admin/AdminProductForm.tsx",
+      "line": 27,
+      "key": "status",
+      "value": "1",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/components/admin/AdminProductList.tsx",
+      "line": 58,
+      "key": "sortBy",
+      "value": "sort.field",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminProductList.tsx",
+      "line": 58,
+      "key": "sort",
+      "value": "sort.direction",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminProductList.tsx",
+      "line": 59,
+      "key": "getDeleted",
+      "value": "String(deleted)",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminReports.tsx",
+      "line": 44,
+      "key": "action",
+      "value": "options",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminReports.tsx",
+      "line": 100,
+      "key": "action",
+      "value": "export",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminReports.tsx",
+      "line": 167,
+      "key": "action",
+      "value": "options",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminShell.tsx",
+      "line": 41,
+      "key": "status",
+      "value": "1",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/components/admin/AdminSubmissionList.tsx",
+      "line": 175,
+      "key": "kind",
+      "value": "kind",
+      "source": "URLSearchParams.set"
+    },
+    {
+      "file": "src/components/admin/AdminSubmissionList.tsx",
+      "line": 225,
+      "key": "action",
+      "value": "export",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/AdminUserHistory.tsx",
+      "line": 76,
+      "key": "status",
+      "value": "activityStatus",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 151,
+      "key": "status",
+      "value": "1",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 241,
+      "key": "sortBy",
+      "value": "sort.field",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 241,
+      "key": "sort",
+      "value": "sort.direction",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/DashboardSections.tsx",
+      "line": 12,
+      "key": "kind",
+      "value": "leadText",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/components/admin/DashboardSections.tsx",
+      "line": 41,
+      "key": "view",
+      "value": "dashboard",
+      "source": "URLSearchParams.set"
+    },
+    {
+      "file": "src/components/admin/DashboardStockCharts.tsx",
+      "line": 149,
+      "key": "type",
+      "value": "ALLACTIVE",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/components/admin/DashboardTable.tsx",
+      "line": 39,
+      "key": "sortBy",
+      "value": "sort.key",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/DashboardTable.tsx",
+      "line": 39,
+      "key": "sort",
+      "value": "sort.direction",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/MailHistoryPreview.tsx",
+      "line": 27,
+      "key": "sortBy",
+      "value": "id",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/MailHistoryPreview.tsx",
+      "line": 27,
+      "key": "sort",
+      "value": "ASC",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/MailHistoryPreview.tsx",
+      "line": 32,
+      "key": "kind",
+      "value": "emails",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/MailHistoryPreview.tsx",
+      "line": 32,
+      "key": "action",
+      "value": "detail",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/MemberDetails.tsx",
+      "line": 138,
+      "key": "action",
+      "value": "detail",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 89,
+      "key": "kind",
+      "value": "buyers",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 89,
+      "key": "action",
+      "value": "sourcing",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 139,
+      "key": "action",
+      "value": "messages",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 143,
+      "key": "sortBy",
+      "value": "sort.field",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 143,
+      "key": "sort",
+      "value": "sort.direction",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/MembershipPlanForm.tsx",
+      "line": 41,
+      "key": "kind",
+      "value": "membership_plan",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/MembershipPlanForm.tsx",
+      "line": 41,
+      "key": "action",
+      "value": "detail",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/components/admin/RegisteredMembers.tsx",
+      "line": 50,
+      "key": "kind",
+      "value": "sellers",
+      "source": "URLSearchParams.set"
+    },
+    {
+      "file": "src/components/admin/RegisteredMembers.tsx",
+      "line": 56,
+      "key": "kind",
+      "value": "buyers",
+      "source": "URLSearchParams.set"
+    },
+    {
+      "file": "src/components/admin/UnusedCategoryReports.tsx",
+      "line": 43,
+      "key": "getDeleted",
+      "value": "false",
+      "source": "URLSearchParams.set"
+    },
+    {
+      "file": "src/components/admin/UnusedCategoryReports.tsx",
+      "line": 65,
+      "key": "getDeleted",
+      "value": "false",
+      "source": "URLSearchParams.object"
+    },
+    {
+      "file": "src/lib/adminCircular.ts",
+      "line": 15,
+      "key": "action",
+      "value": "action",
+      "source": "URLSearchParams.set"
+    },
+    {
+      "file": "src/lib/adminMailHistory.ts",
+      "line": 53,
+      "key": "action",
+      "value": "action",
+      "source": "URLSearchParams.set"
+    },
+    {
+      "file": "src/lib/adminManagement.ts",
+      "line": 30,
+      "key": "kind",
+      "value": "kind",
+      "source": "URLSearchParams.set"
+    },
+    {
+      "file": "src/lib/adminManagement.ts",
+      "line": 31,
+      "key": "action",
+      "value": "action",
+      "source": "URLSearchParams.set"
+    },
+    {
+      "file": "src/lib/adminSupport.ts",
+      "line": 12,
+      "key": "action",
+      "value": "action",
+      "source": "URLSearchParams.set"
+    },
+    {
+      "file": "src/lib/adminUserActivity.ts",
+      "line": 10,
+      "key": "action",
+      "value": "action",
+      "source": "URLSearchParams.set"
+    },
+    {
+      "file": "src/lib/adminUserHistory.ts",
+      "line": 28,
+      "key": "action",
+      "value": "action",
+      "source": "URLSearchParams.set"
+    },
+    {
+      "file": "src/lib/localAccountDatabase.ts",
+      "line": 37,
+      "key": "status",
+      "value": "1",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/lib/localAccountDatabase.ts",
+      "line": 50,
+      "key": "status",
+      "value": "1",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/lib/localAccountDatabase.ts",
+      "line": 64,
+      "key": "status",
+      "value": "1",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/lib/localAdminFaqAuth.ts",
+      "line": 18,
+      "key": "status",
+      "value": "200",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/lib/localCompanyProfile.ts",
+      "line": 32,
+      "key": "status",
+      "value": "1",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/lib/localContentNavigation.ts",
+      "line": 3,
+      "key": "status",
+      "value": "1",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/lib/localContentNavigation.ts",
+      "line": 4,
+      "key": "status",
+      "value": "1",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/lib/localContentNavigation.ts",
+      "line": 6,
+      "key": "status",
+      "value": "1",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/lib/localContentNavigation.ts",
+      "line": 14,
+      "key": "status",
+      "value": "1",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/lib/localContentNavigation.ts",
+      "line": 15,
+      "key": "status",
+      "value": "1",
+      "source": "INLINE_QUERY"
+    },
+    {
+      "file": "src/lib/localContentNavigation.ts",
+      "line": 18,
+      "key": "status",
+      "value": "1",
+      "source": "INLINE_QUERY"
+    }
+  ],
+  "endpointSites": [
+    {
+      "file": "src/app/admin/(protected)/site_settings/page.tsx",
+      "line": 6,
+      "url": "/admin/site-settings-data",
+      "source": "SOURCE_LITERAL",
+      "method": "UNKNOWN",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/components/admin/AdminContentMaster.tsx",
+      "line": 63,
+      "url": "/admin/api/local/testimonials/images/${encodeURIComponent",
+      "source": "SOURCE_LITERAL",
+      "method": "UNKNOWN",
+      "state": "DYNAMIC_REVIEW",
+      "detail": "requires runtime URL resolution"
+    },
+    {
+      "file": "src/components/admin/AdminContentMaster.tsx",
+      "line": 66,
+      "url": "/admin/api/local/testimonials/images/",
+      "source": "SOURCE_LITERAL",
+      "method": "UNKNOWN",
+      "state": "ADMIN_ROUTE_PRESENT",
+      "detail": "Admin route registered"
+    },
+    {
+      "file": "src/components/admin/AdminHomeSettings.tsx",
+      "line": 6,
+      "url": "/admin/home-settings-data",
+      "source": "SOURCE_LITERAL",
+      "method": "UNKNOWN",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/components/admin/AdminLogin.tsx",
+      "line": 46,
+      "url": "/api/admin-session",
+      "source": "SOURCE_LITERAL",
+      "method": "UNKNOWN",
+      "state": "APP_API_PRESENT",
+      "detail": "Next app API route registered"
+    },
+    {
+      "file": "src/components/admin/AdminLogin.tsx",
+      "line": 46,
+      "url": "/api/admin-session",
+      "source": "CALL_EXPRESSION",
+      "method": "GET_OR_DYNAMIC",
+      "state": "APP_API_PRESENT",
+      "detail": "Next app API route registered"
+    },
+    {
+      "file": "src/components/admin/AdminReports.tsx",
+      "line": 26,
+      "url": "/admin/report-data?${params",
+      "source": "SOURCE_LITERAL",
+      "method": "UNKNOWN",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/components/admin/AdminReports.tsx",
+      "line": 26,
+      "url": "/admin/report-data?${params",
+      "source": "CALL_EXPRESSION",
+      "method": "GET_OR_DYNAMIC",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/components/admin/AdminShell.tsx",
+      "line": 32,
+      "url": "/api/admin-session",
+      "source": "SOURCE_LITERAL",
+      "method": "UNKNOWN",
+      "state": "APP_API_PRESENT",
+      "detail": "Next app API route registered"
+    },
+    {
+      "file": "src/components/admin/AdminShell.tsx",
+      "line": 32,
+      "url": "/api/admin-session",
+      "source": "CALL_EXPRESSION",
+      "method": "GET_OR_DYNAMIC",
+      "state": "APP_API_PRESENT",
+      "detail": "Next app API route registered"
+    },
+    {
+      "file": "src/lib/adminCircular.ts",
+      "line": 16,
+      "url": "/admin/circular-data?${query",
+      "source": "SOURCE_LITERAL",
+      "method": "UNKNOWN",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminCircular.ts",
+      "line": 16,
+      "url": "/admin/circular-data?${query",
+      "source": "CALL_EXPRESSION",
+      "method": "GET_OR_DYNAMIC",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminEnquiries.ts",
+      "line": 47,
+      "url": "/admin/enquiry-data?${params",
+      "source": "SOURCE_LITERAL",
+      "method": "UNKNOWN",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminEnquiries.ts",
+      "line": 47,
+      "url": "/admin/enquiry-data?${params",
+      "source": "CALL_EXPRESSION",
+      "method": "GET_OR_DYNAMIC",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminMailHistory.ts",
+      "line": 54,
+      "url": "/admin/mail-history-data?${params",
+      "source": "SOURCE_LITERAL",
+      "method": "UNKNOWN",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminMailHistory.ts",
+      "line": 54,
+      "url": "/admin/mail-history-data?${params",
+      "source": "CALL_EXPRESSION",
+      "method": "GET_OR_DYNAMIC",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminManagement.ts",
+      "line": 32,
+      "url": "/admin/management-data?${query",
+      "source": "SOURCE_LITERAL",
+      "method": "UNKNOWN",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminManagement.ts",
+      "line": 32,
+      "url": "/admin/management-data?${query",
+      "source": "CALL_EXPRESSION",
+      "method": "GET_OR_DYNAMIC",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminMembers.ts",
+      "line": 7,
+      "url": "/admin/member-data?${params",
+      "source": "SOURCE_LITERAL",
+      "method": "UNKNOWN",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminMembers.ts",
+      "line": 7,
+      "url": "/admin/member-data?${params",
+      "source": "CALL_EXPRESSION",
+      "method": "GET_OR_DYNAMIC",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminMenuSettings.ts",
+      "line": 8,
+      "url": "/admin/menu-data?${params",
+      "source": "SOURCE_LITERAL",
+      "method": "UNKNOWN",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminMenuSettings.ts",
+      "line": 8,
+      "url": "/admin/menu-data?${params",
+      "source": "CALL_EXPRESSION",
+      "method": "GET_OR_DYNAMIC",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminSubmissions.ts",
+      "line": 7,
+      "url": "/admin/submission-data?${params",
+      "source": "SOURCE_LITERAL",
+      "method": "UNKNOWN",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminSubmissions.ts",
+      "line": 7,
+      "url": "/admin/submission-data?${params",
+      "source": "CALL_EXPRESSION",
+      "method": "GET_OR_DYNAMIC",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminSupport.ts",
+      "line": 13,
+      "url": "/admin/support-data?${query",
+      "source": "SOURCE_LITERAL",
+      "method": "UNKNOWN",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminSupport.ts",
+      "line": 13,
+      "url": "/admin/support-data?${query",
+      "source": "CALL_EXPRESSION",
+      "method": "GET_OR_DYNAMIC",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminUserActivity.ts",
+      "line": 11,
+      "url": "/admin/user-activity-data?${query",
+      "source": "SOURCE_LITERAL",
+      "method": "UNKNOWN",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminUserActivity.ts",
+      "line": 11,
+      "url": "/admin/user-activity-data?${query",
+      "source": "CALL_EXPRESSION",
+      "method": "GET_OR_DYNAMIC",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminUserHistory.ts",
+      "line": 29,
+      "url": "/admin/user-history-data?${query",
+      "source": "SOURCE_LITERAL",
+      "method": "UNKNOWN",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    },
+    {
+      "file": "src/lib/adminUserHistory.ts",
+      "line": 29,
+      "url": "/admin/user-history-data?${query",
+      "source": "CALL_EXPRESSION",
+      "method": "GET_OR_DYNAMIC",
+      "state": "ADAPTER_PRESENT",
+      "detail": "signed adapter exists; data shape/runtime not verified"
+    }
+  ],
+  "unresolvedCalls": [
+    {
+      "file": "src/app/admin/(protected)/dashboard/page.tsx",
+      "line": 46,
+      "callee": "document.getElementById",
+      "sample": "document.getElementById(kind === \"sellers\" ? \"today-register-seller\" : \"today-register-buyer\")"
+    },
+    {
+      "file": "src/app/admin/(protected)/dashboard/page.tsx",
+      "line": 75,
+      "callee": "apiFetch",
+      "sample": "apiFetch<unknown>(\"categories/master\", { signal: AbortSignal.timeout(20000) })"
+    },
+    {
+      "file": "src/app/admin/(protected)/dashboard/page.tsx",
+      "line": 88,
+      "callee": "apiFetch<Counts>(path, { signal })\n      .then",
+      "sample": "apiFetch<Counts>(path, { signal }) .then((counts) => { if (!counts || typeof counts !== \"object\" || Array.isArray(counts)) throw new Error(\"Invalid counts\"); if (!controller.signal.aborted) setData((previous) => ({ ...previous, [key]: counts })); })"
+    },
+    {
+      "file": "src/app/admin/(protected)/dashboard/page.tsx",
+      "line": 88,
+      "callee": "apiFetch",
+      "sample": "apiFetch<Counts>(path, { signal })"
+    },
+    {
+      "file": "src/app/admin/(protected)/layout.tsx",
+      "line": 7,
+      "callee": "(await cookies()).get",
+      "sample": "(await cookies()).get(adminSessionCookie)"
+    },
+    {
+      "file": "src/components/admin/AdminContentMaster.tsx",
+      "line": 57,
+      "callee": "date.getTime",
+      "sample": "date.getTime()"
+    },
+    {
+      "file": "src/components/admin/AdminContentMaster.tsx",
+      "line": 204,
+      "callee": "apiFetch<Response>(request, { signal: controller.signal })\n      .then((response) => {\n        if (!Array.isArray(response?.data)) throw new Error(\"Invalid list response\");\n        if (!controller.signal.aborted) setState({ query: request, response });\n      })\n      .catch",
+      "sample": "apiFetch<Response>(request, { signal: controller.signal }) .then((response) => { if (!Array.isArray(response?.data)) throw new Error(\"Invalid list response\"); if (!controller.signal.aborted) setState({ query: request, response }); }) .catch(() => { if (!contro"
+    },
+    {
+      "file": "src/components/admin/AdminContentMaster.tsx",
+      "line": 204,
+      "callee": "apiFetch<Response>(request, { signal: controller.signal })\n      .then",
+      "sample": "apiFetch<Response>(request, { signal: controller.signal }) .then((response) => { if (!Array.isArray(response?.data)) throw new Error(\"Invalid list response\"); if (!controller.signal.aborted) setState({ query: request, response }); })"
+    },
+    {
+      "file": "src/components/admin/AdminContentMaster.tsx",
+      "line": 204,
+      "callee": "apiFetch",
+      "sample": "apiFetch<Response>(request, { signal: controller.signal })"
+    },
+    {
+      "file": "src/components/admin/AdminContentMaster.tsx",
+      "line": 230,
+      "callee": "next.delete",
+      "sample": "next.delete(id)"
+    },
+    {
+      "file": "src/components/admin/AdminContentMaster.tsx",
+      "line": 246,
+      "callee": "apiFetch",
+      "sample": "apiFetch<Response>(`${config.endpoint}/server-side?${exportQuery}`)"
+    },
+    {
+      "file": "src/components/admin/AdminEnquiryList.tsx",
+      "line": 217,
+      "callee": "next.delete",
+      "sample": "next.delete(id)"
+    },
+    {
+      "file": "src/components/admin/AdminLegalPage.tsx",
+      "line": 19,
+      "callee": "apiFetch<PageResponse>(`pages/${pageId}`, { signal: controller.signal }).then((response) => {\n      const page = response?.data ?? response;\n      if (typeof page?.title !== \"string\" || typeof page.description !== \"string\") throw new Error(\"Invalid page response.\");\n      if (!controller.signal.aborted) setResult({ page: { title: page.title, description: page.description } });\n    }).catch",
+      "sample": "apiFetch<PageResponse>(`pages/${pageId}`, { signal: controller.signal }).then((response) => { const page = response?.data ?? response; if (typeof page?.title !== \"string\" || typeof page.description !== \"string\") throw new Error(\"Invalid page response.\"); if (!"
+    },
+    {
+      "file": "src/components/admin/AdminLegalPage.tsx",
+      "line": 19,
+      "callee": "apiFetch<PageResponse>(`pages/${pageId}`, { signal: controller.signal }).then",
+      "sample": "apiFetch<PageResponse>(`pages/${pageId}`, { signal: controller.signal }).then((response) => { const page = response?.data ?? response; if (typeof page?.title !== \"string\" || typeof page.description !== \"string\") throw new Error(\"Invalid page response.\"); if (!"
+    },
+    {
+      "file": "src/components/admin/AdminLegalPage.tsx",
+      "line": 19,
+      "callee": "apiFetch",
+      "sample": "apiFetch<PageResponse>(`pages/${pageId}`, { signal: controller.signal })"
+    },
+    {
+      "file": "src/components/admin/AdminLogin.tsx",
+      "line": 20,
+      "callee": "localStorage.getItem",
+      "sample": "localStorage.getItem(rememberedEmailKey)"
+    },
+    {
+      "file": "src/components/admin/AdminProductForm.tsx",
+      "line": 91,
+      "callee": "apiFetch<ProductRow>(`products/${encodeURIComponent(id)}`, { signal: controller.signal })\n      .then((product) => {\n        if (!product || !(\"id\" in product)) throw new Error(\"Invalid product response\");\n        if (!controller.signal.aborted) setResult({ id, product });\n      })\n      .catch",
+      "sample": "apiFetch<ProductRow>(`products/${encodeURIComponent(id)}`, { signal: controller.signal }) .then((product) => { if (!product || !(\"id\" in product)) throw new Error(\"Invalid product response\"); if (!controller.signal.aborted) setResult({ id, product }); }) .catc"
+    },
+    {
+      "file": "src/components/admin/AdminProductForm.tsx",
+      "line": 91,
+      "callee": "apiFetch<ProductRow>(`products/${encodeURIComponent(id)}`, { signal: controller.signal })\n      .then",
+      "sample": "apiFetch<ProductRow>(`products/${encodeURIComponent(id)}`, { signal: controller.signal }) .then((product) => { if (!product || !(\"id\" in product)) throw new Error(\"Invalid product response\"); if (!controller.signal.aborted) setResult({ id, product }); })"
+    },
+    {
+      "file": "src/components/admin/AdminProductForm.tsx",
+      "line": 91,
+      "callee": "apiFetch",
+      "sample": "apiFetch<ProductRow>(`products/${encodeURIComponent(id)}`, { signal: controller.signal })"
+    },
+    {
+      "file": "src/components/admin/AdminProductList.tsx",
+      "line": 33,
+      "callee": "date.getTime",
+      "sample": "date.getTime()"
+    },
+    {
+      "file": "src/components/admin/AdminProductList.tsx",
+      "line": 35,
+      "callee": "date.getFullYear",
+      "sample": "date.getFullYear()"
+    },
+    {
+      "file": "src/components/admin/AdminProductList.tsx",
+      "line": 35,
+      "callee": "date.getMonth",
+      "sample": "date.getMonth()"
+    },
+    {
+      "file": "src/components/admin/AdminProductList.tsx",
+      "line": 35,
+      "callee": "date.getDate",
+      "sample": "date.getDate()"
+    },
+    {
+      "file": "src/components/admin/AdminProductList.tsx",
+      "line": 35,
+      "callee": "date.getHours",
+      "sample": "date.getHours()"
+    },
+    {
+      "file": "src/components/admin/AdminProductList.tsx",
+      "line": 35,
+      "callee": "date.getMinutes",
+      "sample": "date.getMinutes()"
+    },
+    {
+      "file": "src/components/admin/AdminProductList.tsx",
+      "line": 35,
+      "callee": "date.getHours",
+      "sample": "date.getHours()"
+    },
+    {
+      "file": "src/components/admin/AdminProductList.tsx",
+      "line": 71,
+      "callee": "apiFetch<ListResponse>(`products/server-side?${query}`, { signal: controller.signal })\n      .then((payload) => {\n        if (!Array.isArray(payload?.data)) throw new Error(\"Invalid product response\");\n        if (!controller.signal.aborted) setResult({ query, payload });\n      })\n      .catch",
+      "sample": "apiFetch<ListResponse>(`products/server-side?${query}`, { signal: controller.signal }) .then((payload) => { if (!Array.isArray(payload?.data)) throw new Error(\"Invalid product response\"); if (!controller.signal.aborted) setResult({ query, payload }); }) .catch"
+    },
+    {
+      "file": "src/components/admin/AdminProductList.tsx",
+      "line": 71,
+      "callee": "apiFetch<ListResponse>(`products/server-side?${query}`, { signal: controller.signal })\n      .then",
+      "sample": "apiFetch<ListResponse>(`products/server-side?${query}`, { signal: controller.signal }) .then((payload) => { if (!Array.isArray(payload?.data)) throw new Error(\"Invalid product response\"); if (!controller.signal.aborted) setResult({ query, payload }); })"
+    },
+    {
+      "file": "src/components/admin/AdminProductList.tsx",
+      "line": 71,
+      "callee": "apiFetch",
+      "sample": "apiFetch<ListResponse>(`products/server-side?${query}`, { signal: controller.signal })"
+    },
+    {
+      "file": "src/components/admin/AdminProductList.tsx",
+      "line": 96,
+      "callee": "next.delete",
+      "sample": "next.delete(id)"
+    },
+    {
+      "file": "src/components/admin/AdminProductList.tsx",
+      "line": 108,
+      "callee": "apiFetch",
+      "sample": "apiFetch<ListResponse>(`products/server-side?${fullQuery}`)"
+    },
+    {
+      "file": "src/components/admin/AdminProductList.tsx",
+      "line": 261,
+      "callee": "params.get",
+      "sample": "params.get(\"id\")"
+    },
+    {
+      "file": "src/components/admin/AdminProductList.tsx",
+      "line": 262,
+      "callee": "params.get",
+      "sample": "params.get(\"cid\")"
+    },
+    {
+      "file": "src/components/admin/AdminReports.tsx",
+      "line": 114,
+      "callee": "date.getTime",
+      "sample": "date.getTime()"
+    },
+    {
+      "file": "src/components/admin/AdminRowActions.tsx",
+      "line": 49,
+      "callee": "event.currentTarget.getBoundingClientRect",
+      "sample": "event.currentTarget.getBoundingClientRect()"
+    },
+    {
+      "file": "src/components/admin/AdminSeoPages.tsx",
+      "line": 110,
+      "callee": "apiFetch",
+      "sample": "apiFetch<LeadListResult>(`seo_pages/server-side?${query}`, { signal })"
+    },
+    {
+      "file": "src/components/admin/AdminSeoPages.tsx",
+      "line": 131,
+      "callee": "apiFetch<LeadRecord>(`seo_pages/${id}`, { signal: controller.signal }).then((detail) => {\n      if (!detail || typeof detail !== \"object\" || Array.isArray(detail)) throw new Error(\"Invalid SEO detail response.\");\n      if (!controller.signal.aborted) setForm((previous) => ({ key: previous.key + 1, row: { ...row, ...detail } }));\n    }).catch",
+      "sample": "apiFetch<LeadRecord>(`seo_pages/${id}`, { signal: controller.signal }).then((detail) => { if (!detail || typeof detail !== \"object\" || Array.isArray(detail)) throw new Error(\"Invalid SEO detail response.\"); if (!controller.signal.aborted) setForm((previous) =>"
+    },
+    {
+      "file": "src/components/admin/AdminSeoPages.tsx",
+      "line": 131,
+      "callee": "apiFetch<LeadRecord>(`seo_pages/${id}`, { signal: controller.signal }).then",
+      "sample": "apiFetch<LeadRecord>(`seo_pages/${id}`, { signal: controller.signal }).then((detail) => { if (!detail || typeof detail !== \"object\" || Array.isArray(detail)) throw new Error(\"Invalid SEO detail response.\"); if (!controller.signal.aborted) setForm((previous) =>"
+    },
+    {
+      "file": "src/components/admin/AdminSeoPages.tsx",
+      "line": 131,
+      "callee": "apiFetch",
+      "sample": "apiFetch<LeadRecord>(`seo_pages/${id}`, { signal: controller.signal })"
+    },
+    {
+      "file": "src/components/admin/AdminSettings.tsx",
+      "line": 81,
+      "callee": "(async () => {\n      try {\n        const response = await fetch(endpoint, { cache: \"no-store\", signal: controller.signal });\n        const body = await response.json();\n        if (!response.ok) throw new Error(body?.message || `${heading} could not be loaded.`);\n        if (!controller.signal.aborted) setData({ settings: body as HomeValues });\n      } catch (error: unknown) {\n        if (!controller.signal.aborted) setData({ error: error instanceof Error ? error.message : `${heading} could not be loaded.` });\n      }\n    })",
+      "sample": "(async () => { try { const response = await fetch(endpoint, { cache: \"no-store\", signal: controller.signal }); const body = await response.json(); if (!response.ok) throw new Error(body?.message || `${heading} could not be loaded.`); if (!controller.signal.abo"
+    },
+    {
+      "file": "src/components/admin/AdminSettings.tsx",
+      "line": 83,
+      "callee": "fetch",
+      "sample": "fetch(endpoint, { cache: \"no-store\", signal: controller.signal })"
+    },
+    {
+      "file": "src/components/admin/AdminShell.tsx",
+      "line": 41,
+      "callee": "apiFetch<unknown>(\"shortcut/shortcut_menus?status=1\").then(data=>{\n   if(mounted)setShortcuts(Array.isArray(data)?data.filter((x):x is {id?:string|number;name:string;link?:string}=>typeof x===\"object\"&&x!==null&&\"name\" in x&&typeof (x as {name:unknown}).name===\"string\"):[]);\n }).catch(()=>{if(mounted)setShortcuts([])}).finally",
+      "sample": "apiFetch<unknown>(\"shortcut/shortcut_menus?status=1\").then(data=>{ if(mounted)setShortcuts(Array.isArray(data)?data.filter((x):x is {id?:string|number;name:string;link?:string}=>typeof x===\"object\"&&x!==null&&\"name\" in x&&typeof (x as {name:unknown}).name===\"s"
+    },
+    {
+      "file": "src/components/admin/AdminShell.tsx",
+      "line": 41,
+      "callee": "apiFetch<unknown>(\"shortcut/shortcut_menus?status=1\").then(data=>{\n   if(mounted)setShortcuts(Array.isArray(data)?data.filter((x):x is {id?:string|number;name:string;link?:string}=>typeof x===\"object\"&&x!==null&&\"name\" in x&&typeof (x as {name:unknown}).name===\"string\"):[]);\n }).catch",
+      "sample": "apiFetch<unknown>(\"shortcut/shortcut_menus?status=1\").then(data=>{ if(mounted)setShortcuts(Array.isArray(data)?data.filter((x):x is {id?:string|number;name:string;link?:string}=>typeof x===\"object\"&&x!==null&&\"name\" in x&&typeof (x as {name:unknown}).name===\"s"
+    },
+    {
+      "file": "src/components/admin/AdminShell.tsx",
+      "line": 41,
+      "callee": "apiFetch<unknown>(\"shortcut/shortcut_menus?status=1\").then",
+      "sample": "apiFetch<unknown>(\"shortcut/shortcut_menus?status=1\").then(data=>{ if(mounted)setShortcuts(Array.isArray(data)?data.filter((x):x is {id?:string|number;name:string;link?:string}=>typeof x===\"object\"&&x!==null&&\"name\" in x&&typeof (x as {name:unknown}).name===\"s"
+    },
+    {
+      "file": "src/components/admin/AdminShell.tsx",
+      "line": 41,
+      "callee": "apiFetch",
+      "sample": "apiFetch<unknown>(\"shortcut/shortcut_menus?status=1\")"
+    },
+    {
+      "file": "src/components/admin/AdminUserActivities.tsx",
+      "line": 46,
+      "callee": "getUserActivityData<ActivityCounts>(\"counts\", undefined, controller.signal).then((counts) => {\n      if (!controller.signal.aborted) {\n        const theme = getComputedStyle(document.documentElement);\n        const colors = stats.map(({ color, fallback }) => theme.getPropertyValue(`--bs-${color}`).trim() || fallback);\n        setResult({ counts, colors });\n      }\n    }).catch",
+      "sample": "getUserActivityData<ActivityCounts>(\"counts\", undefined, controller.signal).then((counts) => { if (!controller.signal.aborted) { const theme = getComputedStyle(document.documentElement); const colors = stats.map(({ color, fallback }) => theme.getPropertyValue("
+    },
+    {
+      "file": "src/components/admin/AdminUserActivities.tsx",
+      "line": 49,
+      "callee": "theme.getPropertyValue(`--bs-${color}`).trim",
+      "sample": "theme.getPropertyValue(`--bs-${color}`).trim()"
+    },
+    {
+      "file": "src/components/admin/AdminUserActivities.tsx",
+      "line": 49,
+      "callee": "theme.getPropertyValue",
+      "sample": "theme.getPropertyValue(`--bs-${color}`)"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 118,
+      "callee": "apiFetch<Row[] | { data?: Row[] }>(endpoint, { signal: controller.signal })\n      .then((response) => {\n        if (!controller.signal.aborted) setResult({ endpoint, rows: optionsFrom(response) });\n      })\n      .catch",
+      "sample": "apiFetch<Row[] | { data?: Row[] }>(endpoint, { signal: controller.signal }) .then((response) => { if (!controller.signal.aborted) setResult({ endpoint, rows: optionsFrom(response) }); }) .catch(() => { if (!controller.signal.aborted) setResult({ endpoint, rows"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 118,
+      "callee": "apiFetch<Row[] | { data?: Row[] }>(endpoint, { signal: controller.signal })\n      .then",
+      "sample": "apiFetch<Row[] | { data?: Row[] }>(endpoint, { signal: controller.signal }) .then((response) => { if (!controller.signal.aborted) setResult({ endpoint, rows: optionsFrom(response) }); })"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 118,
+      "callee": "apiFetch",
+      "sample": "apiFetch<Row[] | { data?: Row[] }>(endpoint, { signal: controller.signal })"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 245,
+      "callee": "apiFetch<ListResponse>(request, { signal: controller.signal })\n      .then((payload) => {\n        if (!controller.signal.aborted) setResult({ key: request, payload });\n      })\n      .catch",
+      "sample": "apiFetch<ListResponse>(request, { signal: controller.signal }) .then((payload) => { if (!controller.signal.aborted) setResult({ key: request, payload }); }) .catch(() => { if (!controller.signal.aborted) setResult({ key: request, error: true }); })"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 245,
+      "callee": "apiFetch<ListResponse>(request, { signal: controller.signal })\n      .then",
+      "sample": "apiFetch<ListResponse>(request, { signal: controller.signal }) .then((payload) => { if (!controller.signal.aborted) setResult({ key: request, payload }); })"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 245,
+      "callee": "apiFetch",
+      "sample": "apiFetch<ListResponse>(request, { signal: controller.signal })"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 277,
+      "callee": "apiFetch<Row>(`${master.endpoint}/${encodeURIComponent(row.id)}`, { signal: controller.signal }).then((detail) => {\n      if (controller.signal.aborted) return;\n      setEditing({ ...row, ...detail });\n      setFormKey((value) => value + 1);\n      setDetailStatus(undefined);\n    }).catch",
+      "sample": "apiFetch<Row>(`${master.endpoint}/${encodeURIComponent(row.id)}`, { signal: controller.signal }).then((detail) => { if (controller.signal.aborted) return; setEditing({ ...row, ...detail }); setFormKey((value) => value + 1); setDetailStatus(undefined); }).catch"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 277,
+      "callee": "apiFetch<Row>(`${master.endpoint}/${encodeURIComponent(row.id)}`, { signal: controller.signal }).then",
+      "sample": "apiFetch<Row>(`${master.endpoint}/${encodeURIComponent(row.id)}`, { signal: controller.signal }).then((detail) => { if (controller.signal.aborted) return; setEditing({ ...row, ...detail }); setFormKey((value) => value + 1); setDetailStatus(undefined); })"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 277,
+      "callee": "apiFetch",
+      "sample": "apiFetch<Row>(`${master.endpoint}/${encodeURIComponent(row.id)}`, { signal: controller.signal })"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 289,
+      "callee": "apiFetch",
+      "sample": "apiFetch<Row[] | { data?: Row[] }>(master.endpoint)"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 290,
+      "callee": "optionsFrom(response).filter((row) => !master.deletedRoute || Number(row.is_delete) === Number(deleted)).map",
+      "sample": "optionsFrom(response).filter((row) => !master.deletedRoute || Number(row.is_delete) === Number(deleted)).map((row) => ({ ...row, getStatus: label(row.getStatus) || (Number(row.status) === 1 ? \"Active\" : \"Inactive\"), created_at: leadDate(row.created_at), update"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 300,
+      "callee": "apiFetch",
+      "sample": "apiFetch<Row[] | { data?: Row[] }>(`${master.endpoint}?${filterQuery}`)"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 374,
+      "callee": "form.get",
+      "sample": "form.get(\"startDate\")"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 374,
+      "callee": "form.get",
+      "sample": "form.get(\"endDate\")"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 404,
+      "callee": "next.delete",
+      "sample": "next.delete(id)"
+    },
+    {
+      "file": "src/components/admin/CatalogMaster.tsx",
+      "line": 424,
+      "callee": "next.delete",
+      "sample": "next.delete(row.id)"
+    },
+    {
+      "file": "src/components/admin/CategoryGraphs.tsx",
+      "line": 79,
+      "callee": "apiFetch<Graph>(path, { signal }).then(normalizeGraph).then((result) => {\n      if (controller.signal.aborted) return;\n      const options = result.labels!.flatMap((label, value) =>\n        result.datasets.some((dataset) => dataset.data[value] > 0) ? [{ label, value }] : [],\n      );\n      setSelected(options.length > 30 ? options.slice(0, 10) : options);\n      setGraph(result);\n    }).catch",
+      "sample": "apiFetch<Graph>(path, { signal }).then(normalizeGraph).then((result) => { if (controller.signal.aborted) return; const options = result.labels!.flatMap((label, value) => result.datasets.some((dataset) => dataset.data[value] > 0) ? [{ label, value }] : [], ); s"
+    },
+    {
+      "file": "src/components/admin/CategoryGraphs.tsx",
+      "line": 79,
+      "callee": "apiFetch<Graph>(path, { signal }).then(normalizeGraph).then",
+      "sample": "apiFetch<Graph>(path, { signal }).then(normalizeGraph).then((result) => { if (controller.signal.aborted) return; const options = result.labels!.flatMap((label, value) => result.datasets.some((dataset) => dataset.data[value] > 0) ? [{ label, value }] : [], ); s"
+    },
+    {
+      "file": "src/components/admin/CategoryGraphs.tsx",
+      "line": 79,
+      "callee": "apiFetch<Graph>(path, { signal }).then",
+      "sample": "apiFetch<Graph>(path, { signal }).then(normalizeGraph)"
+    },
+    {
+      "file": "src/components/admin/CategoryGraphs.tsx",
+      "line": 79,
+      "callee": "apiFetch",
+      "sample": "apiFetch<Graph>(path, { signal })"
+    },
+    {
+      "file": "src/components/admin/DashboardStockCharts.tsx",
+      "line": 20,
+      "callee": "scriptLoads.get",
+      "sample": "scriptLoads.get(path)"
+    },
+    {
+      "file": "src/components/admin/DashboardStockCharts.tsx",
+      "line": 28,
+      "callee": "scriptLoads.delete",
+      "sample": "scriptLoads.delete(path)"
+    },
+    {
+      "file": "src/components/admin/DashboardStockCharts.tsx",
+      "line": 149,
+      "callee": "apiFetch",
+      "sample": "apiFetch<ChartRow[]>(path + (overall && requestOverall ? \"?type=ALLACTIVE\" : \"\"), { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]), })"
+    },
+    {
+      "file": "src/components/admin/DashboardStockCharts.tsx",
+      "line": 154,
+      "callee": "rows\n        .filter((row) => typeof row?.date === \"string\" && row.date)\n        .map((row) => ({\n          row,\n          date: new Date(/^\\d{4}-\\d{2}-\\d{2}$/.test(row.date ?? \"\")\n            ? row.date + \"T00:00:00\"\n            : row.date ?? \"\"),\n        }))\n        .filter(({ date }) => Number.isFinite(date.getTime()))\n        .sort",
+      "sample": "rows .filter((row) => typeof row?.date === \"string\" && row.date) .map((row) => ({ row, date: new Date(/^\\d{4}-\\d{2}-\\d{2}$/.test(row.date ?? \"\") ? row.date + \"T00:00:00\" : row.date ?? \"\"), })) .filter(({ date }) => Number.isFinite(date.getTime())) .sort((a, b)"
+    },
+    {
+      "file": "src/components/admin/DashboardStockCharts.tsx",
+      "line": 162,
+      "callee": "date.getTime",
+      "sample": "date.getTime()"
+    },
+    {
+      "file": "src/components/admin/DashboardStockCharts.tsx",
+      "line": 163,
+      "callee": "a.date.getTime",
+      "sample": "a.date.getTime()"
+    },
+    {
+      "file": "src/components/admin/DashboardStockCharts.tsx",
+      "line": 163,
+      "callee": "b.date.getTime",
+      "sample": "b.date.getTime()"
+    },
+    {
+      "file": "src/components/admin/EmailCircularForm.tsx",
+      "line": 102,
+      "callee": "objectURLs.current.delete",
+      "sample": "objectURLs.current.delete(url)"
+    },
+    {
+      "file": "src/components/admin/LegalDescriptionEditor.tsx",
+      "line": 27,
+      "callee": "import(\"@ckeditor/ckeditor5-build-classic\").then(async ({ default: ClassicEditor }) => {\n      if (cancelled) return;\n      const editor = await ClassicEditor.create(source, { initialData: description, label });\n      dispose = () => { void editor.destroy().catch(() => {}).finally(() => container.remove()); };\n      if (cancelled) {\n        dispose();\n        return;\n      }\n      activeEditor.current = editor;\n      if (showSource && editor.ui.view.toolbar.element) {\n        const button = document.createElement(\"button\");\n        button.type = \"button\";\n        button.className = \"ck-button ck-source-btn btn btn-sm btn-light ms-1\";\n        button.textContent = \"Source\";\n        button.onclick = () => setHTML(editor.getData());\n        editor.ui.view.toolbar.element.appendChild(button);\n      }\n      setStatus(\"ready\");\n    }).catch",
+      "sample": "import(\"@ckeditor/ckeditor5-build-classic\").then(async ({ default: ClassicEditor }) => { if (cancelled) return; const editor = await ClassicEditor.create(source, { initialData: description, label }); dispose = () => { void editor.destroy().catch(() => {}).fina"
+    },
+    {
+      "file": "src/components/admin/LegalDescriptionEditor.tsx",
+      "line": 41,
+      "callee": "editor.getData",
+      "sample": "editor.getData()"
+    },
+    {
+      "file": "src/components/admin/MemberDetails.tsx",
+      "line": 138,
+      "callee": "getAdminMemberData<Member>(new URLSearchParams({ kind, action: \"detail\", id }), controller.signal)\n      .then((row) => setResult({ id, row }))\n      .catch",
+      "sample": "getAdminMemberData<Member>(new URLSearchParams({ kind, action: \"detail\", id }), controller.signal) .then((row) => setResult({ id, row })) .catch((error: Error) => { if (!controller.signal.aborted) setResult({ id, error: error.message }); })"
+    },
+    {
+      "file": "src/components/admin/MemberDetails.tsx",
+      "line": 138,
+      "callee": "getAdminMemberData<Member>(new URLSearchParams({ kind, action: \"detail\", id }), controller.signal)\n      .then",
+      "sample": "getAdminMemberData<Member>(new URLSearchParams({ kind, action: \"detail\", id }), controller.signal) .then((row) => setResult({ id, row }))"
+    },
+    {
+      "file": "src/components/admin/MemberDetails.tsx",
+      "line": 138,
+      "callee": "getAdminMemberData",
+      "sample": "getAdminMemberData<Member>(new URLSearchParams({ kind, action: \"detail\", id }), controller.signal)"
+    },
+    {
+      "file": "src/components/admin/MemberFilters.tsx",
+      "line": 27,
+      "callee": "apiFetch<{ data?: unknown[] } | unknown[]>(path, { signal: controller.signal }).then((response) => {\n      const rows = Array.isArray(response) ? response : response.data ?? [];\n      const list = rows.flatMap((row) => {\n        if (!row || typeof row !== \"object\") return [];\n        const record = row as Record<string, unknown>;\n        const name = leadText(record.name);\n        const id = leadText(record.id) || name;\n        return id && name ? [{ id, name }] : [];\n      });\n      setLookup({ path, options: list });\n    }).catch",
+      "sample": "apiFetch<{ data?: unknown[] } | unknown[]>(path, { signal: controller.signal }).then((response) => { const rows = Array.isArray(response) ? response : response.data ?? []; const list = rows.flatMap((row) => { if (!row || typeof row !== \"object\") return []; con"
+    },
+    {
+      "file": "src/components/admin/MemberFilters.tsx",
+      "line": 27,
+      "callee": "apiFetch<{ data?: unknown[] } | unknown[]>(path, { signal: controller.signal }).then",
+      "sample": "apiFetch<{ data?: unknown[] } | unknown[]>(path, { signal: controller.signal }).then((response) => { const rows = Array.isArray(response) ? response : response.data ?? []; const list = rows.flatMap((row) => { if (!row || typeof row !== \"object\") return []; con"
+    },
+    {
+      "file": "src/components/admin/MemberFilters.tsx",
+      "line": 27,
+      "callee": "apiFetch",
+      "sample": "apiFetch<{ data?: unknown[] } | unknown[]>(path, { signal: controller.signal })"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 63,
+      "callee": "event.currentTarget.getBoundingClientRect",
+      "sample": "event.currentTarget.getBoundingClientRect()"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 89,
+      "callee": "getAdminMemberData<Interest[]>(new URLSearchParams({ kind: \"buyers\", action: \"sourcing\", id }), controller.signal)\n      .then(setResult).catch",
+      "sample": "getAdminMemberData<Interest[]>(new URLSearchParams({ kind: \"buyers\", action: \"sourcing\", id }), controller.signal) .then(setResult).catch((reason: Error) => { if (!controller.signal.aborted) setError(reason.message); })"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 89,
+      "callee": "getAdminMemberData<Interest[]>(new URLSearchParams({ kind: \"buyers\", action: \"sourcing\", id }), controller.signal)\n      .then",
+      "sample": "getAdminMemberData<Interest[]>(new URLSearchParams({ kind: \"buyers\", action: \"sourcing\", id }), controller.signal) .then(setResult)"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 89,
+      "callee": "getAdminMemberData",
+      "sample": "getAdminMemberData<Interest[]>(new URLSearchParams({ kind: \"buyers\", action: \"sourcing\", id }), controller.signal)"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 139,
+      "callee": "getAdminMemberData<string[]>(new URLSearchParams({ kind, action: \"messages\" }), controller.signal).then(setMessages).catch",
+      "sample": "getAdminMemberData<string[]>(new URLSearchParams({ kind, action: \"messages\" }), controller.signal).then(setMessages).catch(() => {})"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 139,
+      "callee": "getAdminMemberData<string[]>(new URLSearchParams({ kind, action: \"messages\" }), controller.signal).then",
+      "sample": "getAdminMemberData<string[]>(new URLSearchParams({ kind, action: \"messages\" }), controller.signal).then(setMessages)"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 139,
+      "callee": "getAdminMemberData",
+      "sample": "getAdminMemberData<string[]>(new URLSearchParams({ kind, action: \"messages\" }), controller.signal)"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 150,
+      "callee": "getAdminMemberData<MemberList>(new URLSearchParams(queryKey), controller.signal).then((data) => {\n      setResult(data);\n      setError(\"\");\n    }).catch((reason: Error) => {\n      if (controller.signal.aborted) return;\n      setResult(emptyResult);\n      setError(reason.message);\n    }).finally",
+      "sample": "getAdminMemberData<MemberList>(new URLSearchParams(queryKey), controller.signal).then((data) => { setResult(data); setError(\"\"); }).catch((reason: Error) => { if (controller.signal.aborted) return; setResult(emptyResult); setError(reason.message); }).finally(("
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 150,
+      "callee": "getAdminMemberData<MemberList>(new URLSearchParams(queryKey), controller.signal).then((data) => {\n      setResult(data);\n      setError(\"\");\n    }).catch",
+      "sample": "getAdminMemberData<MemberList>(new URLSearchParams(queryKey), controller.signal).then((data) => { setResult(data); setError(\"\"); }).catch((reason: Error) => { if (controller.signal.aborted) return; setResult(emptyResult); setError(reason.message); })"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 150,
+      "callee": "getAdminMemberData<MemberList>(new URLSearchParams(queryKey), controller.signal).then",
+      "sample": "getAdminMemberData<MemberList>(new URLSearchParams(queryKey), controller.signal).then((data) => { setResult(data); setError(\"\"); })"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 150,
+      "callee": "getAdminMemberData",
+      "sample": "getAdminMemberData<MemberList>(new URLSearchParams(queryKey), controller.signal)"
+    },
+    {
+      "file": "src/components/admin/MemberListing.tsx",
+      "line": 225,
+      "callee": "getAdminMemberData",
+      "sample": "getAdminMemberData<MemberList>(params)"
+    },
+    {
+      "file": "src/components/admin/ProductFields.tsx",
+      "line": 50,
+      "callee": "apiFetch<ProductRow[] | { data?: ProductRow[] }>(endpoint, { signal: controller.signal })\n      .then((response) => {\n        const rows = Array.isArray(response) ? response : response?.data;\n        if (!Array.isArray(rows)) throw new Error(\"Invalid dropdown response\");\n        if (!controller.signal.aborted) setResult({\n          endpoint,\n          rows: rows.flatMap((row) => typeof row.id === \"number\" || typeof row.id === \"string\"\n            ? [{ id: row.id, name: text(row[nameKey] ?? row.name ?? row.id) }]\n            : []),\n        });\n      })\n      .catch",
+      "sample": "apiFetch<ProductRow[] | { data?: ProductRow[] }>(endpoint, { signal: controller.signal }) .then((response) => { const rows = Array.isArray(response) ? response : response?.data; if (!Array.isArray(rows)) throw new Error(\"Invalid dropdown response\"); if (!contr"
+    },
+    {
+      "file": "src/components/admin/ProductFields.tsx",
+      "line": 50,
+      "callee": "apiFetch<ProductRow[] | { data?: ProductRow[] }>(endpoint, { signal: controller.signal })\n      .then",
+      "sample": "apiFetch<ProductRow[] | { data?: ProductRow[] }>(endpoint, { signal: controller.signal }) .then((response) => { const rows = Array.isArray(response) ? response : response?.data; if (!Array.isArray(rows)) throw new Error(\"Invalid dropdown response\"); if (!contr"
+    },
+    {
+      "file": "src/components/admin/ProductFields.tsx",
+      "line": 50,
+      "callee": "apiFetch",
+      "sample": "apiFetch<ProductRow[] | { data?: ProductRow[] }>(endpoint, { signal: controller.signal })"
+    },
+    {
+      "file": "src/components/admin/ProductKeywords.tsx",
+      "line": 73,
+      "callee": "apiFetch<LeadRecord[]>(`keywords/by-subcategory/${encodeURIComponent(category.id)}`, { signal: controller.signal }).then((rows) => {\n      if (!Array.isArray(rows)) throw new Error(\"Invalid keyword response.\");\n      if (!controller.signal.aborted) setResult({ rows });\n    }).catch",
+      "sample": "apiFetch<LeadRecord[]>(`keywords/by-subcategory/${encodeURIComponent(category.id)}`, { signal: controller.signal }).then((rows) => { if (!Array.isArray(rows)) throw new Error(\"Invalid keyword response.\"); if (!controller.signal.aborted) setResult({ rows }); })"
+    },
+    {
+      "file": "src/components/admin/ProductKeywords.tsx",
+      "line": 73,
+      "callee": "apiFetch<LeadRecord[]>(`keywords/by-subcategory/${encodeURIComponent(category.id)}`, { signal: controller.signal }).then",
+      "sample": "apiFetch<LeadRecord[]>(`keywords/by-subcategory/${encodeURIComponent(category.id)}`, { signal: controller.signal }).then((rows) => { if (!Array.isArray(rows)) throw new Error(\"Invalid keyword response.\"); if (!controller.signal.aborted) setResult({ rows }); })"
+    },
+    {
+      "file": "src/components/admin/ProductKeywords.tsx",
+      "line": 73,
+      "callee": "apiFetch",
+      "sample": "apiFetch<LeadRecord[]>(`keywords/by-subcategory/${encodeURIComponent(category.id)}`, { signal: controller.signal })"
+    },
+    {
+      "file": "src/components/admin/ProductKeywords.tsx",
+      "line": 132,
+      "callee": "apiFetch",
+      "sample": "apiFetch<LeadListResult>(`keywords/server-side?${query}`, { signal })"
+    },
+    {
+      "file": "src/components/admin/ProductKeywords.tsx",
+      "line": 144,
+      "callee": "apiFetch",
+      "sample": "apiFetch<LeadRecord[]>(\"keywords?excludeItemSubCategories=false\")"
+    },
+    {
+      "file": "src/components/admin/RegisteredMembers.tsx",
+      "line": 52,
+      "callee": "getAdminMemberData",
+      "sample": "getAdminMemberData<MemberList>(query, signal)"
+    },
+    {
+      "file": "src/components/admin/RegisteredMembers.tsx",
+      "line": 58,
+      "callee": "getAdminMemberData",
+      "sample": "getAdminMemberData<MemberList>(query, signal)"
+    },
+    {
+      "file": "src/components/admin/UnusedCategoryReports.tsx",
+      "line": 44,
+      "callee": "apiFetch",
+      "sample": "apiFetch<LeadListResult>(`${path}/server-side?${query}`, { signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]), })"
+    },
+    {
+      "file": "src/components/admin/UnusedCategoryReports.tsx",
+      "line": 66,
+      "callee": "apiFetch",
+      "sample": "apiFetch<LeadRecord[] | { data: LeadRecord[] }>(`${path}?${query}`, { signal: AbortSignal.timeout(20000) })"
+    },
+    {
+      "file": "src/lib/adminEnquiries.ts",
+      "line": 42,
+      "callee": "date.getTime",
+      "sample": "date.getTime()"
+    },
+    {
+      "file": "src/lib/api.ts",
+      "line": 20,
+      "callee": "fetch",
+      "sample": "fetch(url, { ...init, cache: init.cache ?? \"no-store\" })"
+    },
+    {
+      "file": "src/lib/localAdminFaqAuth.ts",
+      "line": 6,
+      "callee": "req.cookies.get",
+      "sample": "req.cookies.get(adminSessionCookie)"
+    },
+    {
+      "file": "src/lib/localAdminFaqAuth.ts",
+      "line": 9,
+      "callee": "req.headers.get",
+      "sample": "req.headers.get('origin')"
+    },
+    {
+      "file": "src/lib/localAdminFaqAuth.ts",
+      "line": 10,
+      "callee": "req.headers.get",
+      "sample": "req.headers.get('sec-fetch-site')"
+    },
+    {
+      "file": "src/lib/localAdminFaqAuth.ts",
+      "line": 14,
+      "callee": "req.headers.get",
+      "sample": "req.headers.get('host')"
+    },
+    {
+      "file": "src/lib/localContentNavigation.ts",
+      "line": 38,
+      "callee": "p.get",
+      "sample": "p.get('page')"
+    },
+    {
+      "file": "src/lib/localContentNavigation.ts",
+      "line": 38,
+      "callee": "p.get",
+      "sample": "p.get('limit')"
+    },
+    {
+      "file": "src/lib/localContentNavigation.ts",
+      "line": 43,
+      "callee": "new URL(url).searchParams.get",
+      "sample": "new URL(url).searchParams.get('deleted')"
+    },
+    {
+      "file": "src/lib/localContentNavigation.ts",
+      "line": 53,
+      "callee": "nodes.get",
+      "sample": "nodes.get(row.id)"
+    },
+    {
+      "file": "src/lib/localContentNavigation.ts",
+      "line": 56,
+      "callee": "nodes.get",
+      "sample": "nodes.get(row.parent_id)"
+    },
+    {
+      "file": "src/lib/localContentWriteHttp.ts",
+      "line": 12,
+      "callee": "req.headers.get('content-type')?.toLowerCase().startsWith",
+      "sample": "req.headers.get('content-type')?.toLowerCase().startsWith('application/json')"
+    },
+    {
+      "file": "src/lib/localContentWriteHttp.ts",
+      "line": 12,
+      "callee": "req.headers.get('content-type')?.toLowerCase",
+      "sample": "req.headers.get('content-type')?.toLowerCase()"
+    },
+    {
+      "file": "src/lib/localContentWriteHttp.ts",
+      "line": 12,
+      "callee": "req.headers.get",
+      "sample": "req.headers.get('content-type')"
+    },
+    {
+      "file": "src/lib/localContentWriteHttp.ts",
+      "line": 13,
+      "callee": "req.headers.get",
+      "sample": "req.headers.get('content-length')"
+    }
+  ],
+  "reviewBatches": [
+    {
+      "label": "BULK234",
+      "items": [
+        {
+          "url": "/admin/api/local/testimonials/images/${encodeURIComponent",
+          "state": "DYNAMIC_REVIEW",
+          "detail": "requires runtime URL resolution",
+          "refs": [
+            "src/components/admin/AdminContentMaster.tsx:63"
+          ]
+        }
+      ]
+    }
+  ],
+  "coreLiveProbes": [
+    "/admin/member-data?kind=sellers&action=list&variant=all&page=1&limit=25",
+    "/admin/member-data?kind=sellers&action=list&variant=inactive&page=1&limit=25",
+    "/v2/api/sellers/count",
+    "/v2/api/buyers/count",
+    "/v2/api/sellers/chart",
+    "/v2/api/buyers/chart"
+  ],
+  "staticLiveProbes": [],
+  "caveat": "Static inventory may include nonexecuting strings and cannot resolve all runtime-generated URLs or certify complete browser/authenticated parity."
+}

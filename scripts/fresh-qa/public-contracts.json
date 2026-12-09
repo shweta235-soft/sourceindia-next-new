@@ -1,0 +1,791 @@
+[
+  {
+    "key": "DELETE /v2/api/activities/[id]",
+    "url": "/v2/api/activities/[id]",
+    "method": "DELETE",
+    "file": "src/app/v2/api/activities/[id]/route.ts",
+    "group": "legacy-public",
+    "family": "activities",
+    "kind": "write"
+  },
+  {
+    "key": "DELETE /v2/api/activities/delete-selected",
+    "url": "/v2/api/activities/delete-selected",
+    "method": "DELETE",
+    "file": "src/app/v2/api/activities/delete-selected/route.ts",
+    "group": "legacy-public",
+    "family": "activities",
+    "kind": "write"
+  },
+  {
+    "key": "DELETE /v2/api/core_activities/[id]",
+    "url": "/v2/api/core_activities/[id]",
+    "method": "DELETE",
+    "file": "src/app/v2/api/core_activities/[id]/route.ts",
+    "group": "legacy-public",
+    "family": "core_activities",
+    "kind": "write"
+  },
+  {
+    "key": "DELETE /v2/api/core_activities/delete-selected",
+    "url": "/v2/api/core_activities/delete-selected",
+    "method": "DELETE",
+    "file": "src/app/v2/api/core_activities/delete-selected/route.ts",
+    "group": "legacy-public",
+    "family": "core_activities",
+    "kind": "write"
+  },
+  {
+    "key": "DELETE /v2/api/faqs/[id]",
+    "url": "/v2/api/faqs/[id]",
+    "method": "DELETE",
+    "file": "src/app/v2/api/faqs/[id]/route.ts",
+    "group": "legacy-public",
+    "family": "faqs",
+    "kind": "write"
+  },
+  {
+    "key": "DELETE /v2/api/faqs/delete-selected",
+    "url": "/v2/api/faqs/delete-selected",
+    "method": "DELETE",
+    "file": "src/app/v2/api/faqs/delete-selected/route.ts",
+    "group": "legacy-public",
+    "family": "faqs",
+    "kind": "write"
+  },
+  {
+    "key": "DELETE /v2/api/seo_pages/[id]",
+    "url": "/v2/api/seo_pages/[id]",
+    "method": "DELETE",
+    "file": "src/app/v2/api/seo_pages/[id]/route.ts",
+    "group": "legacy-public",
+    "family": "seo_pages",
+    "kind": "write"
+  },
+  {
+    "key": "GET /api/local/catalog/item-categories",
+    "url": "/api/local/catalog/item-categories",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/item-categories/route.ts",
+    "group": "taxonomy",
+    "family": "item-categories",
+    "kind": "list"
+  },
+  {
+    "key": "GET /api/local/catalog/item-categories/by-category-subcategory/[categoryId]/[subcategoryId]",
+    "url": "/api/local/catalog/item-categories/by-category-subcategory/[categoryId]/[subcategoryId]",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/item-categories/by-category-subcategory/[categoryId]/[subcategoryId]/route.ts",
+    "group": "taxonomy",
+    "family": "item-categories",
+    "kind": "list"
+  },
+  {
+    "key": "GET /api/local/catalog/item-categories/by-category/[categoryId]",
+    "url": "/api/local/catalog/item-categories/by-category/[categoryId]",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/item-categories/by-category/[categoryId]/route.ts",
+    "group": "taxonomy",
+    "family": "item-categories",
+    "kind": "list"
+  },
+  {
+    "key": "GET /api/local/catalog/item-categories/by-id/[id]",
+    "url": "/api/local/catalog/item-categories/by-id/[id]",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/item-categories/by-id/[id]/route.ts",
+    "group": "taxonomy",
+    "family": "item-categories",
+    "kind": "detail"
+  },
+  {
+    "key": "GET /api/local/catalog/item-categories/count",
+    "url": "/api/local/catalog/item-categories/count",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/item-categories/count/route.ts",
+    "group": "taxonomy",
+    "family": "item-categories",
+    "kind": "count"
+  },
+  {
+    "key": "GET /api/local/catalog/item-subcategories",
+    "url": "/api/local/catalog/item-subcategories",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/item-subcategories/route.ts",
+    "group": "taxonomy",
+    "family": "item-subcategories",
+    "kind": "list"
+  },
+  {
+    "key": "GET /api/local/catalog/item-subcategories/by-hierarchy/[categoryId]/[subcategoryId]/[itemCategoryId]",
+    "url": "/api/local/catalog/item-subcategories/by-hierarchy/[categoryId]/[subcategoryId]/[itemCategoryId]",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/item-subcategories/by-hierarchy/[categoryId]/[subcategoryId]/[itemCategoryId]/route.ts",
+    "group": "taxonomy",
+    "family": "item-subcategories",
+    "kind": "list"
+  },
+  {
+    "key": "GET /api/local/catalog/item-subcategories/by-id/[id]",
+    "url": "/api/local/catalog/item-subcategories/by-id/[id]",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/item-subcategories/by-id/[id]/route.ts",
+    "group": "taxonomy",
+    "family": "item-subcategories",
+    "kind": "detail"
+  },
+  {
+    "key": "GET /api/local/catalog/item-subcategories/by-item-category/[itemCategoryId]",
+    "url": "/api/local/catalog/item-subcategories/by-item-category/[itemCategoryId]",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/item-subcategories/by-item-category/[itemCategoryId]/route.ts",
+    "group": "taxonomy",
+    "family": "item-subcategories",
+    "kind": "list"
+  },
+  {
+    "key": "GET /api/local/catalog/item-subcategories/count",
+    "url": "/api/local/catalog/item-subcategories/count",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/item-subcategories/count/route.ts",
+    "group": "taxonomy",
+    "family": "item-subcategories",
+    "kind": "count"
+  },
+  {
+    "key": "GET /api/local/catalog/items",
+    "url": "/api/local/catalog/items",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/items/route.ts",
+    "group": "taxonomy",
+    "family": "items",
+    "kind": "list"
+  },
+  {
+    "key": "GET /api/local/catalog/items/by-hierarchy/[categoryId]/[subcategoryId]/[itemCategoryId]/[itemSubcategoryId]",
+    "url": "/api/local/catalog/items/by-hierarchy/[categoryId]/[subcategoryId]/[itemCategoryId]/[itemSubcategoryId]",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/items/by-hierarchy/[categoryId]/[subcategoryId]/[itemCategoryId]/[itemSubcategoryId]/route.ts",
+    "group": "taxonomy",
+    "family": "items",
+    "kind": "list"
+  },
+  {
+    "key": "GET /api/local/catalog/items/by-id/[id]",
+    "url": "/api/local/catalog/items/by-id/[id]",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/items/by-id/[id]/route.ts",
+    "group": "taxonomy",
+    "family": "items",
+    "kind": "detail"
+  },
+  {
+    "key": "GET /api/local/catalog/items/by-item-subcategory/[itemSubcategoryId]",
+    "url": "/api/local/catalog/items/by-item-subcategory/[itemSubcategoryId]",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/items/by-item-subcategory/[itemSubcategoryId]/route.ts",
+    "group": "taxonomy",
+    "family": "items",
+    "kind": "list"
+  },
+  {
+    "key": "GET /api/local/catalog/items/count",
+    "url": "/api/local/catalog/items/count",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/items/count/route.ts",
+    "group": "taxonomy",
+    "family": "items",
+    "kind": "count"
+  },
+  {
+    "key": "GET /api/local/catalog/product-keywords",
+    "url": "/api/local/catalog/product-keywords",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/product-keywords/route.ts",
+    "group": "taxonomy",
+    "family": "product-keywords",
+    "kind": "list"
+  },
+  {
+    "key": "GET /api/local/catalog/product-keywords/by-id/[id]",
+    "url": "/api/local/catalog/product-keywords/by-id/[id]",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/product-keywords/by-id/[id]/route.ts",
+    "group": "taxonomy",
+    "family": "product-keywords",
+    "kind": "detail"
+  },
+  {
+    "key": "GET /api/local/catalog/product-keywords/by-item-subcategory/[itemSubcategoryId]",
+    "url": "/api/local/catalog/product-keywords/by-item-subcategory/[itemSubcategoryId]",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/product-keywords/by-item-subcategory/[itemSubcategoryId]/route.ts",
+    "group": "taxonomy",
+    "family": "product-keywords",
+    "kind": "list"
+  },
+  {
+    "key": "GET /api/local/catalog/product-keywords/count",
+    "url": "/api/local/catalog/product-keywords/count",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/product-keywords/count/route.ts",
+    "group": "taxonomy",
+    "family": "product-keywords",
+    "kind": "count"
+  },
+  {
+    "key": "GET /api/local/catalog/subcategories",
+    "url": "/api/local/catalog/subcategories",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/subcategories/route.ts",
+    "group": "taxonomy",
+    "family": "subcategories",
+    "kind": "list"
+  },
+  {
+    "key": "GET /api/local/catalog/taxonomy/search",
+    "url": "/api/local/catalog/taxonomy/search",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/taxonomy/search/route.ts",
+    "group": "taxonomy",
+    "kind": "search"
+  },
+  {
+    "key": "GET /api/local/catalog/taxonomy/summary",
+    "url": "/api/local/catalog/taxonomy/summary",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/taxonomy/summary/route.ts",
+    "group": "taxonomy",
+    "kind": "summary"
+  },
+  {
+    "key": "GET /v2/api/activities",
+    "url": "/v2/api/activities",
+    "method": "GET",
+    "file": "src/app/v2/api/activities/route.ts",
+    "group": "legacy-public",
+    "family": "activities",
+    "kind": "list"
+  },
+  {
+    "key": "GET /v2/api/activities/[id]",
+    "url": "/v2/api/activities/[id]",
+    "method": "GET",
+    "file": "src/app/v2/api/activities/[id]/route.ts",
+    "group": "legacy-public",
+    "family": "activities",
+    "kind": "detail"
+  },
+  {
+    "key": "GET /v2/api/activities/coreactivity/[coreactivity]",
+    "url": "/v2/api/activities/coreactivity/[coreactivity]",
+    "method": "GET",
+    "file": "src/app/v2/api/activities/coreactivity/[coreactivity]/route.ts",
+    "group": "legacy-public",
+    "family": "activities",
+    "kind": "parent"
+  },
+  {
+    "key": "GET /v2/api/activities/count",
+    "url": "/v2/api/activities/count",
+    "method": "GET",
+    "file": "src/app/v2/api/activities/count/route.ts",
+    "group": "legacy-public",
+    "family": "activities",
+    "kind": "count"
+  },
+  {
+    "key": "GET /v2/api/activities/server-side",
+    "url": "/v2/api/activities/server-side",
+    "method": "GET",
+    "file": "src/app/v2/api/activities/server-side/route.ts",
+    "group": "legacy-public",
+    "family": "activities",
+    "kind": "grid"
+  },
+  {
+    "key": "GET /v2/api/core_activities",
+    "url": "/v2/api/core_activities",
+    "method": "GET",
+    "file": "src/app/v2/api/core_activities/route.ts",
+    "group": "legacy-public",
+    "family": "core_activities",
+    "kind": "list"
+  },
+  {
+    "key": "GET /v2/api/core_activities/[id]",
+    "url": "/v2/api/core_activities/[id]",
+    "method": "GET",
+    "file": "src/app/v2/api/core_activities/[id]/route.ts",
+    "group": "legacy-public",
+    "family": "core_activities",
+    "kind": "detail"
+  },
+  {
+    "key": "GET /v2/api/core_activities/colors",
+    "url": "/v2/api/core_activities/colors",
+    "method": "GET",
+    "file": "src/app/v2/api/core_activities/colors/route.ts",
+    "group": "legacy-public",
+    "family": "core_activities",
+    "kind": "colors"
+  },
+  {
+    "key": "GET /v2/api/core_activities/count",
+    "url": "/v2/api/core_activities/count",
+    "method": "GET",
+    "file": "src/app/v2/api/core_activities/count/route.ts",
+    "group": "legacy-public",
+    "family": "core_activities",
+    "kind": "count"
+  },
+  {
+    "key": "GET /v2/api/core_activities/server-side",
+    "url": "/v2/api/core_activities/server-side",
+    "method": "GET",
+    "file": "src/app/v2/api/core_activities/server-side/route.ts",
+    "group": "legacy-public",
+    "family": "core_activities",
+    "kind": "grid"
+  },
+  {
+    "key": "GET /v2/api/faqs",
+    "url": "/v2/api/faqs",
+    "method": "GET",
+    "file": "src/app/v2/api/faqs/route.ts",
+    "group": "legacy-public",
+    "family": "faqs",
+    "kind": "list"
+  },
+  {
+    "key": "GET /v2/api/faqs/[id]",
+    "url": "/v2/api/faqs/[id]",
+    "method": "GET",
+    "file": "src/app/v2/api/faqs/[id]/route.ts",
+    "group": "legacy-public",
+    "family": "faqs",
+    "kind": "detail"
+  },
+  {
+    "key": "GET /v2/api/faqs/count",
+    "url": "/v2/api/faqs/count",
+    "method": "GET",
+    "file": "src/app/v2/api/faqs/count/route.ts",
+    "group": "legacy-public",
+    "family": "faqs",
+    "kind": "count"
+  },
+  {
+    "key": "GET /v2/api/faqs/server-side",
+    "url": "/v2/api/faqs/server-side",
+    "method": "GET",
+    "file": "src/app/v2/api/faqs/server-side/route.ts",
+    "group": "legacy-public",
+    "family": "faqs",
+    "kind": "grid"
+  },
+  {
+    "key": "GET /v2/api/location/cities",
+    "url": "/v2/api/location/cities",
+    "method": "GET",
+    "file": "src/app/v2/api/location/cities/route.ts",
+    "group": "location",
+    "family": "cities"
+  },
+  {
+    "key": "GET /v2/api/location/cities/[state_id]",
+    "url": "/v2/api/location/cities/[state_id]",
+    "method": "GET",
+    "file": "src/app/v2/api/location/cities/[state_id]/route.ts",
+    "group": "location",
+    "family": "cities"
+  },
+  {
+    "key": "GET /v2/api/location/countries",
+    "url": "/v2/api/location/countries",
+    "method": "GET",
+    "file": "src/app/v2/api/location/countries/route.ts",
+    "group": "location",
+    "family": "countries"
+  },
+  {
+    "key": "GET /v2/api/location/states",
+    "url": "/v2/api/location/states",
+    "method": "GET",
+    "file": "src/app/v2/api/location/states/route.ts",
+    "group": "location",
+    "family": "states"
+  },
+  {
+    "key": "GET /v2/api/location/states/[country_id]",
+    "url": "/v2/api/location/states/[country_id]",
+    "method": "GET",
+    "file": "src/app/v2/api/location/states/[country_id]/route.ts",
+    "group": "location",
+    "family": "states"
+  },
+  {
+    "key": "GET /v2/api/pages/[id]",
+    "url": "/v2/api/pages/[id]",
+    "method": "GET",
+    "file": "src/app/v2/api/pages/[id]/route.ts",
+    "group": "legacy-public",
+    "family": "pages",
+    "kind": "detail"
+  },
+  {
+    "key": "GET /v2/api/seo_pages",
+    "url": "/v2/api/seo_pages",
+    "method": "GET",
+    "file": "src/app/v2/api/seo_pages/route.ts",
+    "group": "legacy-public",
+    "family": "seo_pages",
+    "kind": "list"
+  },
+  {
+    "key": "GET /v2/api/seo_pages/[id]",
+    "url": "/v2/api/seo_pages/[id]",
+    "method": "GET",
+    "file": "src/app/v2/api/seo_pages/[id]/route.ts",
+    "group": "legacy-public",
+    "family": "seo_pages",
+    "kind": "detail"
+  },
+  {
+    "key": "GET /v2/api/seo_pages/count",
+    "url": "/v2/api/seo_pages/count",
+    "method": "GET",
+    "file": "src/app/v2/api/seo_pages/count/route.ts",
+    "group": "legacy-public",
+    "family": "seo_pages",
+    "kind": "count"
+  },
+  {
+    "key": "GET /v2/api/seo_pages/server-side",
+    "url": "/v2/api/seo_pages/server-side",
+    "method": "GET",
+    "file": "src/app/v2/api/seo_pages/server-side/route.ts",
+    "group": "legacy-public",
+    "family": "seo_pages",
+    "kind": "grid"
+  },
+  {
+    "key": "GET /v2/api/seo_pages/slug/[slug]",
+    "url": "/v2/api/seo_pages/slug/[slug]",
+    "method": "GET",
+    "file": "src/app/v2/api/seo_pages/slug/[slug]/route.ts",
+    "group": "legacy-public",
+    "family": "seo_pages",
+    "kind": "slug"
+  },
+  {
+    "key": "GET /v2/api/testimonials",
+    "url": "/v2/api/testimonials",
+    "method": "GET",
+    "file": "src/app/v2/api/testimonials/route.ts",
+    "group": "legacy-public",
+    "family": "testimonials",
+    "kind": "list"
+  },
+  {
+    "key": "GET /v2/api/testimonials/[id]",
+    "url": "/v2/api/testimonials/[id]",
+    "method": "GET",
+    "file": "src/app/v2/api/testimonials/[id]/route.ts",
+    "group": "legacy-public",
+    "family": "testimonials",
+    "kind": "detail"
+  },
+  {
+    "key": "GET /v2/api/testimonials/count",
+    "url": "/v2/api/testimonials/count",
+    "method": "GET",
+    "file": "src/app/v2/api/testimonials/count/route.ts",
+    "group": "legacy-public",
+    "family": "testimonials",
+    "kind": "count"
+  },
+  {
+    "key": "GET /v2/api/testimonials/server-side",
+    "url": "/v2/api/testimonials/server-side",
+    "method": "GET",
+    "file": "src/app/v2/api/testimonials/server-side/route.ts",
+    "group": "legacy-public",
+    "family": "testimonials",
+    "kind": "grid"
+  },
+  {
+    "key": "PATCH /v2/api/activities/[id]/delete_status",
+    "url": "/v2/api/activities/[id]/delete_status",
+    "method": "PATCH",
+    "file": "src/app/v2/api/activities/[id]/delete_status/route.ts",
+    "group": "legacy-public",
+    "family": "activities",
+    "kind": "write"
+  },
+  {
+    "key": "PATCH /v2/api/activities/[id]/status",
+    "url": "/v2/api/activities/[id]/status",
+    "method": "PATCH",
+    "file": "src/app/v2/api/activities/[id]/status/route.ts",
+    "group": "legacy-public",
+    "family": "activities",
+    "kind": "write"
+  },
+  {
+    "key": "PATCH /v2/api/core_activities/[id]/delete_status",
+    "url": "/v2/api/core_activities/[id]/delete_status",
+    "method": "PATCH",
+    "file": "src/app/v2/api/core_activities/[id]/delete_status/route.ts",
+    "group": "legacy-public",
+    "family": "core_activities",
+    "kind": "write"
+  },
+  {
+    "key": "PATCH /v2/api/core_activities/[id]/status",
+    "url": "/v2/api/core_activities/[id]/status",
+    "method": "PATCH",
+    "file": "src/app/v2/api/core_activities/[id]/status/route.ts",
+    "group": "legacy-public",
+    "family": "core_activities",
+    "kind": "write"
+  },
+  {
+    "key": "PATCH /v2/api/faqs/[id]/delete_status",
+    "url": "/v2/api/faqs/[id]/delete_status",
+    "method": "PATCH",
+    "file": "src/app/v2/api/faqs/[id]/delete_status/route.ts",
+    "group": "legacy-public",
+    "family": "faqs",
+    "kind": "write"
+  },
+  {
+    "key": "PATCH /v2/api/faqs/[id]/status",
+    "url": "/v2/api/faqs/[id]/status",
+    "method": "PATCH",
+    "file": "src/app/v2/api/faqs/[id]/status/route.ts",
+    "group": "legacy-public",
+    "family": "faqs",
+    "kind": "write"
+  },
+  {
+    "key": "POST /v2/api/activities",
+    "url": "/v2/api/activities",
+    "method": "POST",
+    "file": "src/app/v2/api/activities/route.ts",
+    "group": "legacy-public",
+    "family": "activities",
+    "kind": "write"
+  },
+  {
+    "key": "POST /v2/api/core_activities",
+    "url": "/v2/api/core_activities",
+    "method": "POST",
+    "file": "src/app/v2/api/core_activities/route.ts",
+    "group": "legacy-public",
+    "family": "core_activities",
+    "kind": "write"
+  },
+  {
+    "key": "POST /v2/api/faqs",
+    "url": "/v2/api/faqs",
+    "method": "POST",
+    "file": "src/app/v2/api/faqs/route.ts",
+    "group": "legacy-public",
+    "family": "faqs",
+    "kind": "write"
+  },
+  {
+    "key": "POST /v2/api/seo_pages",
+    "url": "/v2/api/seo_pages",
+    "method": "POST",
+    "file": "src/app/v2/api/seo_pages/route.ts",
+    "group": "legacy-public",
+    "family": "seo_pages",
+    "kind": "write"
+  },
+  {
+    "key": "PUT /v2/api/activities/[id]",
+    "url": "/v2/api/activities/[id]",
+    "method": "PUT",
+    "file": "src/app/v2/api/activities/[id]/route.ts",
+    "group": "legacy-public",
+    "family": "activities",
+    "kind": "write"
+  },
+  {
+    "key": "PUT /v2/api/core_activities/[id]",
+    "url": "/v2/api/core_activities/[id]",
+    "method": "PUT",
+    "file": "src/app/v2/api/core_activities/[id]/route.ts",
+    "group": "legacy-public",
+    "family": "core_activities",
+    "kind": "write"
+  },
+  {
+    "key": "PUT /v2/api/faqs/[id]",
+    "url": "/v2/api/faqs/[id]",
+    "method": "PUT",
+    "file": "src/app/v2/api/faqs/[id]/route.ts",
+    "group": "legacy-public",
+    "family": "faqs",
+    "kind": "write"
+  },
+  {
+    "key": "PUT /v2/api/seo_pages/[id]",
+    "url": "/v2/api/seo_pages/[id]",
+    "method": "PUT",
+    "file": "src/app/v2/api/seo_pages/[id]/route.ts",
+    "group": "legacy-public",
+    "family": "seo_pages",
+    "kind": "write"
+  },
+  {
+    "key": "GET /api/local/catalog/categories",
+    "url": "/api/local/catalog/categories",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/categories/route.ts",
+    "group": "native-catalog",
+    "family": "categories",
+    "kind": "list"
+  },
+  {
+    "key": "GET /api/local/catalog/categories/[id]/subcategories",
+    "url": "/api/local/catalog/categories/[id]/subcategories",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/categories/[id]/subcategories/route.ts",
+    "group": "native-catalog",
+    "family": "subcategories",
+    "kind": "parent"
+  },
+  {
+    "key": "GET /api/local/catalog/categories/by-id/[id]",
+    "url": "/api/local/catalog/categories/by-id/[id]",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/categories/by-id/[id]/route.ts",
+    "group": "native-catalog",
+    "family": "categories",
+    "kind": "detail"
+  },
+  {
+    "key": "GET /api/local/catalog/categories/count",
+    "url": "/api/local/catalog/categories/count",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/categories/count/route.ts",
+    "group": "native-catalog",
+    "family": "categories",
+    "kind": "count"
+  },
+  {
+    "key": "GET /api/local/catalog/products",
+    "url": "/api/local/catalog/products",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/products/route.ts",
+    "group": "native-catalog",
+    "family": "products",
+    "kind": "list"
+  },
+  {
+    "key": "GET /api/local/catalog/products/[slug]",
+    "url": "/api/local/catalog/products/[slug]",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/products/[slug]/route.ts",
+    "group": "native-catalog",
+    "family": "products",
+    "kind": "detail"
+  },
+  {
+    "key": "GET /api/local/catalog/products/by-id/[id]",
+    "url": "/api/local/catalog/products/by-id/[id]",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/products/by-id/[id]/route.ts",
+    "group": "native-catalog",
+    "family": "products",
+    "kind": "detail"
+  },
+  {
+    "key": "GET /api/local/catalog/products/count",
+    "url": "/api/local/catalog/products/count",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/products/count/route.ts",
+    "group": "native-catalog",
+    "family": "products",
+    "kind": "count"
+  },
+  {
+    "key": "GET /api/local/catalog/subcategories/by-id/[id]",
+    "url": "/api/local/catalog/subcategories/by-id/[id]",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/subcategories/by-id/[id]/route.ts",
+    "group": "native-catalog",
+    "family": "subcategories",
+    "kind": "detail"
+  },
+  {
+    "key": "GET /api/local/catalog/subcategories/count",
+    "url": "/api/local/catalog/subcategories/count",
+    "method": "GET",
+    "file": "src/app/api/local/catalog/subcategories/count/route.ts",
+    "group": "native-catalog",
+    "family": "subcategories",
+    "kind": "count"
+  },
+  {
+    "key": "GET /api/local/categories",
+    "url": "/api/local/categories",
+    "method": "GET",
+    "file": "src/app/api/local/categories/route.ts",
+    "group": "native-catalog",
+    "family": "categories",
+    "kind": "list"
+  },
+  {
+    "key": "GET /api/local/locations/cities",
+    "url": "/api/local/locations/cities",
+    "method": "GET",
+    "file": "src/app/api/local/locations/cities/route.ts",
+    "group": "native-location",
+    "family": "cities"
+  },
+  {
+    "key": "GET /api/local/locations/cities/by-state",
+    "url": "/api/local/locations/cities/by-state",
+    "method": "GET",
+    "file": "src/app/api/local/locations/cities/by-state/route.ts",
+    "group": "native-location",
+    "family": "cities"
+  },
+  {
+    "key": "GET /api/local/locations/countries",
+    "url": "/api/local/locations/countries",
+    "method": "GET",
+    "file": "src/app/api/local/locations/countries/route.ts",
+    "group": "native-location",
+    "family": "countries"
+  },
+  {
+    "key": "GET /api/local/locations/states",
+    "url": "/api/local/locations/states",
+    "method": "GET",
+    "file": "src/app/api/local/locations/states/route.ts",
+    "group": "native-location",
+    "family": "states"
+  },
+  {
+    "key": "GET /api/local/locations/states/by-country",
+    "url": "/api/local/locations/states/by-country",
+    "method": "GET",
+    "file": "src/app/api/local/locations/states/by-country/route.ts",
+    "group": "native-location",
+    "family": "states"
+  },
+  {
+    "key": "GET /api/local/subcategories",
+    "url": "/api/local/subcategories",
+    "method": "GET",
+    "file": "src/app/api/local/subcategories/route.ts",
+    "group": "native-catalog",
+    "family": "subcategories",
+    "kind": "parent"
+  }
+]
