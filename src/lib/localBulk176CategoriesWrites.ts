@@ -1,3 +1,4 @@
+import {isolatedUploadsEnabled} from '@/lib/isolatedUploadGate';
 /** BULK176 Categories writes: only isolated QA DB, authenticated admin, same-origin. */
 import {productionWritesEnabled, productionAdminWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type { NextRequest } from 'next/server';
@@ -43,6 +44,7 @@ export async function categoryUpdate(req:NextRequest,raw:string){
  const allowed=['name','top_category','status'];if(!Object.keys(data).length||Object.keys(data).some(k=>!allowed.includes(k)))return invalid('Unsupported category fields or image replacement.');
  if(data.name!==undefined&&(typeof data.name!=='string'||!data.name.trim()||data.name.length>190))return invalid('Invalid category name.');
  for(const k of ['top_category','status'])if(data[k]!==undefined&&data[k]!==0&&data[k]!==1)return invalid('Invalid category status.');
+ if(data.name!==undefined&&isolatedUploadsEnabled())return (await import('@/lib/isolatedCatalogueWrites')).renameCategory(req,parsed,data);
  const db=localAccountDatabase();if(!db)return json({message:'Local database unavailable.'},503);
  const conn=await db.getConnection().catch(()=>null);if(!conn)return json({message:'Local database unavailable.'},503);
  let active=false;
@@ -65,6 +67,7 @@ export async function categoryUpdate(req:NextRequest,raw:string){
 export async function categoryDelete(req:NextRequest,raw:string){
  const denied=qa(req);if(denied)return denied;
  const parsed=id(raw);if(!parsed)return invalid();
+ if(isolatedUploadsEnabled())return (await import('@/lib/isolatedCatalogueWrites')).deleteCategory(req,parsed);
  const db=localAccountDatabase();if(!db)return json({message:'Local database unavailable.'},503);
  const conn=await db.getConnection().catch(()=>null);if(!conn)return json({message:'Local database unavailable.'},503);
  let active=false;

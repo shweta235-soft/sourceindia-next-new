@@ -2,6 +2,7 @@
  * Never enables writes in production; no schema migrations; mails sent only to local QA sink.
  */
 import 'server-only';
+import {enquiryProduct} from '@/lib/enquiryProduct';
 import {productionWritesEnabled} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection,ResultSetHeader,RowDataPacket} from 'mysql2/promise';
@@ -151,28 +152,25 @@ async function verifyOtp(c:PoolConnection,email:string,otp:string):Promise<Respo
  return response({verified:true,exists:true,token:verifiedSessionToken(String(user.email),Number(user.user_id),user.is_seller),user:safe});
 }
 function slug(s:string){return s.toLowerCase().trim().replace(/[^a-z0-9\s-]/g,'').replace(/\s+/g,'-').replace(/-+/g,'-').slice(0,150)||'company';}
-async function uniqueSlug(c:PoolConnection,name:string):Promise<string>{let base=slug(name),candidate=base,index=1;while(index<200){const found=await rows(c,'SELECT company_id FROM company_info WHERE organization_slug=? LIMIT 1',[candidate]);if(!found.length)return candidate;candidate=base+'-'+index++;}throw new Error('COMPANY_SLUG_EXHAUSTED');}
+async function uniqueSlug(c:PoolConnection,name:string):Promise<string>{const base=slug(name);let candidate=base,index=1;while(index<200){const found=await rows(c,'SELECT company_id FROM company_info WHERE organization_slug=? LIMIT 1',[candidate]);if(!found.length)return candidate;candidate=base+'-'+index++;}throw new Error('COMPANY_SLUG_EXHAUSTED');}
 async function store(c:PoolConnection,req:NextRequest,body:Obj):Promise<Response>{
  const userId=identifier(body.userId),productId=identifier(body.product_id),companyId=identifier(body.enq_company_id),quantity=identifier(body.quantity);
  const name=text(body.name,255),company=text(body.company,255),phone=text(body.phone,80),description=text(body.description,60000);
  if(userId===null||productId===null||companyId===null||quantity===null||!name||!company||!phone||!description)return closeWith(c,{message:'Invalid enquiry submission fields'},400);
  const actor=await ownBearer(req);
  if(!actor||actor.id!==userId)return closeWith(c,{message:'Valid account bearer token required for userId'},401);
- const [product]=await rows(c,'SELECT product_id AS id,user_id,company_id,sub_category,title FROM products WHERE product_id=? LIMIT 1',[productId]);if(!product)return closeWith(c,{message:'Product not found'},404);
- if(Number(product.company_id)!==companyId)return closeWith(c,{message:'Product does not belong to the selected company'},422);
+ const selected=await enquiryProduct(c,productId,companyId);
+ if('status' in selected)return closeWith(c,{message:selected.message},selected.status);
+ const {product}=selected;
  const [sellerCo]=await rows(c,'SELECT organization_name FROM company_info WHERE company_id=?',[Number(product.company_id)]);
  const [user]=await rows(c,'SELECT * FROM users WHERE user_id=? LIMIT 1 FOR UPDATE',[userId]);if(!user)return closeWith(c,{message:'User not found'},404);
  const [buyerCo]=await rows(c,'SELECT company_id AS id FROM company_info WHERE company_id=? LIMIT 1 FOR UPDATE',[Number(user.company_id)]);if(!buyerCo)return closeWith(c,{message:'Company not found'},404);
- const catIds=String(sellerCo?.category_sell??'').split(',').map(s=>Number(s.trim())).filter(x=>Number.isSafeInteger(x)&&x>0).slice(0,100);
- let categoryIds='',categoryNames='',subIds='',subNames='';
- if(catIds.length){const cats=await rows(c,`SELECT category_id AS id,name FROM categories WHERE category_id IN (${catIds.map(()=>'?').join(',')})`,catIds);categoryIds=cats.map(x=>x.id).join(', ');categoryNames=cats.map(x=>x.name).join(', ');
-  if(product.sub_category!==null){const sub=await rows(c,`SELECT sub_category_id AS id,name FROM sub_categories WHERE sub_category_id=? AND category IN (${catIds.map(()=>'?').join(',')})`,[Number(product.sub_category),...catIds]);subIds=sub.map(x=>x.id).join(', ');subNames=sub.map(x=>String(x.name).trim()).join(', ');}}
  await execute(c,`UPDATE users SET fname=?,mobile=?,is_new=1,is_profile=1,is_complete=1,is_walkin_new=1,updated_at=NOW() WHERE user_id=?`,[name,phone,userId]);
  const organizationSlug=await uniqueSlug(c,company);
  await execute(c,'UPDATE company_info SET organization_name=?,organization_slug=?,updated_at=NOW() WHERE company_id=?',[company,organizationSlug,Number(buyerCo.id)]);
  const enquiryNumber=randomBytes(5).toString('hex').slice(0,8).toUpperCase();
  const inserted=await execute(c,`INSERT INTO enquiries (uuid,enquiry_number,company_id,user_id,buyer_company_id,description,type,quantity,category,sub_category,category_name,sub_category_name,status,is_delete,is_approve,created_at,updated_at)
- VALUES (?,?,?,?,?,?,1,?,?,?,?,?,0,0,0,NOW(),NOW())`,[randomUUID(),enquiryNumber,Number(product.user_id),userId,Number(buyerCo.id),description,quantity,categoryIds,subIds,categoryNames,subNames]);
+ VALUES (?,?,?,?,?,?,1,?,?,?,?,?,0,0,0,NOW(),NOW())`,[randomUUID(),enquiryNumber,Number(product.user_id),userId,Number(buyerCo.id),description,quantity,product.category,product.sub_category,product.category_name,product.sub_category_name]);
  await execute(c,'INSERT INTO enquiry_users (uuid,enquiry_id,company_id,product_id,product_name,enquiry_status,shortlist,is_delete,created_at,updated_at) VALUES (?,?,?,?,?,0,0,0,NOW(),NOW())',[randomUUID(),inserted.insertId,companyId,productId,String(product.title)]);
  const em=await execute(c,'INSERT INTO enquiry_messages (uuid,seller_company_id,enquiry_id,buyer_company_id,created_at,updated_at,is_delete) VALUES (?,?,?,?,NOW(),NOW(),0)',[randomUUID(),companyId,inserted.insertId,Number(buyerCo.id)]);
  await execute(c,'INSERT INTO user_messages (uuid,user_id,message,message_id,company_id,user_company_id,seller_id,read_message,created_at,updated_at,is_delete) VALUES (?,?,?,?,?,0,0,0,NOW(),NOW(),0)',[randomUUID(),userId,description,em.insertId,Number(buyerCo.id)]);

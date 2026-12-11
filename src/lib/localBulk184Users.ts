@@ -4,17 +4,17 @@
  */
 import 'server-only';
 import {productionWritesEnabled} from '@/lib/sourceindiaProductionWrites';
-import {createHmac,randomBytes,randomInt,timingSafeEqual,randomUUID} from 'node:crypto';
+import {createHash,createHmac,randomBytes,randomInt,timingSafeEqual,randomUUID} from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import type {NextRequest} from 'next/server';
-import type {PoolConnection,RowDataPacket,ResultSetHeader} from 'mysql2/promise';
+import type {PoolConnection,RowDataPacket} from 'mysql2/promise';
 import {localAccountDatabase} from '@/lib/localAccountDatabase';
 import {localAuthSecret} from '@/lib/localAuthToken';
 import {adminSessionCookie,readAdminSession} from '@/lib/adminSession';
 import {email as emailAddress,body as readBody,id as positiveId,reply,makeOtp,sqlRows,sqlWrite} from '@/lib/localBulk183UsersCore';
 import {qaSmtpReady,deliverQaMail,emailTemplate} from '@/lib/localBulk181EnquiriesMail';
 
-type DBValue=string|number|null;
+
 type Row=RowDataPacket;
 export type Users184Action='forgot-password'|'verify-forgot-otp'|'reset-password'|'resend-otp'|'status'|'insert-from-company';
 export type Users184Read='product-category';
@@ -173,7 +173,7 @@ async function updateStatus(req:NextRequest,idValue:string):Promise<Response>{
 const parseIds=(input:unknown):number[]|null=>{
  if(input===null||input===undefined||input==='')return [];
  const str=String(input);if(str.length>30000)return null;
- const parts=str.split(',').map(s=>s.trim()).filter(Boolean);
+ const parts=str.split(',').map(s=>s.trim());
  const nums=parts.map(s=>positiveId(s));
  if(nums.some(n=>n===null))return null;
  return [...new Set(nums as number[])];
@@ -187,42 +187,95 @@ async function fromCompany(req:NextRequest):Promise<Response>{
     WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='company_info'
       AND COLUMN_NAME IN ('category_sell','sub_category')`);
   const names=new Set(sourceColumns.map(row=>String(row.COLUMN_NAME)));
-  if(!names.has('category_sell')||!names.has('sub_category'))
-   return reply({success:false,code:'LEGACY_COMPANY_CATEGORY_COLUMNS_ABSENT',
-    message:'Company category source columns are absent from this database. Existing seller_categories records were preserved; bulk replacement was not attempted.'},409);
-  const companies=await sqlRows(c,`SELECT u.user_id AS user_id,ci.category_sell,ci.sub_category FROM company_info ci
-   INNER JOIN users u ON u.company_id=ci.company_id WHERE ci.category_sell IS NOT NULL ORDER BY u.user_id LIMIT 10001 FOR UPDATE`);
+  const isolated=process.env.SOURCEINDIA_ISOLATED_INTEGRATIONS==='1';
+  let companies:{company_id:unknown,user_id:unknown,category_sell:unknown,sub_category:unknown}[];
+  if(!names.has('category_sell')||!names.has('sub_category')){
+   if(!isolated||!req.headers.has('x-sourceindia-qa-import'))
+    return reply({success:false,code:'LEGACY_COMPANY_CATEGORY_COLUMNS_ABSENT',
+     message:'Company category source columns are absent from this database. Existing seller_categories records were preserved; bulk replacement was not attempted.'},409);
+   const exported=await (await import('@/lib/isolatedCompanyExport')).isolatedCompanyExport(req,c);
+   if(exported instanceof Response)return exported;
+   companies=exported;
+  }else{
+   // A preview request must never fall through to the historical write path.
+   if(isolated||['x-sourceindia-qa-import','x-sourceindia-qa-preview','x-sourceindia-qa-apply'].some(h=>req.headers.has(h)))
+    return reply({message:'The isolated export workflow cannot run against legacy columns.'},409);
+   companies=await sqlRows(c,`SELECT ci.company_id,u.user_id AS user_id,ci.category_sell,ci.sub_category FROM company_info ci
+    INNER JOIN users u ON u.company_id=ci.company_id WHERE ci.category_sell IS NOT NULL
+      AND ci.is_delete=0 AND u.is_seller=1 AND u.status=1 AND u.is_delete=0 ORDER BY u.user_id LIMIT 10001 FOR UPDATE`) as typeof companies;
+  }
   if(!companies.length)return reply({success:false,message:'No company records found.'});
   if(companies.length>10000)return reply({message:'QA mass sync exceeds safe maximum'},413);
   // Validate *all* category/subcategory identifiers before deleting any seller association.
-  const source:{uid:number;categories:number[];subIds:number[]}[]=[];
+  const source:{companyId:number;uid:number;categories:number[];subIds:number[]}[]=[];
+  const companyIds=new Set<number>();
   for(const r of companies){
-   const uid=positiveId(r.user_id),cats=parseIds(r.category_sell),subs=parseIds(r.sub_category);
-   if(!uid||cats===null||subs===null||String(r.category_sell??'').length>30000||String(r.sub_category??'').length>30000)return reply({message:'Invalid legacy category values'},422);
-   source.push({uid,categories:cats,subIds:subs});
+   const companyId=positiveId(r.company_id),uid=positiveId(r.user_id),cats=parseIds(r.category_sell),subs=parseIds(r.sub_category);
+   if(!companyId||!uid||!cats?.length||subs===null||String(r.category_sell??'').length>30000||String(r.sub_category??'').length>30000)return reply({message:'Invalid legacy category values'},422);
+   if(companyIds.has(companyId))return reply({message:'Ambiguous company ownership'},409);
+   companyIds.add(companyId);
+   source.push({companyId,uid,categories:cats,subIds:subs});
   }
   const allCats=[...new Set(source.flatMap(r=>r.categories))],allSubs=[...new Set(source.flatMap(r=>r.subIds))];
   const foundCat=new Set<number>(),subcat=new Map<number,number>();
   for(let i=0;i<allCats.length;i+=250){const ids=allCats.slice(i,i+250);if(!ids.length)continue;
-   const list=await sqlRows(c,`SELECT category_id AS id FROM categories WHERE category_id IN (${ids.map(()=>'?').join(',')})`,ids);
+   const list=await sqlRows(c,`SELECT category_id AS id FROM categories WHERE category_id IN (${ids.map(()=>'?').join(',')}) AND is_delete=0 AND status=1 FOR UPDATE`,ids);
    for(const r of list)foundCat.add(Number(r.id));
   }
   for(let i=0;i<allSubs.length;i+=250){const ids=allSubs.slice(i,i+250);if(!ids.length)continue;
-   const list=await sqlRows(c,`SELECT sub_category_id AS id,category FROM sub_categories WHERE sub_category_id IN (${ids.map(()=>'?').join(',')})`,ids);
+   const list=await sqlRows(c,`SELECT sub_category_id AS id,category FROM sub_categories WHERE sub_category_id IN (${ids.map(()=>'?').join(',')}) AND is_delete=0 AND status=1 FOR UPDATE`,ids);
    for(const r of list)subcat.set(Number(r.id),Number(r.category));
   }
   if(allCats.some(v=>!foundCat.has(v))||allSubs.some(v=>!subcat.has(v)))return reply({message:'Invalid linked category/subcategory identifiers'},422);
-  for(const item of source){
-   const pairs=new Set<string>();
-   for(const sub of item.subIds){const category=subcat.get(sub)!;pairs.add(`${category}:${sub}`);}
-   const covered=new Set([...pairs].map(s=>Number(s.split(':')[0])));
-   for(const cat of item.categories)if(!covered.has(cat))pairs.add(`${cat}:null`);
-   await sqlWrite(c,'DELETE FROM seller_categories WHERE user_id=?',[item.uid]);
-   for(const pair of pairs){const [cat,sub]=pair.split(':');
-    await sqlWrite(c,'INSERT INTO seller_categories(uuid,user_id,category_id,subcategory_id,created_at,updated_at) VALUES (?,?,?,?,NOW(),NOW())',
-     [randomUUID(),item.uid,Number(cat),sub==='null'?null:Number(sub)]);
+  if(source.some(item=>item.subIds.some(sub=>!item.categories.includes(subcat.get(sub)!))))
+   return reply({message:'Subcategory does not belong to the supplied categories.'},422);
+  // Build the complete diff under row locks before writing. Retain matching
+  // rows so their UUIDs, timestamps and validation flags survive an import.
+  type Pair={categoryId:number;subcategoryId:number|null};
+  type Existing=Pair & {id:number;uuid:string|null};
+  const plan:{companyId:number;uid:number;add:Pair[];remove:Existing[];keep:Existing[]}[]=[];
+  for(const {companyId,uid,categories,subIds} of source){
+   const targets=new Map<string,Pair>(),covered=new Set<number>();
+   for(const subcategoryId of subIds){
+    const categoryId=subcat.get(subcategoryId)!;
+    covered.add(categoryId);
+    targets.set(categoryId+':'+subcategoryId,{categoryId,subcategoryId});
+   }
+   for(const categoryId of categories)if(!covered.has(categoryId)){
+    targets.set(categoryId+':null',{categoryId,subcategoryId:null});
+   }
+   const current=await sqlRows(c,`SELECT seller_category_id,uuid,category_id,subcategory_id FROM seller_categories
+    WHERE user_id=? ORDER BY seller_category_id FOR UPDATE`,[uid]);
+   const keep:Existing[]=[],remove:Existing[]=[];
+   for(const row of current){
+    const pair={id:Number(row.seller_category_id),uuid:row.uuid==null?null:String(row.uuid),
+     categoryId:Number(row.category_id),subcategoryId:row.subcategory_id==null?null:Number(row.subcategory_id)};
+    if(targets.delete(pair.categoryId+':'+pair.subcategoryId))keep.push(pair);
+    else remove.push(pair);
+   }
+   plan.push({companyId,uid,add:[...targets.values()],remove,keep});
+  }
+  const changed=plan.filter(item=>item.add.length||item.remove.length).length;
+  if(isolated){
+   const digest=createHash('sha256').update(JSON.stringify([process.env.DB_NAME,plan])).digest('hex');
+   if(req.headers.get('x-sourceindia-qa-preview')==='1'){
+    return reply({success:true,preview:true,changed,digest,plan});
+   }
+   if(changed&&req.headers.get('x-sourceindia-qa-apply')!==digest){
+    return reply({success:false,code:'IMPORT_PREVIEW_REQUIRED',message:'Review the current mapping changes before applying this export.'},409);
    }
   }
+  for(const item of plan){
+   for(const row of item.remove){
+    const deleted=await sqlWrite(c,'DELETE FROM seller_categories WHERE user_id=? AND seller_category_id=?',[item.uid,row.id]);
+    if(deleted.affectedRows!==1)return reply({message:'Mapping changed during import'},409);
+   }
+   for(const pair of item.add){
+    await sqlWrite(c,'INSERT INTO seller_categories(uuid,user_id,category_id,subcategory_id,created_at,updated_at) VALUES (?,?,?,?,NOW(),NOW())',
+     [randomUUID(),item.uid,pair.categoryId,pair.subcategoryId]);
+   }
+  }
+  if(isolated)return reply({success:true,source:'isolated-company-export',sellers:source.length,changed});
   return reply({success:true,message:'Seller categories inserted successfully (old removed, no duplicate null category).'});
  });
 }

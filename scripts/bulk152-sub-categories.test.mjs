@@ -28,8 +28,7 @@ test('POST categories stays read-only and implements products/seller counts',()=
  assert.ok(!code.includes('subCategoriesQaGate'), 'read-only endpoint is not mutation-gated');
  assert.ok(!/\b(INSERT|UPDATE|DELETE)\s+(INTO|FROM|sub_categories)/i.test(code),'no mutations in read endpoint');
 });
-test('update and patch keep legacy response fields; delete avoids filesystem unlink',()=>{
+test('legacy responses are preserved and cleanup requires a matching owned QA upload',()=>{
  for(const fragment of ['Sub Category updated','Sub Category deleted successfully','Status updated','Sub Categories is removed','Sub Category not found'])assert.ok(base.includes(fragment),fragment);
- const start=base.indexOf('export async function deleteSubCategory'),end=base.indexOf('async function boolBody');
- assert.ok(!base.slice(start,end).includes('unlink('));
+ for(const guard of ["process.env.NODE_ENV==='production'","image.uuid!==match[1]","if(aliases.length)return","if(links.length)return","if(products.length)return","await rename(pending,file)","await unlink(pending)"])assert.ok(base.includes(guard),guard);
 });

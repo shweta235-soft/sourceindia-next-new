@@ -22,5 +22,6 @@ export function buyerTemplateRender(template:string,receiverName:string,senderCo
   const vars:{[key:string]:string}={USER_NAME:receiverName,SENDER_USER:senderCompany,TITLE:title,MESSAGE:message};
   return template.replace(/\{\{\s*(USER_NAME|SENDER_USER|TITLE|MESSAGE)\s*\}\}/gi,(_s,key:string)=>escapeHtml(vars[key.toUpperCase()]??''));
 }
-export const buyerMessageExistingSql=`SELECT b.buyerenquiry_id AS id, b.user_id, b.reciever_id, b.title, b.message, u.company_id AS receiver_company_id FROM buyerenquiry b LEFT JOIN users u ON u.user_id = b.reciever_id WHERE b.uuid = ? LIMIT 1`;
+// Return the original receipt consistently if an earlier race left duplicates.
+export const buyerMessageExistingSql=`SELECT b.buyerenquiry_id AS id, b.user_id, b.reciever_id, b.title, b.message, u.company_id AS receiver_company_id FROM buyerenquiry b LEFT JOIN users u ON u.user_id = b.reciever_id WHERE b.uuid = ? ORDER BY b.buyerenquiry_id ASC LIMIT 1`;
 export const buyerMessageInsertSql=`INSERT INTO buyerenquiry (uuid,user_id,reciever_id,title,message,created_at,updated_at) VALUES (?,?,?,?,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)`;

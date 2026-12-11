@@ -6,6 +6,7 @@ import { DateRangePicker } from "react-date-range";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import { apiFetch } from "@/lib/api";
+import { lifecycleFetch } from "@/lib/lifecycleFetch";
 import type { MemberKind } from "@/lib/adminMembers";
 import { leadText } from "@/lib/adminEnquiries";
 import styles from "./member-list.module.css";
@@ -24,7 +25,13 @@ function FilterSelect({ label, value, onChange, path, options = [], placeholder 
   useEffect(() => {
     if (!path) return;
     const controller = new AbortController();
-    apiFetch<{ data?: unknown[] } | unknown[]>(path, { signal: controller.signal }).then((response) => {
+    const load = path.startsWith("/admin/api/local/")
+      ? lifecycleFetch(path, { signal: controller.signal, credentials: "same-origin", cache: "no-store" }).then(async (response) => {
+        if (!response.ok) throw new Error(`Admin filter request failed (${response.status}).`);
+        return response.json() as Promise<{ data?: unknown[] } | unknown[]>;
+      })
+      : apiFetch<{ data?: unknown[] } | unknown[]>(path, { signal: controller.signal });
+    load.then((response) => {
       const rows = Array.isArray(response) ? response : response.data ?? [];
       const list = rows.flatMap((row) => {
         if (!row || typeof row !== "object") return [];
@@ -123,12 +130,12 @@ export default function MemberFilters({ kind, deleted, onApply }: {
           {select("core_activity", "Core Activities", { path: "core_activities?is_delete=0" })}
           {select("activity", "Activities", { path: dependentPath("activities/coreactivity", draft.core_activity), disabled: !draft.core_activity })}
           {select("categoryId", "Categories", { path: "categories" })}
-          {select("nature_business", "Nature of Business", { path: "sellers/nature_business" })}
+          {select("nature_business", "Nature of Business", { path: "/admin/api/local/sellers/nature_business" })}
         </>}
         {select("state", "State", { path: dependentPath("location/states", stateCountry), disabled: !stateCountry })}
         {select("city", "City", { path: dependentPath("location/cities", draft.state), disabled: !draft.state })}
         {!buyers && <>
-          {select("designation", "Designations", { path: "sellers/designations", useName: true })}
+          {select("designation", "Designations", { path: "/admin/api/local/sellers/designations", useName: true })}
           {select("elcina_member", "Elcina Member", { options: elcina, placeholder: "-- Select --" })}
         </>}
       </>}

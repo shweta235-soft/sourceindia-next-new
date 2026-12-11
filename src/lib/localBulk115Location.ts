@@ -58,10 +58,18 @@ export async function bulk115StatesForCountry(req:Request,raw:string){
 export async function bulk115Pincode(raw:string){
  if(!/^\d{6}$/.test(raw))return reply({error:'Invalid pincode format'},400);
  try{
-  const res=await fetch(`https://api.postalpincode.in/pincode/${raw}`,{signal:AbortSignal.timeout(7000),cache:'no-store',redirect:'error'});
+  const isolated=process.env.SOURCEINDIA_ISOLATED_INTEGRATIONS==='1';
+  let origin='https://api.postalpincode.in';
+  if(isolated){
+   const {integrationPort}=await import('@/lib/isolatedIntegrationGate');
+   origin='https://127.0.0.1:'+integrationPort(process.env.SOURCEINDIA_QA_POSTAL_PORT);
+  }
+  const res=await fetch(origin+'/pincode/'+raw,{signal:AbortSignal.timeout(7000),cache:'no-store',redirect:'error'});
   if(!res.ok||!/^application\/json/i.test(res.headers.get('content-type')??''))return reply({error:'Failed to fetch pincode data'},502);
   const data:unknown=await res.json();
   if(!Array.isArray(data))return reply({error:'Invalid postal response'},502);
-  return reply(data);
+  const response=reply(data);
+  if(isolated)response.headers.set('X-SourceIndia-Postal-Source','isolated-fixture');
+  return response;
  }catch{return reply({error:'Failed to fetch pincode data'},502);}
 }

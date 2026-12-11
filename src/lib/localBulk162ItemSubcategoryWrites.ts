@@ -1,3 +1,4 @@
+import {syncKeyword} from '@/lib/itemMainKeyword';
 import 'server-only';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket, ResultSetHeader, PoolConnection} from 'mysql2/promise';
@@ -12,13 +13,6 @@ const idColumns=['category_id','subcategory_id','item_category_id'] as const;
 const columns=['name','category_id','subcategory_id','item_category_id','status'] as const;
 type Subcategory=RowDataPacket&{item_subcategory_id:number;name:string;status:number;file_id:number|null;is_delete:number};
 async function record(c:PoolConnection,id:number){const [rows]=await c.execute<Subcategory[]>('SELECT item_subcategory_id,name,status,file_id,is_delete FROM item_subcategory WHERE item_subcategory_id=? FOR UPDATE',[id]);return rows[0]??null;}
-async function syncKeyword(c:PoolConnection,id:number,name:string,status:number){
- const [main]=await c.execute<RowDataPacket[]>('SELECT product_keyword_id FROM product_keywords WHERE item_subcategory_id=? AND is_main=1 LIMIT 1 FOR UPDATE',[id]);
- let keyword=main[0];
- if(!keyword){const [legacy]=await c.execute<RowDataPacket[]>('SELECT product_keyword_id FROM product_keywords WHERE item_subcategory_id=? AND LOWER(name)=LOWER(?) LIMIT 1 FOR UPDATE',[id,name.trim().toLowerCase()]);keyword=legacy[0];}
- if(keyword){await c.execute<ResultSetHeader>('UPDATE product_keywords SET name=?,status=?,is_main=1,updated_at=NOW() WHERE product_keyword_id=?',[name,status,keyword.product_keyword_id]);}
- else {await c.execute<ResultSetHeader>('INSERT INTO product_keywords (name,item_subcategory_id,status,is_main) VALUES (?,?,?,1)',[name,id,status]);}
-}
 async function bodyObject(req:NextRequest){
  if(!(req.headers.get('content-type')??'').toLowerCase().startsWith('application/json'))return null;
  if(Number(req.headers.get('content-length')??0)>16384)return null;

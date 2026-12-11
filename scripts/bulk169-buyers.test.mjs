@@ -40,7 +40,11 @@ test('update only allowlisted columns and supports company info',()=>{
  assert.match(s,/userFields\.includes\(x\)/);
  assert.match(s,/Object\.entries\(companyFields\)/);
  assert.match(s,/UPDATE company_info SET/);
- assert.match(s,/if\(Object\.keys\(body\.images\)\.length\)return fail\(501/);
+ // BULK201 added guarded replacement. Reject invalid images and missing storage.
+ assert.match(s,/const image=await validImage\(incoming\);\s*if\(!image\)return fail\(415/);
+ assert.match(s,/if\(Object\.keys\(replacements\)\.length&&!storage\)return fail\(403/);
+ assert.match(s,/await bulk201ReplaceImages\(conn,buyerId/);
+ assert.doesNotMatch(s,/DELETE FROM upload_images/i);
 });
 test('hard delete refuses images/company/dependencies, delete status bound',()=>{
  assert.match(s,/if\(Number\(buyer\.file_id\)>0\|\|Number\(buyer\.company_file_id\)>0\|\|Number\(buyer\.company_id\)>0\)/);

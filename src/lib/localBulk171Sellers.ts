@@ -1,3 +1,4 @@
+import {isolatedDeletesEnabled} from '@/lib/isolatedUploadGate';
 /** BULK171 Sellers Part 2. Express sellerRoutes.js GET parity + guarded QA writes.
  * No incoming route writes to production, and no direct storage operations.
  * Multipart upload/replacement and destructive hard-delete are fail-closed.
@@ -79,14 +80,14 @@ export async function bulk171SellerGet(req:NextRequest,which:Seller171Get,rawId?
     if(!q.has('startDate')){const recent=plusDays(end,-365);if(start<recent)start=recent;}
     const delta=(new Date(end+'T00:00:00Z').getTime()-new Date(start+'T00:00:00Z').getTime())/86400000;
    if(delta<0||delta>3660)return sellerError(400,'Chart range must be 0-3660 days.');
-   const [rows]=await db.query<RowDataPacket[]>(`SELECT DATE(created_at) AS day,
+   const [rows]=await db.query<RowDataPacket[]>(`SELECT CAST(DATE(created_at) AS CHAR) AS day,
     SUM(CASE WHEN status=1 AND is_delete=0 AND member_role=1 AND is_complete=1 AND is_approve=1 THEN 1 ELSE 0 END) AS Active,
     SUM(CASE WHEN status=0 AND is_delete=0 AND member_role=1 AND is_complete=1 THEN 1 ELSE 0 END) AS Inactive,
     SUM(CASE WHEN is_approve=0 AND is_delete=0 AND is_complete=1 THEN 1 ELSE 0 END) AS NotApproved,
     SUM(CASE WHEN is_complete=0 AND is_delete=0 AND is_approve=0 THEN 1 ELSE 0 END) AS NotCompleted,
     SUM(CASE WHEN is_delete=1 THEN 1 ELSE 0 END) AS Deleted
     FROM users WHERE is_seller=1 AND created_at>=? AND created_at<=? GROUP BY DATE(created_at) ORDER BY day ASC`,[start+' 00:00:00',end+' 23:59:59']);
-   const byDate=new Map(rows.map(r=>[typeof r.day==='string'?r.day:utcDay(new Date(r.day)),r]));
+   const byDate=new Map(rows.map(r=>[String(r.day),r]));
    const result:Record<string,string|number>[]=[];for(let i=0;i<=delta;i++){
     const date=plusDays(start,i),row=byDate.get(date),Active=number(row?.Active),Inactive=number(row?.Inactive),NotApproved=number(row?.NotApproved),NotCompleted=number(row?.NotCompleted),Deleted=number(row?.Deleted),Total=Active+Inactive+NotApproved+NotCompleted+Deleted;
     result.push({date,Active,Inactive,NotApproved,NotCompleted,Deleted,Total});
@@ -149,6 +150,7 @@ export async function bulk171SellerWrite(req:NextRequest,which:Seller171Write,ra
   const admin=sellerAdmin(req);if(admin===null)return sellerError(401,'Admin session required.');
   if(!adminFaqSameOrigin(req)||!seller171Enabled())return sellerError(403,'Hard delete disabled outside isolated QA.');
   if(sellerId(rawId)===null)return sellerError(400,'Invalid seller ID.');
+  if(isolatedDeletesEnabled())return (await import('@/lib/isolatedPermanentDelete')).permanentDelete(req,'sellers',rawId);
   // Express unlinks profile/company images and may cascade records. Until entire dependency graph is verified,
   // no partial hard delete should be permitted, even in QA.
   return sellerError(501,'Hard delete with linked company, files and dependent records is not yet supported safely.');

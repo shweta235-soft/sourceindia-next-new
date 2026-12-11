@@ -1,3 +1,4 @@
+import {productImageReferences} from '@/lib/productImageReferences';
 /** BULK189 Products writes: source-equivalent routes, QA-only DB, local-only mail and isolated files.
  * Intentional safety deviations: authenticated admin, same-origin, deny production/remote DB,
  * and no delete/update of unowned product media. No stub handlers.
@@ -230,8 +231,8 @@ export async function removeImage(req:NextRequest,rawId:string,rawImageId:string
   }
   const [shared]=await rows(c,'SELECT product_id FROM products WHERE product_id<>? AND (file_id=? OR FIND_IN_SET(?,file_ids)>0) LIMIT 1',[id,imageId,imageId]);
   if(shared){await c.rollback();return respond({message:'Image used by another product'},409);}
-  const otherUses:[string,string][]=[['categories','file_id'],['sub_categories','file_id'],['item_category','file_id'],['item_subcategory','file_id'],['items','file_id'],['company_info','company_logo'],['company_info','sample_file_id'],['company_info','company_sample_ppt_file'],['company_info','company_video'],['users','file_id']];
-  for(const [table,col] of otherUses){const found=await rows(c,`SELECT 1 AS used FROM ${table} WHERE ${col}=? LIMIT 1`,[imageId]);if(found.length){await c.rollback();return respond({message:'Image referenced outside product'},409);}}
+
+  for(const [table,col] of productImageReferences){const found=await rows(c,`SELECT 1 AS used FROM ${table} WHERE ${col}=? LIMIT 1`,[imageId]);if(found.length){await c.rollback();return respond({message:'Image referenced outside product'},409);}}
   const absolute=resolve(root,filename),part=relative(root,absolute);
   if(!part||part.startsWith('..'+sep)||part==='..'||isAbsolute(part)){await c.rollback();return respond({message:'Invalid QA image path'},409);}
   try{const stat=await lstat(absolute);if(!stat.isFile()||stat.isSymbolicLink()){await c.rollback();return respond({message:'Unsafe media file'},409);}

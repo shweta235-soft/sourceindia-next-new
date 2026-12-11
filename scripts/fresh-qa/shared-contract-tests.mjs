@@ -15,7 +15,7 @@ export async function testSharedContracts(s,inventory,results,log,signal){
  const row=async(t,pk,id)=>(await sql('SELECT * FROM '+ident(t)+' WHERE '+ident(pk)+'=?',[id]))[0];
  const seed=(t,values)=>s.seedFixture(t,values); const call=(m,p,b,a=auth)=>s.request(m,p,b,a);
  const denied=async(m,p,b)=>eq((await call(m,p,b,{})).status,401,'Anonymous request must be denied');
- const check=async(c,run)=>{if(signal?.aborted)throw Error('Cancelled');log(c.key+' | source-mapped DB assertions');try{await run();results.set(c.key,{status:'PASS',detail:'Source-mapped functional assertions passed'});}catch(e){results.set(c.key,{status:'FAIL',detail:String(e.message).slice(0,300)});}};
+ const check=async(c,run)=>{if(signal?.aborted)throw Error('Cancelled');log(c.key+' | source-mapped DB assertions');try{const restriction=await run();if(restriction?.blocked){results.set(c.key,{status:"BLOCKED",detail:restriction.blocked});return;}results.set(c.key,{status:'PASS',detail:'Source-mapped functional assertions passed'});}catch(e){results.set(c.key,{status:'FAIL',detail:String(e.message).slice(0,300)});}};
  // Dedicated records in a disposable DB; mutations never target non-QA rows.
  const ids={sellers:f.seller,buyers:f.buyer,users:f.buyer,companies:f.sellerCompany,enquiries:f.enquiry,tickets:f.ticket};
  ids['buyer-enquiries']=await seed('buyerenquiry',{user_id:f.buyer,reciever_id:f.seller,title:s.key+' Buyer enquiry',message:'QA message'});
@@ -44,7 +44,7 @@ export async function testSharedContracts(s,inventory,results,log,signal){
    if(op==='create')body=kind==='email-templates'?{...emailFields,title:s.key+' API-created template'}:{title:s.key+' New circular',subject:'QA',description:'QA'};
    if(op==='update')body={title:s.key+' Updated '+kind};if(op==='clone')body={id};if(op==='deleteStatus')body={is_delete:1};if(op==='deleteSelected')body={ids:[id]};
    await denied(method,p,body);
-   if(op==='delete'||(op==='create'&&kind==='newsletter-circulars')){const before=await count(t);const r=await call(method,p,body);eq(r.status,409,'Documented disabled operation');eq(await count(t),before,'Disabled operation changed DB');throw Error('Application intentionally disables this operation (HTTP 409); positive workflow cannot pass');}
+   if(op==='delete'||(op==='create'&&kind==='newsletter-circulars')){const before=await count(t);const r=await call(method,p,body);eq(r.status,409,'Documented disabled operation');eq(await count(t),before,'Disabled operation changed DB');return {blocked:'HTTP 409 confirmed and row count unchanged. Positive operation disabled.'};}
    if(op==='create'){const d=ok(await call(method,p,body),201);eq((await row(t,pk,d.id))?.title,body.title,'Created DB title');eq((await call(method,p,{})).status,400,'Invalid create');return;}
    if(op==='update'){ok(await call(method,p,body));eq((await row(t,pk,id))?.title,body.title,'Updated DB title');eq((await call(method,p,{})).status,400,'Invalid update');return;}
    if(op==='clone'){const d=ok(await call(method,p,body),201);const clone=await row(t,pk,d.newId);eq(clone?.title,original.title+' (Clone)','Cloned title');eq(clone?.subject,original.subject,'Cloned subject');return;}

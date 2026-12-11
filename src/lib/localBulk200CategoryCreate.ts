@@ -1,3 +1,4 @@
+import {isolatedUploadsEnabled} from '@/lib/isolatedUploadGate';
 /** BULK200: Category creation (multipart upload + DB rows) restricted to isolated QA.
  * Never writes to live/production database or modifies original React source.
  */
@@ -72,7 +73,7 @@ export async function bulk200CategoryCreate(req:NextRequest):Promise<Response>{
   filePath=join(targetDir,nameOnDisk);
   await writeFile(filePath,bytes,{flag:'wx',mode:0o600});fileCreated=true;
   const [upload]=await conn.execute<ResultSetHeader>(`INSERT INTO upload_images (uuid,file,created_at,updated_at)
-   VALUES (?,?,NOW(),NOW())`,[randomUUID(),localPath]);
+   VALUES (?,?,NOW(),NOW())`,[isolatedUploadsEnabled()?fileId:randomUUID(),localPath]);
   const [created]=await conn.execute<ResultSetHeader>(`INSERT INTO categories
    (uuid,name,slug,cat_file_id,top_category,status,is_delete,created_at,updated_at)
    VALUES (?,?,?,?,?,?,0,NOW(),NOW())`,[randomUUID(),clean,slugify(clean),upload.insertId,Number(top),Number(status)]);

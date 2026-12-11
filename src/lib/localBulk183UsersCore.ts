@@ -6,7 +6,7 @@ import 'server-only';
 import {productionWritesEnabled} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection, RowDataPacket, ResultSetHeader} from 'mysql2/promise';
-import {createHmac,randomBytes,randomInt,randomUUID,timingSafeEqual} from 'node:crypto';
+import {createHash,createHmac,randomBytes,randomInt,randomUUID,timingSafeEqual} from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import {localAccountDatabase} from '@/lib/localAccountDatabase';
 import {issueLocalAuthToken,localAuthSecret,verifyLocalAuthToken,validLocalAccount} from '@/lib/localAuthToken';
@@ -87,6 +87,16 @@ const getUser=async(c:PoolConnection,field:'email'|'user_id',value:string|number
 };
 function publicLogin(u:User,secret:string,message:string){return reply({message,token:tokenAccount(u,secret),user:safeUser(u)});}
 
+const signupCookie='si_registration_proof';
+const signupLifetimeSeconds=30*60;
+const proofDigest=(proof:string)=>createHash('sha256').update(proof).digest('hex');
+
+function setSignupCookie(response:Response,req:NextRequest,value:string,seconds:number){
+ const secure=process.env.NODE_ENV==='production'||req.nextUrl.protocol==='https:';
+ response.headers.append('Set-Cookie',`${signupCookie}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${seconds}${secure?'; Secure':''}`);
+ return response;
+}
+
 async function login(req:NextRequest):Promise<Response>{
  const secret=hashSecret();if(!secret||!localAccountDatabase())return genericUnavailable();
  const b=await body(req);const e=email(b?.email),pw=b?.password;
@@ -127,9 +137,11 @@ async function signupOtp(req:NextRequest,mode:'send'|'verify'):Promise<Response>
   if(!found||Number(found.id)!==uid||Number(found.is_verify)!==0||!verifyOtp(found.otp,'signup',e,otp)){
    await conn.rollback();return reply({error:'Invalid OTP or verification data not found'},400);
   }
-  const result=await sqlWrite(conn,'UPDATE email_verifies SET is_verify=1,otp=?,updated_at=NOW() WHERE email_verify_id=? AND otp=? AND is_verify=0',[`verified:${randomBytes(16).toString('hex')}`,uid,String(found.otp)]);
+  const proof=randomBytes(32).toString('base64url');
+  const result=await sqlWrite(conn,'UPDATE email_verifies SET is_verify=1,otp=?,updated_at=NOW() WHERE email_verify_id=? AND otp=? AND is_verify=0',[proofDigest(proof),uid,String(found.otp)]);
   if(result.affectedRows!==1){await conn.rollback();return reply({error:'OTP already used'},409);}
-  await conn.commit();return reply({message:'Email verified successfully!'});
+  await conn.commit();
+  return setSignupCookie(reply({message:'Email verified successfully!'}),req,proof,signupLifetimeSeconds);
  }catch(err){if(conn)try{await conn.rollback();}catch{}console.error('BULK183 signup OTP error',err instanceof Error?err.message:'unknown');return dataFail();}finally{conn?.release();}
 }
 async function loginOtp(req:NextRequest,mode:'send'|'verify'):Promise<Response>{
@@ -181,21 +193,28 @@ async function register(req:NextRequest):Promise<Response>{
  if(!name)errors.cname='Company name is required';
  for(const k of ['fname','lname','mobile','country','state','city','address','pinCode'])if(!string(b[k],k==='address'?2000:255))errors[k]=`${k} is required`;
  if(Object.keys(errors).length)return reply({success:false,errors},400);
- const db=localAccountDatabase();if(!db||!hashSecret())return genericUnavailable();
+ const db=localAccountDatabase(),secret=hashSecret();if(!db||!secret)return genericUnavailable();
+ const proof=req.cookies.get(signupCookie)?.value;
+ const verifyAgain=()=>reply({success:false,message:'Please verify your email again before registering.'},400);
+ if(!proof||!/^[\w-]{43}$/.test(proof))return verifyAgain();
  let conn:PoolConnection|undefined;
  try{
   conn=await db.getConnection();await conn.beginTransaction();
-  if((await sqlRows(conn,'SELECT user_id FROM users WHERE email=? FOR UPDATE',[e!])).length){await conn.rollback();return reply({success:false,errors:{email:'Email already registered'}},400);}
-  const verified=await sqlRows(conn,'SELECT email_verify_id AS id,is_verify,updated_at FROM email_verifies WHERE email=? ORDER BY email_verify_id DESC FOR UPDATE',[e!]);
-  if(verified.length!==1||Number(verified[0].is_verify)!==1||Date.now()-new Date(verified[0].updated_at).getTime()>30*60*1000){
-   await conn.rollback();return reply({success:false,errors:{email:'Verified OTP required before registration'}},400);
+  const verified=await sqlRows(conn,`SELECT email_verify_id AS id,is_verify,otp,
+    updated_at BETWEEN TIMESTAMPADD(SECOND,-?,NOW()) AND NOW() AS fresh
+    FROM email_verifies WHERE email=? FOR UPDATE`,[signupLifetimeSeconds,e!]);
+  const record=verified[0];
+  if(verified.length!==1||Number(record.is_verify)!==1||!Number(record.fresh)||
+     !/^[0-9a-f]{64}$/.test(String(record.otp))||
+     !timingSafeEqual(Buffer.from(String(record.otp),'hex'),Buffer.from(proofDigest(proof),'hex'))){
+   await conn.rollback();return verifyAgain();
   }
+  if((await sqlRows(conn,'SELECT user_id FROM users WHERE email=? FOR UPDATE',[e!])).length){await conn.rollback();return reply({success:false,errors:{email:'Email already registered'}},400);}
   let slug=slugName(name!);for(let attempt=0;attempt<12;attempt++){
    const exists=await sqlRows(conn,'SELECT company_id FROM company_info WHERE organization_slug=? LIMIT 1',[slug]);if(!exists.length)break;
    slug=slugName(name!).slice(0,60)+'-'+randomBytes(4).toString('hex');if(attempt===11)throw Error('Unable to allocate company slug');
   }
-  const year=new Date().getFullYear();const password=`SI${year}${randomInt(1000,10000)}`;
-  const hashed=await bcrypt.hash(password,10);
+  const hashed=await bcrypt.hash(randomBytes(32).toString('base64url'),10);
   const company=await sqlWrite(conn,`INSERT INTO company_info(uuid,organization_name,organization_slug,company_email,company_website,company_location,membership_plan,company_logo,user_category,is_delete,created_at,updated_at)
     VALUES (?,?,?,?,?,?,?,?,?,0,NOW(),NOW())`,[randomUUID(),name!,slug,e!,string(b.website,255),string(b.address,2000),role===1?String(b.elcina_member):null,id(b.logo_id),role===0?String(b.user_category??''):null]);
   // Static allowlisted column names; every value is bound. Avoid hand-counted VALUES placeholders.
@@ -223,13 +242,22 @@ async function register(req:NextRequest):Promise<Response>{
   const fullName=`${string(b.fname)!} ${string(b.lname)!}`;
   const admin=await adminEmail(conn);
   const adminMessage=await emailTemplate(conn,6,{ADMIN_NAME:'Admin',USER_FNAME:fullName,USER_EMAIL:e!,USER_TYPE:role===1?'Seller':'Buyer',USER_MOBILE:string(b.mobile)!},'New registration');
-  const memberMessage=await emailTemplate(conn,58,{USER_NAME:fullName,USER_EMAIL:e!,USER_PASSWORD:password},'Welcome');
-  // Delivery to QA sink only. The original recipient is encoded in a QA header.
-  await deliverQaMail({to:admin,subject:adminMessage.subject,html:adminMessage.html});
-  await deliverQaMail({to:e!,subject:memberMessage.subject,html:memberMessage.html});
-  const consumed=await sqlWrite(conn,'UPDATE email_verifies SET is_verify=2,updated_at=NOW() WHERE email_verify_id=? AND is_verify=1',[Number(verified[0].id)]);
-  if(consumed.affectedRows!==1)throw Error('OTP verification consumed by another registration');
-  await conn.commit();return reply({success:true,message:'Registration successful',user_id:user.insertId,company_id:company.insertId,password});
+  const memberMessage=await emailTemplate(conn,58,{USER_NAME:fullName,USER_EMAIL:e!,USER_PASSWORD:'Use email OTP to sign in.'},'Welcome');
+  const account=await getUser(conn,'user_id',user.insertId);
+  if(!account||Number(account.status)!==1)throw Error('Registered account unavailable');
+  const session={success:true,message:'Registration successful',user_id:user.insertId,company_id:company.insertId,
+   token:tokenAccount(account,secret),user:safeUser(account)};
+  const consumed=await sqlWrite(conn,'UPDATE email_verifies SET is_verify=2,otp=?,updated_at=NOW() WHERE email_verify_id=? AND is_verify=1 AND otp=?',['',Number(record.id),record.otp]);
+  if(consumed.affectedRows!==1)throw Error('Registration verification could not be consumed');
+  await conn.commit();
+  conn.release();conn=undefined;
+  const deliveries=await Promise.allSettled([
+   deliverQaMail({to:admin,subject:adminMessage.subject,html:adminMessage.html}),
+   deliverQaMail({to:e!,subject:memberMessage.subject,html:memberMessage.html}),
+  ]);
+  const delivered=deliveries.every(result=>result.status==='fulfilled');
+  if(!delivered)console.error('Registration committed with incomplete notification delivery');
+  return setSignupCookie(reply({...session,notifications_delivered:delivered}),req,'',0);
  }catch(err){if(conn)try{await conn.rollback();}catch{}console.error('BULK183 QA registration failed',err instanceof Error?err.message:'unknown');return reply({success:false,errors:{general:'Registration failed. Please try again later.'}},500);}finally{conn?.release();}
 }
 

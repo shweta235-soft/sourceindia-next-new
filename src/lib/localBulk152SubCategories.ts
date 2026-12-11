@@ -5,10 +5,11 @@ import {productionWritesEnabled, productionAdminWriteGate} from '@/lib/sourceind
 import type {NextRequest} from 'next/server';
 import type {PoolConnection,RowDataPacket,ResultSetHeader} from 'mysql2/promise';
 import {randomUUID} from 'node:crypto';
-import {mkdir,writeFile,unlink} from 'node:fs/promises';
-import {join,resolve,isAbsolute} from 'node:path';
+import {lstat,mkdir,realpath,rename,writeFile,unlink} from 'node:fs/promises';
+import {productImageReferences} from '@/lib/productImageReferences';
+import {join,resolve,isAbsolute,relative} from 'node:path';
 import {localAccountDatabase} from '@/lib/localAccountDatabase';
-import {subCategoriesQaGate} from '@/lib/localBulk151SubCategories';
+import {qaRoot,subCategoriesQaGate} from '@/lib/localBulk151SubCategories';
 
 const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
 const fail=()=>json({error:'Local database unavailable'},503);
@@ -70,9 +71,10 @@ export async function updateSubCategory(req:NextRequest,raw:string){
  const id=validId(raw);if(id===null)return json({message:'Sub Category not found'},404);
  const parsed=await parseBody(req);if('error' in parsed)return parsed.error;
  const value=parsed.data,root=storageRoot();if(!root)return json({message:'QA storage unavailable'},403);
+ const imageUuid=randomUUID();
  let newFile:string|null=null,committed=false;
  try{
-  if(value.image){const folder=join(root,'sub_category');await mkdir(folder,{recursive:true});newFile=join(folder,`${randomUUID()}.${value.image.ext}`);await writeFile(newFile,value.image.bytes,{flag:'wx',mode:0o600});}
+  if(value.image){const folder=join(root,'sub_category');await mkdir(folder,{recursive:true});newFile=join(folder,`${imageUuid}.${value.image.ext}`);await writeFile(newFile,value.image.bytes,{flag:'wx',mode:0o600});}
   const result=await qaTransaction(async c=>{
    const [current]=await c.execute<Sub[]>(select.replace('LIMIT 1','LIMIT 1 FOR UPDATE'),[id]);
    if(!current.length)return {kind:'missing'} as const;
@@ -80,7 +82,7 @@ export async function updateSubCategory(req:NextRequest,raw:string){
    let fileId=current[0].file_id;
    if(newFile){const relative='upload/sub_category/'+newFile.split(/[\\/]/).pop();
     // Never overwrite or unlink a legacy/live asset. A new isolated QA image row is used.
-    const [insert]=await c.execute<ResultSetHeader>('INSERT INTO upload_images (uuid,file,created_at,updated_at) VALUES (?,?,NOW(),NOW())',[randomUUID(),relative]);fileId=insert.insertId;
+    const [insert]=await c.execute<ResultSetHeader>('INSERT INTO upload_images (uuid,file,created_at,updated_at) VALUES (?,?,NOW(),NOW())',[imageUuid,relative]);fileId=insert.insertId;
    }
    await c.execute('UPDATE sub_categories SET name=?,slug=?,category=?,status=?,file_id=?,updated_at=NOW() WHERE sub_category_id=?',[value.name,slug(value.name),value.category,value.status,fileId,id]);
    const [rows]=await c.execute<Sub[]>(select,[id]);return {kind:'ok',row:rows[0]} as const;
@@ -93,16 +95,55 @@ export async function updateSubCategory(req:NextRequest,raw:string){
   // Legacy/live asset paths are never deleted during a QA update.
  }
 }
+// Only new uploads carry the same UUID in their metadata and filename.
+// Preserve legacy paths, duplicate metadata and media still linked elsewhere.
+async function stageUnusedImage(c:PoolConnection,fileId:number,staged:Map<string,string>){
+ const raw=qaRoot();
+ if(!raw||raw!==storageRoot()||process.env.NODE_ENV==='production')return;
+ const dbName=process.env.DB_NAME??'';
+ if(!/(^|[_-])(qa|test|sandbox)([_-]|$)/i.test(dbName)||!['localhost','127.0.0.1','::1'].includes(process.env.DB_HOST??''))return;
+ const [images]=await c.execute<RowDataPacket[]>('SELECT uuid,file FROM upload_images WHERE upload_image_id=? FOR UPDATE',[fileId]);
+ const image=images[0];
+ const match=/^upload\/sub_category\/([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})\.(png|jpe?g|gif|webp)$/.exec(image?.file??'');
+ if(!match||image.uuid!==match[1])return;
+ const [aliases]=await c.execute<RowDataPacket[]>('SELECT 1 FROM upload_images WHERE file=? AND upload_image_id<>? LIMIT 1 FOR UPDATE',[image.file,fileId]);
+ if(aliases.length)return;
+ for(const [table,column] of productImageReferences){
+  const [links]=await c.execute<RowDataPacket[]>(`SELECT 1 FROM ${table} WHERE ${column}=? LIMIT 1 FOR UPDATE`,[fileId]);
+  if(links.length)return;
+ }
+ const [products]=await c.execute<RowDataPacket[]>('SELECT 1 FROM products WHERE file_id=? OR FIND_IN_SET(?,file_ids)>0 LIMIT 1 FOR UPDATE',[fileId,fileId]);
+ if(products.length)return;
+ const root=await realpath(raw);
+ if(relative(root,raw)!=='')throw Error('Unsafe subcategory root');
+ const folder=join(root,'sub_category');
+ if(relative(folder,await realpath(folder))!=='')throw Error('Unsafe subcategory directory');
+ const file=join(folder,match[1]+'.'+match[2]);
+ if(!(await lstat(file)).isFile())throw Error('Unsafe subcategory file');
+ const pending=file+'.pending-'+randomUUID();
+ await rename(file,pending);
+ staged.set(pending,file);
+ await c.execute('DELETE FROM upload_images WHERE upload_image_id=?',[fileId]);
+}
+
 export async function deleteSubCategory(req:NextRequest,raw:string){
  const denied=subCategoriesQaGate(req);if(denied)return denied;
  const id=validId(raw);if(id===null)return json({message:'Sub Category not found'},404);
- try{return await qaTransaction(async c=>{
+ const staged=new Map<string,string>();
+ let response:Response;
+ try{response=await qaTransaction(async c=>{
   const [rows]=await c.execute<Sub[]>(select.replace('LIMIT 1','LIMIT 1 FOR UPDATE'),[id]);if(!rows.length)return json({message:'Sub Category not found'},404);
-  // The legacy endpoint deletes associated upload records, but this QA implementation
-  // intentionally does not unlink any legacy production file path.
   await c.execute('DELETE FROM sub_categories WHERE sub_category_id=?',[id]);
+  if(rows[0].file_id)await stageUnusedImage(c,rows[0].file_id,staged);
   return json({message:'Sub Category deleted successfully'});
- });}catch{return fail();}
+ });}catch{
+  for(const [pending,file] of staged)await rename(pending,file);
+  return fail();
+ }
+ for(const pending of staged.keys()){
+  try{await unlink(pending);}catch{return json({message:'Subcategory deleted but staged image cleanup failed.'},500);}
+ }
+ return response;
 }
 async function boolBody(req:NextRequest,key:'status'|'is_delete'){
  if(Number(req.headers.get('content-length')??0)>4_096)return null;

@@ -1,3 +1,4 @@
+import {isolatedUploadsEnabled} from '@/lib/isolatedUploadGate';
 import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket, ResultSetHeader, PoolConnection} from 'mysql2/promise';
@@ -104,6 +105,7 @@ export function itemWriteGate(req:NextRequest, env:NodeJS.ProcessEnv=process.env
 }
 export async function createItem(req:NextRequest):Promise<Response>{
  const denied=itemWriteGate(req);if(denied)return denied;
+ if(isolatedUploadsEnabled())return (await import('@/lib/isolatedCatalogueWrites')).createCatalogueEntry(req,true);
  // Original Express create always inserts an upload_images row. No file operation is
  // attempted until an isolated QA upload service is explicitly implemented.
  return issue('Item image-upload create requires isolated QA storage; operation disabled.',422);

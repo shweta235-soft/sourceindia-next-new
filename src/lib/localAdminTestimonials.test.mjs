@@ -34,8 +34,4 @@ test('write disabled unless explicit opt-in and authenticated',()=>{
  assert.match(src,/LOCAL_ADMIN_TESTIMONIAL_WRITES_ENABLED/);
  assert.match(src,/!==\s*'true'/);
 });
-test('proxy blocks anonymous Admin testimonial routes with 401',()=>{
- const src=readFileSync(new URL('../proxy.ts',import.meta.url),'utf8');
- assert.match(src,/pathname\.startsWith\("\/admin\/api\/local\/testimonials\/"\)/);
- assert.match(src,/status: 401/);
-});
+// Anonymous testimonial list and image requests are exercised in localAdminFaqProxy.test.mjs.

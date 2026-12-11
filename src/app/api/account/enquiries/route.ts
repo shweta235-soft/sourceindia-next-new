@@ -1,3 +1,4 @@
+import { replyToOwnedEnquiry } from "@/lib/localBulk180EnquiriesWrites";
 import {nativeAccountRequest} from "@/lib/localBulk222NativeAccount";
 import { enquiryCode, MAX_ENQUIRY_MESSAGE_LENGTH } from "@/lib/accountEnquiries";
 import { accountRecord as record, displayText as text } from "@/lib/userDashboard";
@@ -91,19 +92,7 @@ async function handleEnquiry(request: Request, sending: boolean) {
       if (sending) {
         if (!approved) return reply({ message: "Messages are available after this enquiry is approved." }, 403);
         if (!companyId) return reply({ message: "Complete your company information before sending a message." }, 409);
-        try {
-          const sent = await upstream("enquiries/send-message", {
-            enquiry_id: id, message, user: { id: userId, company_id: companyId },
-          });
-          const result = record(await sent.json().catch(() => null));
-          if (sent.status === 400 && result.message === "No base message found") {
-            return reply({ message: "This enquiry does not have a message thread to reply to yet." }, 409);
-          }
-          if (!sent.ok || result.success !== true) throw new Error("Send could not be confirmed.");
-          return reply({ sent: true });
-        } catch {
-          return reply({ message: "Sending could not be confirmed. Refresh messages before trying again." }, 502);
-        }
+        return await replyToOwnedEnquiry(request, id, userId, companyId, message);
       }
       const product = record(row.product_details);
       const messagesResponse = await upstream(`enquiries/messages?enq_id=${id}`).catch(() => null);

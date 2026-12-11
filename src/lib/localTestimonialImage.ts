@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { RowDataPacket } from 'mysql2';
 import { localAccountDatabase } from '@/lib/localAccountDatabase';
 import { testimonialImageFormat, MAX_TESTIMONIAL_IMAGE_BYTES } from '@/lib/localAdminTestimonialUpload';
+import { testimonialImageDirectory } from '@/lib/testimonialStorage';
 
 export const PUBLIC_TESTIMONIAL_IMAGE = `SELECT u.file AS file_name FROM testimonials t
  INNER JOIN upload_images u ON u.upload_image_id = t.file_id
@@ -43,8 +44,10 @@ export async function loadTestimonialImage(fileId: number, admin: boolean): Prom
  } catch {return Response.json({message:'Image lookup unavailable.'},{status:503});}
  const name = testimonialImageSafeName(value);
  if(!name) return Response.json({message:'Image not found.'},{status:404});
+ const directory=testimonialImageDirectory();
+ if(!directory)return Response.json({message:'Image unavailable.'},{status:503});
  try {
-  const bytes = await readFile(path.join(process.cwd(),'upload','testimonials',name));
+  const bytes = await readFile(path.join(directory,name));
   if(!bytes.length || bytes.length > MAX_TESTIMONIAL_IMAGE_BYTES) return Response.json({message:'Image unavailable.'},{status:404});
   const mime = name.toLowerCase().endsWith('.jpeg')||name.toLowerCase().endsWith('.jpg') ? 'image/jpeg' : name.toLowerCase().endsWith('.png') ? 'image/png':'image/webp';
   const format = testimonialImageFormat(bytes,mime);

@@ -6,7 +6,7 @@
  * DB/response/authorization parity. The original backend server.js is NEVER
  * imported (it synchronizes/backfills the DB and opens port 5000).
  *
- * During development, GETs are enabled by default. Production access, all
+ * The bridge defaults to disabled. Production access, all
  * mutating methods and known side-effectful GET endpoints require opt-in.
  */
 import { createServer } from 'node:http';
@@ -30,7 +30,7 @@ export function isKnownSideEffectfulGet(pathname: string): boolean {
 
 let bridgeUrl: Promise<string> | undefined;
 
-function internalServerUrl(): Promise<string> {
+function internalServerUrl(isolated?:{port:number;key:string}): Promise<string> {
   if (bridgeUrl) return bridgeUrl;
   bridgeUrl = (async () => {
     const file = resolve(process.cwd(), 'legacy/sourceindia-express/compat-app.cjs');
@@ -38,10 +38,16 @@ function internalServerUrl(): Promise<string> {
     // Express controllers during route collection, static generation or build.
     const requireLegacy = createRequire(file);
     const expressApp = requireLegacy(file);
-    const server = createServer(expressApp);
+    const server = createServer(isolated ? (req,res)=>{
+      if(req.headers['x-sourceindia-inner']!==isolated.key){
+        res.writeHead(403);res.end();return;
+      }
+      delete req.headers['x-sourceindia-inner'];
+      expressApp(req,res);
+    } : expressApp);
     await new Promise<void>((ok, fail) => {
       server.once('error', fail);
-      server.listen(0, '127.0.0.1', () => {
+      server.listen(isolated?.port??0, '127.0.0.1', () => {
         server.removeListener('error', fail);
         ok();
       });
@@ -89,14 +95,21 @@ export async function legacyExpressBridgeRequest(request: Request): Promise<Resp
     return safeJson('Side-effectful GET requires isolated QA and explicit opt-in.', 403);
 
   try {
-    const base = await internalServerUrl();
+    const isolated=process.env.SOURCEINDIA_ISOLATED_INTEGRATIONS==='1'
+      ?await (await import('@/lib/isolatedIntegrationAccess')).isolatedBridgeTarget(request,url):undefined;
+    if(isolated instanceof Response)return isolated;
+    const base = await internalServerUrl(isolated);
     // Fixed loopback origin; only pathname and search are forwarded. No arbitrary
     // upstream host or unvalidated external URL can be selected by a client.
-    const target = `${base}${url.pathname}${url.search}`;
+    const target = `${base}${isolated?.path??url.pathname}${url.search}`;
     const headers = new Headers();
     request.headers.forEach((value, key) => {
       if (!blockedRequestHeaders.has(key.toLowerCase())) headers.append(key, value);
     });
+    if(isolated){
+      for(const key of ['cookie','authorization','x-sourceindia-qa-token','x-sourceindia-confirm-delete'])headers.delete(key);
+      headers.set('x-sourceindia-inner',isolated.key);
+    }
     const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
     const init = {
       method: request.method,

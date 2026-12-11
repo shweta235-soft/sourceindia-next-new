@@ -1,4 +1,6 @@
 import type {ResultSetHeader,RowDataPacket} from 'mysql2';
+import type {Pool} from 'mysql2/promise';
+import type {LocalSessionAccount} from '@/lib/localAccountDatabase';
 import nodemailer from 'nodemailer';
 import {context,recipient} from '@/lib/localBuyerMessagePreviewHandler';
 import {assessMailReadiness,mailSettingsSql,type MailSetting} from '@/lib/localBuyerMessageDeliveryReadiness';
@@ -34,6 +36,40 @@ export async function sendBuyerMessage(request:Request):Promise<Response> {
   if(process.env.LOCAL_BUYER_MESSAGE_SEND_ENABLED!=='true') return error(503,'Buyer message sending not enabled. No message saved.');
   const uuid=deduplicationUuid(sender.id,input.requestId,secret);
   try {
+    const result=await saveOnce(db,sender,input,uuid);
+    if(result instanceof Response)return result;
+    const {id,smtp,port,to,subject,html}=result;
+    try {
+      const transport=nodemailer.createTransport({host:smtp.smtp_server_address,port,
+        secure:port===465,requireTLS:port!==465,
+        auth:{user:smtp.smtp_username,pass:smtp.smtp_password},
+        tls:{rejectUnauthorized:true},connectionTimeout:10000,greetingTimeout:10000,socketTimeout:15000});
+      try {
+        await transport.sendMail({from:{name:smtp.smtp_from_name||'SourceIndia',address:smtp.smtp_from_address},
+          to,subject,html});
+      } finally { transport.close(); }
+      return Response.json({id,saved:true,delivery_status:'sent'},{status:201,headers});
+    }catch {
+      // Email and database cannot be made atomic without an outbox table.
+      return Response.json({id,saved:true,delivery_status:'failed',
+        message:'Message saved but email delivery failed. Do not retry with another request_id.'},{status:202,headers});
+    }
+  }catch {return error(503,'Local buyer messaging temporarily unavailable.');}
+}
+
+async function saveOnce(pool:Pool,account:LocalSessionAccount,input:NonNullable<ReturnType<typeof parseBuyerMessageSend>>,uuid:string){
+  const db=await pool.getConnection();
+  let committed=false;
+  try {
+    await db.beginTransaction();
+    // The message UUID has no unique index. Lock the existing sender first,
+    // before any snapshot read, so other workers see the committed receipt.
+    const [senders]=await db.execute<(RowDataPacket & Pick<LocalSessionAccount,'id'|'email'|'is_seller'|'company_id'>)[]>(
+      'SELECT user_id AS id,email,is_seller,company_id FROM users WHERE user_id=? AND status=1 AND is_delete=0 FOR UPDATE',
+      [account.id]);
+    const sender=senders[0];
+    if(!sender||sender.email!==account.email||sender.is_seller!==account.is_seller)
+      return error(401,'Please sign in again.');
     const [existing]=await db.execute<ExistingRow[]>(buyerMessageExistingSql,[uuid]);
     if(existing.length){
       const row=existing[0];
@@ -46,11 +82,9 @@ export async function sendBuyerMessage(request:Request):Promise<Response> {
     const destination=await recipient(db,input.companyId);
     if(!destination)return error(404,'Seller company not found.');
     if(destination.receiver_id===sender.id || sender.company_id===input.companyId)return error(403,'Cannot message your own company.');
-    const [[settings],[templates],[receivers]] = await Promise.all([
-      db.execute<SettingRow[]>(mailSettingsSql),
-      db.execute<TemplateRow[]>(templateSql),
-      db.execute<ReceiverRow[]>(receiverSql,[destination.receiver_id]),
-    ]);
+    const [settings]=await db.execute<SettingRow[]>(mailSettingsSql);
+    const [templates]=await db.execute<TemplateRow[]>(templateSql);
+    const [receivers]=await db.execute<ReceiverRow[]>(receiverSql,[destination.receiver_id]);
     const template=templates[0];
     const state=assessMailReadiness(settings,template?{email_id:67,subject:template.subject,message_bytes:template.message_bytes}:null);
     const receiver=receivers[0];
@@ -64,30 +98,15 @@ export async function sendBuyerMessage(request:Request):Promise<Response> {
     const senderName=companies[0]?.organization_name??'';
     const receiverName=[receiver.fname,receiver.lname].filter(Boolean).join(' ');
     const html=buyerTemplateRender(Buffer.isBuffer(template.message)?template.message.toString('utf8'):String(template.message),receiverName,senderName,input.title,input.message);
-    // SMTP is configured and template is available before the first write.
-    let id:number;
-    try{
-      const [insert]=await db.execute<ResultSetHeader>(buyerMessageInsertSql,[uuid,sender.id,destination.receiver_id,input.title,input.message]);
-      id=insert.insertId;
-    }catch(e){
-      // Concurrent duplicate request. Unique(uuid) enforces single record.
-      if((e as {code?:string}).code==='ER_DUP_ENTRY')return Response.json({saved:true,already_exists:true,delivery_status:'not_retried'}, {status:200,headers});
-      throw e;
+    const [insert]=await db.execute<ResultSetHeader>(buyerMessageInsertSql,[uuid,sender.id,destination.receiver_id,input.title,input.message]);
+    await db.commit();
+    committed=true;
+    // Only the inserting request receives delivery details, after commit.
+    return {id:insert.insertId,smtp,port,to:receiver.email,subject:template.subject||'New message',html};
+  }finally{
+    if(!committed){
+      try{await db.rollback()}catch(e){db.destroy();throw e}
     }
-    try {
-      const transport=nodemailer.createTransport({host:smtp.smtp_server_address,port,
-        secure:port===465,requireTLS:port!==465,
-        auth:{user:smtp.smtp_username,pass:smtp.smtp_password},
-        tls:{rejectUnauthorized:true},connectionTimeout:10000,greetingTimeout:10000,socketTimeout:15000});
-      try {
-        await transport.sendMail({from:{name:smtp.smtp_from_name||'SourceIndia',address:smtp.smtp_from_address},
-          to:receiver.email,subject:template.subject||'New message',html});
-      } finally { transport.close(); }
-      return Response.json({id,saved:true,delivery_status:'sent'},{status:201,headers});
-    }catch {
-      // Email and database cannot be made atomic without an outbox table.
-      return Response.json({id,saved:true,delivery_status:'failed',
-        message:'Message saved but email delivery failed. Do not retry with another request_id.'},{status:202,headers});
-    }
-  }catch {return error(503,'Local buyer messaging temporarily unavailable.');}
+    db.release();
+  }
 }

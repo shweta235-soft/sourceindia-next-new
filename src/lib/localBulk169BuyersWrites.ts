@@ -98,7 +98,7 @@ function normalize(fields:Record<string,unknown>,create:boolean):Record<string,s
   }
  }
  if(create){
-  for(const key of ['fname','lname','email','password','user_company'])if(typeof out[key]!=='string'||!out[key])return null;
+  for(const key of ['fname','lname','email','password','user_company','city','address'])if(typeof out[key]!=='string'||!out[key])return null;
   if(typeof out.password!=='string'||out.password.length<8||out.password.length>72)return null;
  }
  if('email' in out&&!emailPattern.test(String(out.email)))return null;
@@ -167,8 +167,17 @@ export async function bulk169CreateBuyer(req:NextRequest):Promise<Response>{
   const [co]=await conn.execute<ResultSetHeader>(`INSERT INTO company_info (uuid,organization_name,organization_slug,company_website,organizations_product_description,company_logo,user_category,is_delete,created_at,updated_at) VALUES (?,?,?,?,?,?,?,0,NOW(),NOW())`,
    [randomUUID(),data.user_company,organization,data.website??null,data.products??null,storedIds[1],data.user_category??null]);
   const hashed=await bcrypt.hash(String(data.password),10);
+  // Match the buyer registration defaults even under strict SQL mode. These
+  // flags stay server-owned and cannot be supplied through the form.
+  const registration={
+   mode:0,payment_status:0,is_email_verify:0,featured_company:0,is_intrest:0,request_admin:0,
+  };
   const detail:{cols:string[],vals:(string|number|null)[]}={cols:['company_id','file_id','company_file_id','password','real_password','remember_token','is_seller','is_delete','status','is_approve','elcina_member','is_complete'],vals:[co.insertId,storedIds[0],storedIds[1],hashed,'','',0,0,1,1,Number(data.elcina_member??2),1]};
-  for(const key of userFields){if(key in data){detail.cols.push(key);detail.vals.push(data[key]);}}
+  detail.cols.push(...Object.keys(registration));
+  detail.vals.push(...Object.values(registration));
+  // Both optional form fields are NOT NULL in users.
+  const fields:Record<string,string|number>={website:'',products:'',...data};
+  for(const key of userFields){if(key in fields){detail.cols.push(key);detail.vals.push(fields[key]);}}
   // NOW() is static, never supplied by the caller.
   const cols=detail.cols.map(x=>'`'+x+'`').join(',');
   const vals=detail.vals.map(()=>'?').join(',');

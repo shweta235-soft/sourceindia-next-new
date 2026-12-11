@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -40,14 +41,18 @@ test('Absent legacy company column source does not attempt destructive replaceme
   const text = code('src/lib/localBulk184Users.ts');
   const guard = text.indexOf("const sourceColumns=await sqlRows(c,`SELECT COLUMN_NAME FROM information_schema.COLUMNS");
   const error = text.indexOf("LEGACY_COMPANY_CATEGORY_COLUMNS_ABSENT");
-  const deleteSql = text.indexOf("'DELETE FROM seller_categories WHERE user_id=?'");
+  const deleteSql = text.indexOf("'DELETE FROM seller_categories WHERE user_id=? AND seller_category_id=?'");
   assert.ok(guard >= 0 && error > guard && deleteSql > error);
   assert.match(text, /if\(!names\.has\('category_sell'\)\|\|!names\.has\('sub_category'\)\)/);
 });
 test('Read-only health script uses GET requests and skips dangerous routes', () => {
   const text = code('scripts/full-health-check.mjs');
-  assert.ok(text.includes("method: 'GET'"));
-  assert.ok(text.includes('insert-from-company'));
-  assert.ok(text.includes('skipped_unsafe_get'));
+  assert.match(text,/fetch\(url,\s*\{\s*method:\s*['"]GET['"]/);
+  const plan=execFileSync(process.execPath,[resolve(root,'scripts/full-health-check.mjs'),'--plan=true'],{
+    encoding:'utf8',windowsHide:true,env:{...process.env,SI_ADMIN_SESSION:'qa-plan',SI_USER_BEARER:'qa-plan'}
+  });
+  assert.match(plan,/^PLAN\s+\//m);
+  assert.doesNotMatch(plan,/^PLAN\s+\/v2\/api\/(?:users|signup)\/insert-from-company\b/m);
+  assert.ok(Number(plan.match(/skipped_unsafe=(\d+)/)?.[1])>=2);
   assert.ok(text.includes('SI_ADMIN_SESSION'));
 });

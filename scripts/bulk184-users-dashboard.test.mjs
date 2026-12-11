@@ -60,7 +60,9 @@ test('failed reset OTP attempt is persisted with bounded retries',()=>{
 });
 test('bulk seller category sync validates relations before transactional delete/insert',()=>{
  for(const value of ['category_sell','sub_category','ci.company_id','sub_category_id','seller_categories','FOR UPDATE','beginTransaction','commit','rollback','randomUUID','Invalid linked category/subcategory identifiers'])assert.ok(users.includes(value),value);
- assert.ok(users.indexOf('Invalid linked category/subcategory identifiers')<users.indexOf("'DELETE FROM seller_categories WHERE user_id=?'"));
+ assert.ok(users.indexOf('Invalid linked category/subcategory identifiers')<users.indexOf("'DELETE FROM seller_categories WHERE user_id=? AND seller_category_id=?'"));
+ assert.doesNotMatch(users,/'DELETE FROM seller_categories WHERE user_id=\?'/);
+ assert.ok(users.indexOf('IMPORT_PREVIEW_REQUIRED') < users.indexOf('DELETE FROM seller_categories'));
  assert.match(users,/seller_categories\(uuid,user_id,category_id,subcategory_id,created_at,updated_at\)/);
 });
 test('product-category GET builds unique category and subcategory IDs and resolves names',()=>{

@@ -5,9 +5,10 @@ import type {NextRequest} from 'next/server';
 import type {RowDataPacket,ResultSetHeader,PoolConnection} from 'mysql2/promise';
 import {randomUUID} from 'node:crypto';
 import {mkdir,readFile,writeFile,rename,unlink,stat} from 'node:fs/promises';
-import {resolve,join,basename,sep,isAbsolute} from 'node:path';
+import {join,basename} from 'node:path';
 import {localAccountDatabase} from '@/lib/localAccountDatabase';
 import {adminSessionCookie,readAdminSession} from '@/lib/adminSession';
+import {testimonialQaUploadRoot} from '@/lib/testimonialStorage';
 
 const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const invalid=(message='Invalid request.')=>json({message},400);
@@ -23,11 +24,7 @@ function gate(req:NextRequest):Response|null{
  return null;
 }
 function root():string|null{
- const raw=process.env.BULK177_QA_UPLOAD_ROOT?.trim();if(!raw||!isAbsolute(raw))return null;
- const path=resolve(raw), cwd=resolve(process.cwd());
- if(!path.split(/[\\/]/).filter(Boolean).some(x=>/^(qa|test|sandbox)(?:[-_].*)?$/i.test(x)))return null;
- if(path===cwd||path.startsWith(cwd+sep)||path===resolve('/')||path.length<12)return null;
- return path;
+ return testimonialQaUploadRoot();
 }
 const fsPath=(r:string,n:string)=>join(r,'testimonials',n);
 function safeOriginal(p:unknown):string|null{

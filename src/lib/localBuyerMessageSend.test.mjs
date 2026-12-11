@@ -8,4 +8,7 @@ test('unexpected identity field rejected',()=>assert.equal(parseBuyerMessageSend
 test('deterministic uuid is scoped to sender',()=>{const a=deduplicationUuid(1,data.request_id,'secret');assert.equal(a,deduplicationUuid(1,data.request_id,'secret'));assert.notEqual(a,deduplicationUuid(2,data.request_id,'secret'));assert.match(a,/^[a-f0-9-]{36}$/);});
 test('HTML in inputs escaped',()=>assert.equal(escapeHtml('<x & "abc">'),'&lt;x &amp; &quot;abc&quot;&gt;'));
 test('template replaces placeholders with escaped values',()=>assert.equal(buyerTemplateRender('{{ USER_NAME }} {{ TITLE }}','Joe','Seller','<h1>','hi'),'Joe &lt;h1&gt;'));
-test('SQL includes unique uuid and sender identity',()=>{assert.match(buyerMessageExistingSql,/WHERE b\.uuid = \?/);assert.match(buyerMessageInsertSql,/uuid,user_id,reciever_id/);});
+test('SQL looks up the earliest receipt and inserts the sender identity',()=>{
+  assert.match(buyerMessageExistingSql,/WHERE b\.uuid = \? ORDER BY b\.buyerenquiry_id ASC LIMIT 1/);
+  assert.match(buyerMessageInsertSql,/uuid,user_id,reciever_id/);
+});

@@ -80,3 +80,27 @@ This consolidation adds the last 43 explicit method-route definitions (36 positi
 The actual registry is independently cross-checked against AST discovery (not just the static coverage index). Every current method/route is registered; generic non-existent candidate keys are filtered by inventory. Module results retain all attempts and never overwrite an earlier FAIL with PASS. Restricted cases cannot be promoted to PASS. A module exception is reported, rather than silently swallowed. The route center submits the real login forms for each dummy role and checks redirects, session state and local failed requests. The API center reports module request totals, elapsed time and errors, with provisional progress. Startup attestation now reports the failing phase and local diagnostic information; request timeouts name the method and path. The original application is not modified.
 
 Run both centers separately using the commands above. A result marked PASS applies to the executed assertions only. `allReportedChecksPassed` describes reported entry checks, not complete business-flow coverage; `complete` and `workflowVariantsVerified` remain false until full variant audit and live verification. The 30 restrictions include external dependencies and intentionally disabled source operations. The positive flow cannot be claimed for them. The original database is read for schema metadata only, and no customer records are copied. No live MariaDB or Next.js/browser run was performed in the authoring environment.
+
+
+## Isolated integration checks (10 December 2026)
+
+Run these commands sequentially from the project root on Windows with PowerShell 7, installed project and archived Express dependencies, and a local MariaDB metadata source. Adjust the MariaDB binary directory for your installation.
+
+```powershell
+node scripts/fresh-qa/check-restricted.mjs D:/XAMPP/mysql/bin integrations
+node scripts/fresh-qa/check-restricted.mjs D:/XAMPP/mysql/bin defaults
+```
+
+The runner reads table definitions from the configured local database. It creates a private MariaDB instance, scoped credentials and a temporary Next workspace. Keep integration flags out of shared environment files. The runner sets them only for its private child process. It verifies the outbound network guard before starting Next.
+
+- Seven catch-all methods use a restricted alias to reach the real archived ticket category controller through Next. Native routes otherwise take precedence. Only the disposable copy of the archive receives the private database port. Other controllers need separate coverage.
+- Both company import URLs read a runner-owned dummy export after explicit opt-in and administrator authentication. The current schema lacks the historical source columns. The ordinary import still refuses to replace mappings when these columns are missing.
+- The postal adapter calls a loopback HTTPS fixture with a temporary certificate trusted by the child. Live provider availability and postal data remain unverified.
+
+Inspect both timestamped JSON files under `qa-reports`. Check for errors, complete row counts, and both cleanup flags. The integration report also records schema digests, request outcomes and the SMTP capture count. Keep standard BLOCKED results separate from isolated positive evidence.
+
+### Company imports and product enquiries
+
+The private import runner supplies a server-owned export, a real QA admin session and the isolated request token. With `x-sourceindia-qa-import: company-export`, send `x-sourceindia-qa-preview: 1` to inspect additions, removals and retained rows. Preview writes nothing. A changed plan requires its current digest in `x-sourceindia-qa-apply` on a separate request without the preview header. Review a new preview after a conflict. An unchanged mapping can be replayed without writing rows. Neither a product list nor the destination table is an authoritative historical export.
+
+Both product enquiry paths save the selected product's catalogue IDs and names at submission. An absent subcategory is allowed. A valid subcategory can supply a missing parent. An unavailable category or conflicting parent returns 422 before buyer changes, message creation or email. The QA checks inspect persisted values, including requests with misleading category fields. Existing enquiries are left intact.

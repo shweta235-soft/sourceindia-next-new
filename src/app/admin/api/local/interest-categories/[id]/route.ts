@@ -1,3 +1,4 @@
+import {isolatedDeletesEnabled} from '@/lib/isolatedUploadGate';
 import type {RowDataPacket} from 'mysql2';
 import type {NextRequest} from 'next/server';
 import {localAccountDatabase} from '@/lib/localAccountDatabase';
@@ -32,6 +33,7 @@ export async function PUT(req:NextRequest,{params}:{params:Promise<{id:string}>}
 export async function DELETE(req:NextRequest,{params}:{params:Promise<{id:string}>}){
  const denied=bulk102WriteGuard(req);if(denied)return denied;
  const value=bulk101Id((await params).id);if(value===null)return adminFaqResponse({message:'Invalid ID.'},400);
+ if(isolatedDeletesEnabled())return (await import('@/lib/isolatedPermanentDelete')).permanentDelete(req,'interest-categories',value);
  // No soft-delete field in the original table. Never hard-delete referenced records or SEO image assets by accident.
  return adminFaqResponse({message:'Hard deletion intentionally disabled; source table has no soft-delete field.',id:value},409);
 }

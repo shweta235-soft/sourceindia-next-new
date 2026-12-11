@@ -13,7 +13,7 @@ import {ownBearer,qaGate,reply,string,email,id,plain,sqlRows,sqlWrite,type Data}
 import {deliverQaMail,qaSmtpReady,emailTemplate,adminEmail} from '@/lib/localBulk181EnquiriesMail';
 const SELECT_USER=`SELECT user_id AS id,company_id,fname,lname,email,mobile,alternate_number,country_code,
  country,state,city,address,zipcode,website,products,is_seller,is_trading,elcina_member,
- user_company,file_id,company_file_id,is_approve,is_company,is_profile,status,
+ user_company,file_id,company_file_id,is_approve,is_company,is_profile,is_complete,member_role,status,
  walkin_buyer,is_delete,created_at,updated_at FROM users WHERE user_id=? AND is_delete=0 LIMIT 1`;
 const SELECT_COMPANY=`SELECT company_id AS id,organization_name,organization_slug,company_email,
  company_website,company_location,company_logo,company_sample_ppt_file,company_video,

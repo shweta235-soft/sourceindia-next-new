@@ -1,3 +1,4 @@
+import {isolatedDeletesEnabled} from '@/lib/isolatedUploadGate';
 import type {NextRequest} from 'next/server';
 import type {RowDataPacket,ResultSetHeader} from 'mysql2';
 import {localAccountDatabase} from '@/lib/localAccountDatabase';
@@ -45,7 +46,11 @@ export async function PUT(req:NextRequest,context:C){
  }catch{return adminFaqResponse({message:'FAQ category edit unavailable.'},503);}
 }
 /** Category schema has no is_delete flag. Never hard-delete referenced categories. */
-export async function DELETE(req:NextRequest){
+export async function DELETE(req:NextRequest,ctx:C){
  if(!authorizedAdminFaq(req))return adminFaqResponse({message:'Admin session required.'},401);
+ if(isolatedDeletesEnabled()){
+  const denied=authorizeFaqWrite(req);if(denied)return denied;
+  return (await import('@/lib/isolatedPermanentDelete')).permanentDelete(req,'faq-categories',(await ctx.params).id);
+ }
  return adminFaqResponse({message:'Category soft delete unavailable: faqcategories has no is_delete column.'},409);
 }

@@ -2,6 +2,7 @@ import type {NextRequest} from 'next/server';
 import type {ResultSetHeader} from 'mysql2';
 import {randomUUID} from 'node:crypto';
 import {mkdir,writeFile,unlink} from 'node:fs/promises';
+import {testimonialImageDirectory} from '@/lib/testimonialStorage';
 import path from 'node:path';
 import {localAccountDatabase} from '@/lib/localAccountDatabase';
 import {adminFaqResponse,authorizedAdminFaq,adminFaqSameOrigin} from '@/lib/localAdminFaqAuth';
@@ -31,7 +32,8 @@ export async function POST(request:NextRequest){
  const db=localAccountDatabase();if(!db)return adminFaqResponse({message:'Local database unavailable.'},503);
  const filename=testimonialImageFilename(format.extension);
  const relative=testimonialUploadPath(filename);
- const directory=path.join(process.cwd(),'upload','testimonials');
+ const directory=testimonialImageDirectory();
+ if(!directory)return adminFaqResponse({message:'Image storage unavailable.'},503);
  const absolute=path.join(directory,filename);
  let saved=false;
  try{

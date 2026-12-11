@@ -21,7 +21,7 @@ export async function context(request:Request) {
     return {db,account};
   } catch {return {error:fail(503,'Local user data temporarily unavailable.')};}
 }
-export async function recipient(db:NonNullable<ReturnType<typeof localAccountDatabase>>,companyId:number) {
+export async function recipient(db:Pick<NonNullable<ReturnType<typeof localAccountDatabase>>,'execute'>,companyId:number) {
   const [rows] = await db.execute<RecipientRow[]>(buyerRecipientSql,[companyId]);
   return rows[0] ?? null;
 }

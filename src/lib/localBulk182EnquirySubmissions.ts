@@ -2,6 +2,7 @@
  * No schema migrations or external emails. Single DB transaction per request; delivery to a loopback QA sink only.
  */
 import 'server-only';
+import {enquiryProduct} from '@/lib/enquiryProduct';
 import {productionWritesEnabled} from '@/lib/sourceindiaProductionWrites';
 import type {NextRequest} from 'next/server';
 import type {PoolConnection,RowDataPacket,ResultSetHeader} from 'mysql2/promise';
@@ -72,15 +73,16 @@ async function openEnquiry(c:PoolConnection,req:NextRequest,body:Obj):Promise<{v
 async function productEnquiry(c:PoolConnection,body:Obj):Promise<{value:unknown;status:number;mail:Letter[]}>{
  const userId=id(body.userId),productId=id(body.product_id),companyId=id(body.enq_company_id),quantity=id(body.quantity),description=stringValue(body.description,20000);
  if(!userId||!productId||!companyId||!quantity||!description)return {value:{message:'Valid userId, quantity, description, product_id and enq_company_id required'},status:400,mail:[]};
- const [product]=await get(c,'SELECT product_id,title,user_id,company_id FROM products WHERE product_id=? LIMIT 1',[productId]);if(!product)return {value:{message:'Product not found'},status:404,mail:[]};
- if(Number(product.company_id)!==companyId)return {value:{message:'Product does not belong to selected company'},status:422,mail:[]};
+ const selected=await enquiryProduct(c,productId,companyId);
+ if('status' in selected)return {value:{message:selected.message},status:selected.status,mail:[]};
+ const {product}=selected;
  const [sender]=await get(c,'SELECT u.user_id AS id,u.company_id,u.fname,u.lname,u.email,u.mobile,u.walkin_buyer,c.organization_name FROM users u LEFT JOIN company_info c ON c.company_id=u.company_id WHERE u.user_id=? AND u.is_delete=0 LIMIT 1',[userId]);
  if(!sender)return {value:{message:'User not found'},status:404,mail:[]};
  if(!id(sender.company_id))return {value:{message:'Buyer company not found'},status:404,mail:[]};
  const [receiver]=await get(c,'SELECT u.user_id AS id,u.company_id,u.fname,u.lname,u.email,u.mobile,c.organization_name FROM users u LEFT JOIN company_info c ON c.company_id=u.company_id WHERE u.company_id=? AND u.is_seller=1 AND u.status=1 LIMIT 1',[companyId]);
  if(!receiver)return {value:{message:'Seller not found'},status:404,mail:[]};
  const enquiryNumber=makeRandomEnquiryNumber(),approval=Number(sender.walkin_buyer)===1?0:1;
- const enquiry=await put(c,'INSERT INTO enquiries (uuid,enquiry_number,company_id,buyer_company_id,user_id,type,quantity,is_approve,description,status,is_delete,created_at,updated_at) VALUES (?,?,?,?,?,1,?,?,?,0,0,NOW(),NOW())',[randomUUID(),enquiryNumber,Number(product.user_id),Number(sender.company_id),userId,quantity,approval,description]);
+ const enquiry=await put(c,'INSERT INTO enquiries (uuid,enquiry_number,company_id,buyer_company_id,user_id,type,quantity,is_approve,description,category,sub_category,category_name,sub_category_name,status,is_delete,created_at,updated_at) VALUES (?,?,?,?,?,1,?,?,?,?,?,?,?,0,0,NOW(),NOW())',[randomUUID(),enquiryNumber,Number(product.user_id),Number(sender.company_id),userId,quantity,approval,description,product.category,product.sub_category,product.category_name,product.sub_category_name]);
  await put(c,'INSERT INTO enquiry_users (uuid,enquiry_id,company_id,product_id,product_name,enquiry_status,shortlist,is_delete,created_at,updated_at) VALUES (?,?,?,?,?,0,0,0,NOW(),NOW())',[randomUUID(),enquiry.insertId,companyId,productId,String(product.title)]);
  const entry=await put(c,'INSERT INTO enquiry_messages (uuid,seller_company_id,enquiry_id,buyer_company_id,is_delete,created_at,updated_at) VALUES (?,?,?,?,0,NOW(),NOW())',[randomUUID(),companyId,enquiry.insertId,Number(sender.company_id)]);
  await put(c,'INSERT INTO user_messages (uuid,user_id,message,message_id,company_id,user_company_id,seller_id,read_message,is_delete,created_at,updated_at) VALUES (?,?,?,?,?,0,0,0,0,NOW(),NOW())',[randomUUID(),userId,description,entry.insertId,Number(sender.company_id)]);

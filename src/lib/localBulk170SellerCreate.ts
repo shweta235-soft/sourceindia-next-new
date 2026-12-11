@@ -83,6 +83,17 @@ export async function bulk170CreateSeller(req:NextRequest):Promise<Response>{
   const [admins]=await conn.query<RowDataPacket[]>(`SELECT admin_id FROM admins WHERE admin_id=? AND status=1 LIMIT 1`,[adminId]);if(!admins.length){await conn.rollback();active=false;return err(403,'Admin account inactive.');}
   const [dupe]=await conn.query<RowDataPacket[]>(`SELECT user_id FROM users WHERE email=? LIMIT 1`,[validated.email]);if(dupe.length){await conn.rollback();active=false;return err(409,'Email already exists.');}
   const orgSlug=await uniqueSlug(conn,String(validated.user_company));if(!orgSlug){await conn.rollback();active=false;return err(409,'Organization slug unavailable.');}
+  // Required users columns have no database defaults. An admin-created
+  // account has no verified email or confirmed payment at creation.
+  validated.city ??= '';
+  validated.address ??= '';
+  validated.website ??= '';
+  validated.products ??= '';
+  validated.mode ??= 0;
+  validated.payment_status ??= 1;
+  validated.featured_company ??= 0;
+  validated.is_intrest ??= 0;
+  validated.request_admin ??= 0;
   const stored:Record<string,number>={};
   for(const [field,payload] of Object.entries(filesContent)){
    const dir=join(storage!,'sellers');await fs.mkdir(dir,{recursive:true});const filePath=join(dir,randomUUID()+payload.ext);
@@ -96,7 +107,9 @@ export async function bulk170CreateSeller(req:NextRequest):Promise<Response>{
   const [company]=await conn.execute<ResultSetHeader>(`INSERT INTO company_info (${compColumns.map(x=>'`'+x+'`').join(',')},created_at,updated_at) VALUES (${compColumns.map(()=>'?').join(',')},NOW(),NOW())`,compValues);
   const hashed=await bcrypt.hash(password,10);
   const userColumns=['company_id','password','real_password','remember_token','is_seller','is_delete','status','is_approve','approve_date','elcina_member','is_complete','file_id','company_file_id'];
-  const userValues:(string|number|null)[]=[company.insertId,hashed,'','',1,0,validated.status??1,validated.is_approve??1,Number(validated.is_approve??1)===1?new Date().toISOString().slice(0,19).replace('T',' '):null,validated.elcina_member??2,validated.is_complete??1,stored.file??null,stored.company_logo??null];
+  const userValues:(string|number|null)[]=[company.insertId,hashed,'','',1,0,validated.status??1,validated.is_approve??1,Number(validated.is_approve??1)===1?new Date().toISOString().slice(0,19).replace('T',' '):null,validated.elcina_member??2,validated.is_complete??1,stored.file??0,stored.company_logo??null];
+  userColumns.push('is_email_verify');
+  userValues.push(0);
   for(const key of userStrings){if(key in validated){userColumns.push(key);userValues.push(validated[key]);}}
   for(const key of ['is_trading','featured_company','is_profile','is_company','is_intrest','request_admin','step','mode','payment_status'])if(key in validated){userColumns.push(key);userValues.push(validated[key]);}
   const [user]=await conn.execute<ResultSetHeader>(`INSERT INTO users (${userColumns.map(x=>'`'+x+'`').join(',')},created_at,updated_at) VALUES (${userColumns.map(()=>'?').join(',')},NOW(),NOW())`,userValues);

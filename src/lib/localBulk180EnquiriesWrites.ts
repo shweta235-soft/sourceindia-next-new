@@ -13,15 +13,61 @@ import {adminSessionCookie,readAdminSession} from '@/lib/adminSession';
 type Action='prove-enquiry'|'send-message'|'delete-selected';
 const json=(value:unknown,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const id=(value:unknown):number|null=>(typeof value==='number'||typeof value==='string')&&/^[1-9][0-9]{0,14}$/.test(String(value))&&Number.isSafeInteger(Number(value))?Number(value):null;
-function gate(req:NextRequest):Response|null{
+function writeScope():Response|null{
  const p=process.env,name=(p.DB_NAME??'').trim(),host=(p.DB_HOST??'').trim().toLowerCase();
  if(!productionWritesEnabled()&&(p.NODE_ENV==='production'||p.BULK180_WRITES_ENABLED!=='1'||p.BULK180_QA_DB_ACK!==name||!/(?:^|[_-])(qa|test|sandbox)(?:[_-]|$)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host)))return json({message:'Enquiries writes disabled outside isolated QA database'},403);
+ return null;
+}
+function gate(req:NextRequest):Response|null{
+ const denied=writeScope();if(denied)return denied;
  if(!readAdminSession(req.cookies.get(adminSessionCookie)?.value))return json({message:'Valid admin session required'},401);
  const origin=req.headers.get('origin');if(origin!==new URL(req.url).origin)return json({message:'Same-origin request required'},403);
  return null;
 }
 const object=(v:unknown):v is Record<string,unknown>=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 async function abort(c:PoolConnection,result:unknown,status:number){await c.rollback();return json(result,status);}
+
+// Called only after the account route verifies the bearer profile. Bind the
+// sender to that profile again under lock, never to fields from the POST body.
+export async function replyToOwnedEnquiry(request:Request, enquiryId:number, userId:number, companyId:number, message:string) {
+ const denied=writeScope();
+ if(denied)return denied;
+ if(request.headers.get('origin')!==new URL(request.url).origin || request.headers.get('sec-fetch-site')==='cross-site')
+  return json({message:'Same-origin request required'},403);
+ const pool=localAccountDatabase();
+ if(!pool)return json({message:'Message storage unavailable.'},503);
+ const c=await pool.getConnection();
+ try {
+  await c.beginTransaction();
+  const [owners]=await c.execute<RowDataPacket[]>(`
+   SELECT e.is_approve FROM enquiries e JOIN users u ON u.user_id=e.user_id
+   WHERE e.enquiry_id=? AND u.user_id=? AND u.company_id=? AND e.buyer_company_id=u.company_id
+    AND u.status=1 AND u.is_delete=0 AND e.is_delete=0 FOR UPDATE`,[enquiryId,userId,companyId]);
+  if(!owners.length)return abort(c,{message:'Enquiry not found.'},404);
+  if(Number(owners[0].is_approve)!==1)return abort(c,{message:'Enquiry approval required.'},403);
+  const [threads]=await c.execute<RowDataPacket[]>(`
+   SELECT enquiry_message_id,seller_company_id FROM enquiry_messages
+   WHERE enquiry_id=? AND buyer_company_id=? AND is_delete=0 LIMIT 2 FOR UPDATE`,[enquiryId,companyId]);
+  if(threads.length!==1)return abort(c,{message:'A single active message thread is required.'},409);
+  const thread=threads[0];
+  const [recipient]=await c.execute<RowDataPacket[]>(`
+   SELECT company_id FROM enquiry_users WHERE enquiry_id=? AND company_id=? AND is_delete=0 LIMIT 1 FOR UPDATE`,
+   [enquiryId,thread.seller_company_id]);
+  if(!recipient.length)return abort(c,{message:'Enquiry recipient unavailable.'},409);
+  const [base]=await c.execute<RowDataPacket[]>('SELECT user_message_id FROM user_messages WHERE message_id=? AND is_delete=0 LIMIT 1 FOR UPDATE',[thread.enquiry_message_id]);
+  if(!base.length)return abort(c,{message:'This enquiry does not have a message thread to reply to yet.'},409);
+  await c.execute(`INSERT INTO user_messages
+   (uuid,message_id,user_id,company_id,user_company_id,seller_id,message,read_message,is_delete,created_at,updated_at)
+   VALUES (?,?,?,?,0,0,?,0,0,NOW(),NOW())`,[randomUUID(),thread.enquiry_message_id,userId,companyId,message]);
+  await c.commit();
+  return json({sent:true});
+ } catch {
+  await c.rollback();
+  return json({message:'Sending could not be confirmed. Refresh messages before trying again.'},502);
+ } finally {
+  c.release();
+ }
+}
 async function prove(c:PoolConnection,body:Record<string,unknown>):Promise<Response>{
  const type=id(body.type),enqId=id(body.enq_id),childId=id(body.id);
  if(type===null||(enqId===null&&childId===null))return abort(c,{success:0,message:'Missing required fields'},400);

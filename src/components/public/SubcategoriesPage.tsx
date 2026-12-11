@@ -6,17 +6,32 @@ import {assetUrl} from "@/lib/asset";
 type Item={id:number|string;name:string;product_count?:number|string};
 type Sub={id:number|string;name:string;slug:string;file_name?:string|null;product_count?:number|string;item_categories?:Item[]};
 type Category={id:number|string;name:string;slug:string;subcategories?:Sub[]};
+type CategoryPage={category?:Category;pagination?:{hasMore?:boolean}};
+
+async function fetchCategoryPages(slug:string,signal:AbortSignal):Promise<CategoryPage>{
+ const subcategories:Sub[]=[];
+ let first:CategoryPage|undefined;
+ for(let page=1;page<=100;page++){
+  const result=await apiFetch<CategoryPage>(`/categories/sub-category-item?slug=${encodeURIComponent(slug)}&page=${page}&limit=100`,{signal});
+  if(!result.category)return result;
+  first??=result;
+  subcategories.push(...(result.category.subcategories||[]));
+  if(!result.pagination?.hasMore)return {...first,category:{...first.category!,subcategories}};
+ }
+ throw new Error("Category has more than 10,000 subcategories.");
+}
+
 export default function SubcategoriesPage({slug}:{slug:string}){
  const [category,setCategory]=useState<Category|null>(null);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState(false);
  useEffect(()=>{
-  let active=true;setLoading(true);setError(false);
-  apiFetch<{category?:Category}>(`/categories/sub-category-item?slug=${encodeURIComponent(slug)}&page=1&limit=200`)
+  let active=true;const controller=new AbortController();setLoading(true);setError(false);
+  fetchCategoryPages(slug,controller.signal)
    .then(data=>{if(active)setCategory(data.category||null)})
    .catch(()=>{if(active)setError(true)})
    .finally(()=>{if(active)setLoading(false)});
-  return()=>{active=false};
+  return()=>{active=false;controller.abort()};
  },[slug]);
  return <section className="categorySection py-md-4 pt-2 my-4"><div className="container-xxl">
  <nav aria-label="breadcrumb" className="mb-3"><ol className="breadcrumb mb-0"><li className="breadcrumb-item"><Link href="/">Home</Link></li><li className="breadcrumb-item"><Link href="/categories">Categories</Link></li><li className="breadcrumb-item active" aria-current="page">{category?.name||slug}</li></ol></nav>

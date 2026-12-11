@@ -1,3 +1,4 @@
+import {isolatedDeletesEnabled} from '@/lib/isolatedUploadGate';
 /** Bulk104: explicit-schema Admin-only local management APIs.
  * These are deliberately NOT a claim of one-to-one Express response parity.
  * All database mutations require LOCAL_ADMIN_BULK104_WRITES_ENABLED=true.
@@ -155,6 +156,8 @@ export async function bulk104Handle(req:NextRequest, kind:Bulk104Kind, action:Bu
   const id = ['detail','update','status','delete'].includes(action)?bulk101Id(rawId||''):null;
   if(['detail','update','status','delete'].includes(action)&&id===null)return send({message:'Invalid ID.'},400);
   if(writing && (action==='create'||action==='update')&&!d.edit)return send({message:'This operation is not supported.'},405);
+  if(kind==='interest-subcategories'&&(action==='delete'||action==='deleteSelected')&&isolatedDeletesEnabled())
+    return (await import('@/lib/isolatedPermanentDelete')).permanentDelete(req,kind,id);
   if(writing && ((action==='delete'||action==='deleteSelected')&&!d.softDelete))return send({message:'Hard deletion is deliberately disabled for this resource.'},409);
   if(writing && action==='status'&&!d.status)return send({message:'Status update is not supported.'},405);
   const db=localAccountDatabase();if(!db)return send({message:'Local database unavailable.'},503);

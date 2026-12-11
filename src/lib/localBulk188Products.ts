@@ -1,3 +1,4 @@
+import {productImageReferences} from '@/lib/productImageReferences';
 /** BULK188: Native Express products conversion (eleven method/path operations).
  * Database and original React source remain untouched at installation.
  * Mutations require explicit isolated QA environment and verified admin session.
@@ -347,12 +348,7 @@ export async function hardDelete(req:NextRequest,raw:string){
    const sql=`SELECT product_id FROM products WHERE product_id<>? AND (file_id IN (${all.map(()=>'?').join(',')}) OR ${all.map(()=>"FIND_IN_SET(?,file_ids)>0").join(' OR ')}) LIMIT 1`;
    const shared=await rows(conn,sql,[id,...all,...all]);
    if(shared.length){await conn.rollback();return json({message:'Product images shared by another product'},409);}
-   const relatedChecks:[string,string][]=[
-    ['categories','file_id'],['sub_categories','file_id'],['item_category','file_id'],
-    ['item_subcategory','file_id'],['items','file_id'],['company_info','company_logo'],
-    ['company_info','sample_file_id'],['company_info','company_sample_ppt_file'],['company_info','company_video']
-   ];
-   for(const [table,column] of relatedChecks){
+   for(const [table,column] of productImageReferences){
     const other=await rows(conn,`SELECT 1 AS used FROM ${table} WHERE ${column} IN (${all.map(()=>'?').join(',')}) LIMIT 1`,all);
     if(other.length){await conn.rollback();return json({message:'Image is referenced elsewhere'},409);}
    }

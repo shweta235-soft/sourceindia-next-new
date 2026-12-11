@@ -68,7 +68,7 @@ const sellerEnrichJoins=` LEFT JOIN core_activities ca ON ca.core_activity_id=CA
  LEFT JOIN activities ac ON ac.activity_id=CAST(ci.activity AS UNSIGNED)
  LEFT JOIN membership_plans mp ON mp.membership_plan_id=CAST(ci.membership_plan AS UNSIGNED)`;
 const completeCols=`${sellerColumns},ca.name AS coreactivity_name,ac.name AS activity_name,mp.name AS membership_plan_name`;
-const baseSelect=`SELECT ${completeCols} ${sellerJoins} ${sellerEnrichJoins}`;
+function sellerSelect(extra = '') { return `SELECT ${completeCols}${extra ? ', ' + extra : ''} ${sellerJoins} ${sellerEnrichJoins}`; }
 const categoryNames=`(SELECT GROUP_CONCAT(DISTINCT c.name ORDER BY c.name SEPARATOR ', ')
  FROM seller_categories sc JOIN categories c ON c.category_id=sc.category_id WHERE sc.user_id=u.user_id)`;
 const subcategoryNames=`(SELECT GROUP_CONCAT(DISTINCT s.name ORDER BY s.name SEPARATOR ', ')
@@ -135,12 +135,12 @@ export async function bulk170SellerGet(req:NextRequest,which:SellerRead,rawId?:s
    const filters=['is_delete','status','is_approve','is_complete'];if(!allowedParams(q,filters))return sellerError(400,'Invalid query.');
    const cond=['u.is_seller=1'];const binds:number[]=[];
    for(const k of filters){const v=q.get(k);if(v!==null){if(!/^[01]$/.test(v))return sellerError(400,'Invalid filter.');cond.push(`u.${k}=?`);binds.push(Number(v));}}
-   const [rows]=await db.query<RowDataPacket[]>(`${baseSelect},${categoryNames} AS category_names,${subcategoryNames} AS sub_category_names,${productCount} AS user_count WHERE ${cond.join(' AND ')} ORDER BY u.user_id ASC LIMIT 2000`,binds);
+   const [rows]=await db.query<RowDataPacket[]>(`${sellerSelect(`${categoryNames} AS category_names,${subcategoryNames} AS sub_category_names,${productCount} AS user_count`)} WHERE ${cond.join(' AND ')} ORDER BY u.user_id ASC LIMIT 2000`,binds);
    return sellerJson(rows.map(listing));
   }
   if(which==='detail'){
    if(!allowedParams(q,[]))return sellerError(400,'Invalid query.');const target=sellerId(rawId);if(target===null)return sellerError(400,'Invalid seller ID.');
-   const [rows]=await db.query<RowDataPacket[]>(`${baseSelect} WHERE u.user_id=? AND u.is_seller=1 LIMIT 1`,[target]);if(!rows.length)return sellerError(404,'Seller not found');
+   const [rows]=await db.query<RowDataPacket[]>(`${sellerSelect()} WHERE u.user_id=? AND u.is_seller=1 LIMIT 1`,[target]);if(!rows.length)return sellerError(404,'Seller not found');
    const [categories]=await db.query<RowDataPacket[]>(`SELECT sc.category_id,c.name AS category_name,sc.subcategory_id,sub.name AS subcategory_name FROM seller_categories sc LEFT JOIN categories c ON c.category_id=sc.category_id LEFT JOIN sub_categories sub ON sub.sub_category_id=sc.subcategory_id WHERE sc.user_id=? ORDER BY sc.seller_category_id ASC LIMIT 2000`,[target]);
    const seller=rows[0];return sellerJson({...seller,company_file_name:seller.company_file_name??null,plan_name:seller.membership_plan_name??null,categories});
   }
@@ -151,7 +151,7 @@ export async function bulk170SellerGet(req:NextRequest,which:SellerRead,rawId?:s
    for(const key of ['fname','lname','email','mobile','zipcode'] as const){const v=sellerClean(q.get(key),140);if(v===null)return sellerError(400,'Invalid filter.');if(v){cond.push(`u.${key} LIKE ? ESCAPE '!'`);bind.push(like(v));}}
    for(const key of ['company_id','member_role','status','is_approve','state','city'] as const){const v=sellerClean(q.get(key),60);if(v===null)return sellerError(400,'Invalid filter.');if(v){cond.push(`u.${key}=?`);bind.push(v);}}
    const d=datePeriod(q);if(d===false)return sellerError(400,'Invalid date range.');if(d){cond.push('u.created_at>=?','u.created_at<=?');bind.push(...d);}
-   const [rows]=await db.query<RowDataPacket[]>(`${baseSelect},${categoryNames} AS category_names,${subcategoryNames} AS sub_category_names WHERE ${cond.join(' AND ')} ORDER BY u.user_id DESC LIMIT 2000`,bind);
+   const [rows]=await db.query<RowDataPacket[]>(`${sellerSelect(`${categoryNames} AS category_names,${subcategoryNames} AS sub_category_names`)} WHERE ${cond.join(' AND ')} ORDER BY u.user_id DESC LIMIT 2000`,bind);
    return sellerJson(rows.map(r=>({...listing(r),status:Number(r.status)===1?'Active':'Inactive',is_approve:Number(r.is_approve)===1?'Approved':'Pending',member_role:Number(r.member_role)===1?'Admin':''})));
   }
   if(which==='server-side'){
@@ -161,7 +161,7 @@ export async function bulk170SellerGet(req:NextRequest,which:SellerRead,rawId?:s
    const [[total],[filtered],[rows]] = await Promise.all([
     db.query<RowDataPacket[]>(`SELECT COUNT(*) AS n FROM users u WHERE ${plan.cond}`,plan.baseBind),
     db.query<RowDataPacket[]>(`SELECT COUNT(*) AS n ${sellerJoins} ${sellerEnrichJoins} WHERE ${plan.filter}`,plan.filterBind),
-    db.query<RowDataPacket[]>(`${baseSelect},${categoryNames} AS category_name,${subcategoryNames} AS sub_category_name,${productCount} AS user_count WHERE ${plan.filter} ORDER BY ${plan.order} LIMIT ? OFFSET ?`,[...plan.filterBind,plan.limit,(plan.page-1)*plan.limit])
+    db.query<RowDataPacket[]>(`${sellerSelect(`${categoryNames} AS category_name,${subcategoryNames} AS sub_category_name,${productCount} AS user_count`)} WHERE ${plan.filter} ORDER BY ${plan.order} LIMIT ? OFFSET ?`,[...plan.filterBind,plan.limit,(plan.page-1)*plan.limit])
    ]);
    const data=rows.map(r=>({id:r.id,company_id:r.company_id,full_name:`${r.fname??''} ${r.lname??''}`,fname:r.fname,lname:r.lname,email:r.email,mobile:r.mobile,address:r.address,zipcode:r.zipcode,organization_name:r.organization_name??null,organization_slug:r.organization_slug??null,company_email:r.company_email??null,designation:r.designation??null,company_website:r.company_website??null,organization_quality_certification:r.organization_quality_certification??null,category_name:r.category_name??'NA',sub_category_name:r.sub_category_name??'NA',coreactivity_name:r.coreactivity_name??null,activity_name:r.activity_name??null,membership_plan_name:r.membership_plan_name??null,country_name:r.country_name??null,state_name:r.state_name??null,city_name:r.city_name??null,elcina_member:r.elcina_member,user_count:Number(r.user_count??0),status:r.status,getStatus:Number(r.status)===1?'Active':'Inactive',is_approve:r.is_approve,getApproved:Number(r.is_approve)===1?'Approved':'Not Approved',is_delete:r.is_delete,created_at:r.created_at,updated_at:r.updated_at,approve_date:r.approve_date}));
    return sellerJson({data,totalRecords:Number(total[0]?.n??0),filteredRecords:Number(filtered[0]?.n??0)});

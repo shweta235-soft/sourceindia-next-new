@@ -1,6 +1,8 @@
+import {isolatedDeletesEnabled} from '@/lib/isolatedUploadGate';
+import {isolatedUploadsEnabled} from '@/lib/isolatedUploadGate';
 /** Bulk108: audited Admin-specific newsletter, email-template and registration APIs.
  * Compare with original Express controllers before enabling writes in an isolated test DB.
- * This module never sends emails, manages uploads or performs physical DELETE.
+ * Newsletter uploads require a separate isolated opt-in. No delivery. Physical deletion needs a separate isolated opt-in.
  */
 import {productionWritesEnabled, productionAdminWriteGate, productionPublicWriteGate} from '@/lib/sourceindiaProductionWrites';
 import {randomUUID} from 'node:crypto';
@@ -77,11 +79,13 @@ function filters(kind:Kind,req:NextRequest){
  }
  return {where:clauses.length?' WHERE '+clauses.join(' AND '):'',args};
 }
-async function write(kind:Kind,action:Action,req:NextRequest,id:number|null):Promise<Response>{
+async function write(kind:Kind,action:Action,req:NextRequest,id:number|null,imageId?:string):Promise<Response>{
  // No valid write is possible unless authenticated, same-origin and explicitly opted in.
  if(!adminFaqSameOrigin(req))return send({message:'Origin mismatch.'},403);
  if(!allowWrite())return send({message:'Bulk108 writes disabled. Set LOCAL_ADMIN_BULK108_WRITES_ENABLED=true only against an isolated disposable database.'},503);
- // Never physically delete, upload attachments or trigger email delivery in this release.
+ if(action==='create'&&kind==='newsletter-circulars'&&isolatedUploadsEnabled())
+  return (await import('@/lib/isolatedNewsletterWrites')).uploadNewsletter(req,id);
+ if(action==='delete'&&isolatedDeletesEnabled())return (await import('@/lib/isolatedPermanentDelete')).permanentDelete(req,kind,id,imageId);
  if(action==='delete')return send({message:'Physical delete blocked; no database rows were modified.'},409);
  if(action==='create'&&kind==='newsletter-circulars')return send({message:'Newsletter create requires validated multipart file upload; unavailable until storage transaction is implemented.'},409);
  if(!['create','update','clone','deleteStatus','deleteSelected'].includes(action))return send({message:'Unsupported mutation.'},405);
@@ -143,12 +147,12 @@ async function write(kind:Kind,action:Action,req:NextRequest,id:number|null):Pro
   return send({message:'Local Admin write unavailable.'},503);
  }
 }
-export async function bulk108ContentHandle(req:NextRequest,kind:string,action:Action,rawId?:string):Promise<Response>{
+export async function bulk108ContentHandle(req:NextRequest,kind:string,action:Action,rawId?:string,imageId?:string):Promise<Response>{
  if(!authorizedAdminFaq(req))return send({message:'Admin session required.'},401);
  if(!exactKind(kind))return send({message:'Unknown module.'},404);
  const id=rawId===undefined?null:bulk108PositiveId(rawId);
  if(rawId!==undefined&&id===null)return send({message:'Invalid ID.'},400);
- if(['create','update','clone','delete','deleteStatus','deleteSelected'].includes(action))return write(kind,action,req,id);
+ if(['create','update','clone','delete','deleteStatus','deleteSelected'].includes(action))return write(kind,action,req,id,imageId);
  const db=localAccountDatabase();if(!db)return send({message:'Local database unavailable.'},503);
  if(action==='userTypes'){
   if(kind!=='newsletter-circulars')return send({message:'Unsupported lookup.'},405);

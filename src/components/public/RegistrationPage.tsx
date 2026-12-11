@@ -5,7 +5,7 @@ import {apiFetch} from "@/lib/api";
 import {matchRegistrationPostalCity} from "@/lib/registrationPostalCity";
 import {useAuth} from "@/context/AuthContext";
 type Place={id:number|string;name:string;country_id?:number|string;state_id?:number|string};
-type Result={message?:string;success?:boolean;password?:string;token?:string;user_id?:number|string;user?:Record<string,unknown>};
+type Result={message?:string;success?:boolean;token?:string;user_id?:number|string;user?:Record<string,unknown>};
 type FormData={fname:string;lname:string;cname:string;website:string;mobile:string;alternate_number:string;country_code:string;email:string;category:string;elcina_member:string;is_trading:string;products:string;user_category:string;address:string;pinCode:string;country:string;state:string;city:string};
 const initial:FormData={fname:"",lname:"",cname:"",website:"",mobile:"",alternate_number:"",country_code:"+91",email:"",category:"",elcina_member:"",is_trading:"",products:"",user_category:"",address:"",pinCode:"",country:"",state:"",city:""};
 const post=(path:string,data:object)=>apiFetch<Result>(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
@@ -40,7 +40,29 @@ export default function RegistrationPage(){const router=useRouter();const {login
  });
  const sendOtp=()=>void run(async()=>{if(!/^\S+@\S+\.\S+$/.test(form.email))throw Error("Enter a valid email");if(!/^\d{10}$/.test(form.mobile))throw Error("Please enter a valid 10-digit mobile number.");const r=await post("/signup/send-otp",{email:form.email});const otpId=Number(r.user_id);if(!Number.isSafeInteger(otpId)||otpId<=0)throw Error("OTP response did not include a valid verification ID");setOtpUserId(otpId);setOtp("");setOtpSent(true);setMessage(r.message||"OTP sent")});
  const verifyOtp=()=>void run(async()=>{if(!otpUserId)throw Error("Request a new OTP before verification");const r=await post("/signup/verify-otp",{email:form.email,otp,user_id:otpUserId});if(r.success===false)throw Error(r.message||"Invalid OTP");setVerified(true);setMessage(r.message||"Email verified")});
- const submit=(e:FormEvent)=>{e.preventDefault();void run(async()=>{if(!verified)throw Error("Please verify your email first");const required:(keyof FormData)[]=["fname","lname","cname","mobile","email","category","elcina_member","address","pinCode","country","state","city"];if(form.category==="0")required.push("products","user_category");const missing=required.find(k=>!form[k].trim());if(missing)throw Error(`Please enter ${missing}`);const r=await post("/signup/register",form);if(!r.success)throw Error(r.message||"Registration failed");setMessage("Registration successful");if(r.password){const auth=await post("/signup/login",{email:form.email,password:r.password});if(auth.token){login(auth.token);if(auth.user)setUser(auth.user);router.push(form.category==="1"?"/company-edit":"/profile-edit");return}}router.push("/login")})};
+ const submit=(e:FormEvent)=>{
+  e.preventDefault();
+  void run(async()=>{
+   if(!verified)throw Error("Please verify your email first");
+   const required:(keyof FormData)[]=["fname","lname","cname","mobile","email","category","elcina_member","address","pinCode","country","state","city"];
+   if(form.category==="0")required.push("products","user_category");
+   const missing=required.find(k=>!form[k].trim());
+   if(missing)throw Error(`Please enter ${missing}`);
+   let result:Result;
+   try{result=await post("/signup/register",form)}
+   catch(error){
+    if(error instanceof Error&&error.message==="API 400: /signup/register"){
+     setVerified(false);setOtpSent(false);setOtpUserId(null);setOtp("");
+     throw Error("Check your registration details and verify your email again.");
+    }
+    throw error;
+   }
+   if(!result.success||!result.token||!result.user)throw Error(result.message||"Registration session unavailable");
+   login(result.token);
+   setUser(result.user);
+   router.push(Number(result.user.is_seller)===1?"/company-edit":"/profile-edit");
+  });
+ };
  const field=(name:keyof FormData,label:string,required=false,type="text",span="col-md-6",onBlur?:()=>void)=><div className={`${span} mb-3`} key={name}><label className="form-label" htmlFor={`reg-${name}`}>{label}{required&&<sup className="text-danger">*</sup>}</label><input id={`reg-${name}`} type={type} name={name} className="form-control" value={form[name]} onChange={e=>update(name,e.target.value)} onBlur={onBlur} required={required}/></div>;
  const select=(name:keyof FormData,label:string,options:[string,string][],required=false,span="col-md-3")=><div className={`${span} mb-3`} key={name}><label className="form-label" htmlFor={`reg-${name}`}>{label}{required&&<sup className="text-danger">*</sup>}</label><select id={`reg-${name}`} className="form-select" value={form[name]} required={required} onChange={e=>update(name,e.target.value)}><option value="">Select</option>{options.map(([v,t])=><option key={v} value={v}>{t}</option>)}</select></div>;
  const place=(name:"country"|"state"|"city",values:Place[])=><div className="col-md-3 mb-3"><label className="form-label">{name[0].toUpperCase()+name.slice(1)}<sup className="text-danger">*</sup></label><select className="form-control select2" required value={form[name]} onChange={e=>setForm(f=>({...f,[name]:e.target.value,...(name==="country"?{state:"",city:""}:name==="state"?{city:""}:{})}))}><option value="">Select {name}</option>{values.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></div>;

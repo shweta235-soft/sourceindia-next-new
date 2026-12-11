@@ -131,7 +131,7 @@ function imageExt(name:string,mime:string,bytes:Uint8Array){
  const webp=String.fromCharCode(...bytes.subarray(0,4))==='RIFF'&&String.fromCharCode(...bytes.subarray(8,12))==='WEBP';
  return (extension==='png'?png:extension==='jpg'||extension==='jpeg'?jpeg:extension==='gif'?gif:webp)?extension:null;
 }
-function qaRoot(env:NodeJS.ProcessEnv=process.env){
+export function qaRoot(env:NodeJS.ProcessEnv=process.env){
  const source=env.SOURCEINDIA_SUBCATEGORIES_QA_STORAGE_ROOT;
  if(!source||!isAbsolute(source))return null;
  const path=resolve(source),project=process.cwd();
@@ -185,14 +185,15 @@ export async function createSubCategory(req:NextRequest){
  let collision:string|null=null;
  try{const connection=await db.getConnection();try{collision=await checkConflict(connection,data.name);}finally{connection.release();}}catch{return unavailable();}
  if(collision){await logConflict(data.name,collision);return json({error:'Sub Category name already exists. Please check logs.'},400);}
- const folder=join(root,'sub_category');const filename=`${randomUUID()}.${data.ext}`,absolute=join(folder,filename),path=prefix+filename;
+ const imageUuid=randomUUID();
+ const folder=join(root,'sub_category');const filename=`${imageUuid}.${data.ext}`,absolute=join(folder,filename),path=prefix+filename;
  let created=false;
  try{
   await mkdir(folder,{recursive:true});await writeFile(absolute,data.bytes,{flag:'wx',mode:0o600});created=true;
   const saved=await transaction(async c=>{
    // Duplicate guard inside transaction as well; DB unique index remains final protection.
    if(await checkConflict(c,data.name))throw Error('DUPLICATE_NAME');
-   const [image]=await c.execute<ResultSetHeader>('INSERT INTO upload_images (uuid,file,created_at,updated_at) VALUES (?,?,NOW(),NOW())',[randomUUID(),path]);
+   const [image]=await c.execute<ResultSetHeader>('INSERT INTO upload_images (uuid,file,created_at,updated_at) VALUES (?,?,NOW(),NOW())',[imageUuid,path]);
    const slug=data.name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9\s-]/g,'').trim().replace(/\s+/g,'-').replace(/-+/g,'-');
    const [insert]=await c.execute<ResultSetHeader>('INSERT INTO sub_categories (uuid,name,slug,category,file_id,status,is_delete,created_at,updated_at) VALUES (?,?,?,?,?,?,0,NOW(),NOW())',[randomUUID(),data.name,slug,data.category,image.insertId,data.status]);
    const [rows]=await c.execute<SubRow[]>(`SELECT ${baseFields} ${from} WHERE s.sub_category_id=? LIMIT 1`,[insert.insertId]);return rows[0]??null;

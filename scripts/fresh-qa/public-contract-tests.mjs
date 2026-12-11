@@ -25,14 +25,35 @@ export async function testPublicContracts(s,items,results,log,signal){
    for(const [k,[t,pk,id]] of Object.entries(families)){
     const row=await get(t,pk,id);insist(row,'Missing DB fixture');
     if(c.kind==='summary')equal(d.counts?.[k],await count(t,k==='product-keywords'?'status=1':'status=1 AND is_delete=0'),'Active '+k+' count');
-    else {assertList(d.data?.[k],id,'name',row.name);insist(!d.data[k].some(x=>String(x.id)===String(inactive[k])),'Inactive record leaked');}
+    else {
+      const expected=await sql('SELECT '+ident(pk)+' AS id FROM '+ident(t)+' WHERE status=1'+(k==='product-keywords'?'':' AND is_delete=0')+' AND name LIKE ? ORDER BY '+ident(pk)+' ASC LIMIT 10',['%'+s.key+'%']);
+      insist(Array.isArray(d.data?.[k]),'Missing search group '+k);
+      equal(d.data[k].map(x=>Number(x.id)).join(','),expected.map(x=>Number(x.id)).join(','),'First ten active results for '+k);
+      const specific=status(await request('GET',c.url+'?q='+encodeURIComponent(row.name)));
+      assertList(specific.data?.[k],id,'name',row.name);
+      insist(!d.data[k].some(x=>String(x.id)===String(inactive[k])),'Inactive record leaked');
+    }
    }
    if(c.kind==='search')equal(d.query,s.key,'Search echo');status(await request('GET',c.url+'?unknown=1'),400);return;
   }
   const [t,pk,id]=families[c.family],row=await get(t,pk,id);insist(row,'Missing fixture');const p=resolve(c.url,{...params,id});
   if(c.kind==='detail'){assertRow(status(await request('GET',p)).data,id,'name',row.name);status(await request('GET',resolve(c.url,{...params,id:inactive[c.family]})),404);status(await request('GET',resolve(c.url,{...params,id:0})),400);return;}
   const d=status(await request('GET',p+'?q='+encodeURIComponent(s.key)+(c.kind==='list'?'&page=1&limit=50':'')));
-  const expected=await count(t,`status=1 ${c.family==='product-keywords'?'':'AND is_delete=0'} AND name LIKE ?`,['%'+s.key+'%']);
+  const columns = {
+    categoryId: t === 'sub_categories' ? 'category' : 'category_id',
+    subcategoryId: 'subcategory_id',
+    itemCategoryId: 'item_category_id',
+    itemSubcategoryId: t === 'items' ? 'item_sub_category_id' : 'item_subcategory_id',
+  };
+  const filters = ['status=1', 'name LIKE ?'];
+  const values = ['%'+s.key+'%'];
+  if (c.family !== 'product-keywords') filters.push('is_delete=0');
+  for (const [, key] of c.url.matchAll(/\[(\w+)\]/g)) {
+    insist(Object.hasOwn(columns,key) && params[key], 'Unknown taxonomy parent '+key);
+    filters.push(ident(columns[key])+'=?');
+    values.push(params[key]);
+  }
+  const expected=await count(t,filters.join(' AND '),values);
   if(c.kind==='count')equal(d.total,expected,'Active filtered count');else {assertList(d.data,id,'name',row.name);equal(d.pagination?.total,expected,'Filtered total');insist(!d.data.some(x=>String(x.id)===String(inactive[c.family])),'Inactive record leaked');equal(d.pagination.page,1,'Page');equal(d.pagination.limit,50,'Limit');}
   status(await request('GET',p+'?unknown=1'),400);
  });
