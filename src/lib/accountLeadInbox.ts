@@ -31,3 +31,15 @@ export async function readLeadInbox<T>(query: URLSearchParams, signal: AbortSign
   if (!response.ok || !data) throw new Error(data?.message || "Could not load enquiries.");
   return data as T;
 }
+
+export async function sendLeadReply(number: string, message: string): Promise<void> {
+  const token = localStorage.getItem("user_token");
+  if (!token) throw new Error("Please sign in again.");
+  const response = await lifecycleFetch("/api/account/lead-inbox", {
+    method: "POST", cache: "no-store",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ number, message }),
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || data?.sent !== true) throw new Error(data?.message || "Could not send the reply.");
+}

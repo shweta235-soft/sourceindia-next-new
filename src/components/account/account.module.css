@@ -140,7 +140,10 @@
   .overlay { display: block; position: fixed; inset: 0; border: 0; background: #0005; z-index: 1030; }
 }
 @media (max-width: 640px) {
-  .toolbar { flex-wrap: wrap; padding: 4px 8px; gap: 4px; }
+  .toolbar { display: grid; grid-template-columns: 47px minmax(0, 1fr) auto; padding: 4px 8px; gap: 4px; }
+  .company { grid-column: 2; grid-row: 1; min-width: 0; }
+  .headerActions { grid-column: 1 / -1; grid-row: 2; justify-content: flex-end; }
+  .toolbar > :last-child { grid-column: 3; grid-row: 1; }
   .headerActions .btn { font-size: 11px; padding: 5px; }
   .headerActions { gap: 4px; }
   .avatar { width: 32px; height: 32px; }

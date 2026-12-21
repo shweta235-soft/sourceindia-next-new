@@ -50,9 +50,10 @@ export default function SellerLeads() {
       if (controller.signal.aborted) return;
       if (!data.length) { setExportError("No leads to export."); return; }
       downloadAdminWorkbook(data.map((row) => ({
-        ...row, name: record(row.sender).full_name, product: record(row.item).product_name, date: leadDate(row.created_at),
-      })), [["enquiry_number", "Enquiry Number"], ["name", "Name"], ["product", "Product Name"], ["category_name", "Category"],
-        ["sub_category_name", "Sub Category"], ["quantity", "Quantity"], ["date", "Created At"]], "Leads.xlsx");
+        ...row, name: text(record(row.sender).full_name) || [text(record(row.sender).fname), text(record(row.sender).lname)].filter(Boolean).join(" "),
+        product: record(row.item).product_name, date: leadDate(row.created_at),
+      })), [["Enquiry Number", "enquiry_number"], ["Name", "name"], ["Product Name", "product"], ["Category", "category_name"],
+        ["Sub Category", "sub_category_name"], ["Quantity", "quantity"], ["Created At", "date"]], "Leads.xlsx");
     } catch (error) {
       if (!controller.signal.aborted) setExportError(error instanceof Error ? error.message : "Excel export failed.");
     } finally {

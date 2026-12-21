@@ -87,7 +87,7 @@ export async function bulk116FilteredProducts(req:Request){
  }catch{return failure();}
 }
 const companyFields=`ci.company_id AS id,ci.organization_name,ci.organization_slug,ci.company_location,
- ci.brief_company,ci.company_website,ci.organizations_product_description,ci.user_category,
+ ci.brief_company,ci.company_website,ci.company_video_second,ci.organizations_product_description,ci.user_category,
  ci.core_activity,ci.activity,ci.is_verified,ci.is_star_seller,ci.featured_company,
  ci.created_at,logo.file AS company_logo_file,
  (SELECT COUNT(*) FROM products pp INNER JOIN users ux ON ux.user_id=pp.user_id AND ux.status=1 AND ux.is_approve=1 AND ux.is_delete=0
@@ -109,6 +109,14 @@ export async function bulk116CompanyDetail(_req:Request,raw:string){
  const byId=bulk116Id(raw)!==null;
  try{
   const [rows]=await db.execute<RowDataPacket[]>(`SELECT ${companyFields},u.address,u.zipcode,u.is_seller,u.fname,
+    (SELECT ca.name FROM core_activities ca WHERE ca.core_activity_id=CAST(ci.core_activity AS UNSIGNED) LIMIT 1) AS coreactivity_name,
+    (SELECT a.name FROM activities a WHERE a.activity_id=CAST(ci.activity AS UNSIGNED) LIMIT 1) AS activity_name,
+    (SELECT GROUP_CONCAT(DISTINCT cat.name ORDER BY cat.name SEPARATOR ', ')
+      FROM products cp JOIN categories cat ON cat.category_id=cp.category
+      WHERE cp.user_id=u.user_id AND cp.is_delete=0) AS category_name,
+    (SELECT GROUP_CONCAT(DISTINCT sub.name ORDER BY sub.name SEPARATOR ', ')
+      FROM products cp JOIN sub_categories sub ON sub.sub_category_id=cp.sub_category
+      WHERE cp.user_id=u.user_id AND cp.is_delete=0) AS sub_category_name,
     country.name AS country_name,st.name AS state_name,city.name AS city_name
    ${companyFrom}
    INNER JOIN users u ON u.company_id=ci.company_id AND u.is_delete=0 AND u.status=1 AND u.is_approve=1
@@ -127,8 +135,7 @@ export async function bulk116CompanyDetail(_req:Request,raw:string){
    AND EXISTS (SELECT 1 FROM users u WHERE u.company_id=ci.company_id AND u.status=1 AND u.is_approve=1 AND u.is_delete=0)
    ORDER BY ci.company_id DESC LIMIT 12`,[company.id]);
   const {fname,...safeCompany}=company;
-  return reply({...safeCompany,coreactivity_name:null,activity_name:null,category_name:'',sub_category_name:'',
-   user:{fname},products,recommended_companies:related});
+  return reply({...safeCompany,user:{fname},products,recommended_companies:related});
  }catch{return failure();}
 }
 export async function bulk116ProductDetail(_req:Request,raw:string){

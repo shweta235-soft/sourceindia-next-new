@@ -3,6 +3,10 @@ export type TicketDetails = {
   number: string;
   title: string;
   email: string;
+  /** Used only as an authorization header for private QA attachments. */
+  attachmentEmail?: string;
+  /** Returned only after email + ticket-number verification. */
+  replyToken?: string;
   name: string;
   phone: string;
   category: string;

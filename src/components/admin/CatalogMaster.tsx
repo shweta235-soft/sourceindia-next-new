@@ -218,13 +218,13 @@ function CatalogForm({ master, row, reset, saved }: { master: Master; row?: Row;
         {!master.imageLabel && !master.topLabel && status}
         {(!master.omitImage || master.editDialog) && <div className="mb-3">
           <label className="form-label" htmlFor="catalog-image">{master.imageLabel ?? `${master.editDialog ? master.formTitle : master.title} Image`}</label>
-          <input id="catalog-image" name="catalog-image" type="file" className="form-control" accept="image/*" onChange={master.details ? (event) => {
+          <input id="catalog-image" name="catalog-image" type="file" className="form-control" accept="image/*" onChange={master.details || master.endpoint === "categories" ? (event) => {
             if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
             const file = event.target.files?.[0];
             objectUrl.current = file ? URL.createObjectURL(file) : "";
             setImagePreview(objectUrl.current);
           } : undefined} />
-          {master.details && (imagePreview || row?.file_name) ? <img src={imagePreview || assetUrl(label(row?.file_name))}
+          {(master.details || (master.endpoint === "categories" && row)) && (imagePreview || row?.file_name) ? <img src={imagePreview || assetUrl(label(row?.file_name))}
             width={150} height={150} className={`mt-3 ${styles.image}`} alt="Image preview" /> : null}
         </div>}
         {master.imageLabel && status}

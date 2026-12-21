@@ -122,3 +122,42 @@ export async function bulk180Write(req:NextRequest,action:Action):Promise<Respon
   switch(action){case 'prove-enquiry':return await prove(connection,data);case 'send-message':return await sendMessage(connection,data);case 'delete-selected':return await deleteSelected(connection,data);}
  }catch(err){try{await connection.rollback();}catch{}console.error('BULK180 Enquiries write failed',err);return json({success:false,message:'Server error'},500);}finally{connection.release();}
 }
+
+/** Seller-only reply path. Caller must first verify the seller bearer profile. */
+export async function createSellerLeadReply(input:{number:string;message:string;userId:number;companyId:number}):Promise<Response>{
+ const p=process.env,name=(p.DB_NAME??'').trim(),host=(p.DB_HOST??'').trim().toLowerCase();
+ if(p.NODE_ENV==='production'||p.BULK180_WRITES_ENABLED!=='1'||p.BULK180_QA_DB_ACK!==name||!/(?:^|[_-])(qa|test|sandbox)(?:[_-]|$)/i.test(name)||!['localhost','127.0.0.1','::1'].includes(host))
+  return json({message:'Seller replies are enabled only for the acknowledged local QA database.'},403);
+ const pool=localAccountDatabase();if(!pool)return json({message:'Message storage is unavailable.'},503);
+ const c=await pool.getConnection();
+ try{
+  await c.beginTransaction();
+  const [leads]=await c.execute<RowDataPacket[]>(`
+   SELECT e.enquiry_id,e.buyer_company_id
+   FROM enquiries e
+   INNER JOIN enquiry_users eu ON eu.enquiry_id=e.enquiry_id
+   INNER JOIN users seller ON seller.user_id=? AND seller.company_id=?
+    AND seller.is_seller=1 AND seller.status=1 AND seller.is_approve=1 AND seller.is_delete=0
+   WHERE e.enquiry_number=? AND e.company_id=? AND eu.company_id=?
+    AND e.is_approve=1 AND e.is_delete=0 AND eu.is_delete=0
+   LIMIT 2 FOR UPDATE`,[input.userId,input.companyId,input.number,input.userId,input.companyId]);
+  if(leads.length!==1)return abort(c,{message:'Approved lead not found for this seller.'},404);
+  const enquiryId=Number(leads[0].enquiry_id),buyerCompanyId=Number(leads[0].buyer_company_id);
+  if(!Number.isSafeInteger(enquiryId)||enquiryId<1||!Number.isSafeInteger(buyerCompanyId)||buyerCompanyId<1)
+   return abort(c,{message:'Lead participants could not be verified.'},409);
+  const [threads]=await c.execute<RowDataPacket[]>(`
+   SELECT enquiry_message_id FROM enquiry_messages
+   WHERE enquiry_id=? AND seller_company_id=? AND buyer_company_id=? AND is_delete=0
+   LIMIT 2 FOR UPDATE`,[enquiryId,input.companyId,buyerCompanyId]);
+  if(threads.length!==1)return abort(c,{message:'A single active lead conversation is required.'},409);
+  const messageId=Number(threads[0].enquiry_message_id);
+  const [baseMessages]=await c.execute<RowDataPacket[]>(
+   'SELECT user_message_id FROM user_messages WHERE message_id=? AND is_delete=0 LIMIT 1 FOR UPDATE',[messageId]);
+  if(!baseMessages.length)return abort(c,{message:'The lead conversation has no original message.'},409);
+  await c.execute(`INSERT INTO user_messages
+   (uuid,message_id,user_id,company_id,user_company_id,seller_id,message,read_message,is_delete,created_at,updated_at)
+   VALUES (?,?,?,?,0,0,?,0,0,NOW(),NOW())`,[randomUUID(),messageId,input.userId,input.companyId,input.message]);
+  await c.commit();return json({sent:true,message:'Reply sent.'});
+ }catch(err){try{await c.rollback();}catch{}console.error('Seller lead reply failed',err instanceof Error?err.message:'Unknown error');return json({message:'Could not save the reply. Please refresh and try again.'},500);}
+ finally{c.release();}
+}

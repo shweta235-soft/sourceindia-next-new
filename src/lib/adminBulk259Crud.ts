@@ -14,8 +14,10 @@ export async function adminCrud(path: string, method: "POST" | "PUT" | "PATCH" |
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok || (data && typeof data === "object" && !Array.isArray(data) &&
       ((data as {success?: unknown}).success === false || (data as {status?: unknown}).status === false))) {
-    const message = data && typeof data === "object" && "message" in data && typeof data.message === "string"
-      ? data.message : `Request failed (HTTP ${response.status})`;
+    const result = data && typeof data === "object" && !Array.isArray(data) ? data as { message?: unknown; error?: unknown } : null;
+    const message = typeof result?.message === "string" ? result.message
+      : typeof result?.error === "string" ? result.error
+      : `Request failed (HTTP ${response.status})`;
     throw new Error(message);
   }
   return data;

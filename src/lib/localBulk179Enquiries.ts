@@ -167,12 +167,14 @@ async function byUser(req:NextRequest){
  // Fetch all children in a second bounded query (the ?all case intentionally follows legacy's unbounded semantics).
  if(data.length){
   const enquiryIds=rows.map(r=>Number(r.id));
-  const children=await query(`SELECT eu.enquiry_id,eu.enquiry_user_id AS id,eu.uuid,eu.company_id,eu.product_id,eu.product_name,eu.enquiry_status,eu.is_delete,eu.created_at,eu.updated_at,pr.product_id AS joined_product_id,pr.title AS joined_product_title,pr.slug AS joined_product_slug FROM enquiry_users eu LEFT JOIN products pr ON pr.product_id=eu.product_id WHERE eu.enquiry_id IN (${enquiryIds.map(()=>'?').join(',')}) ORDER BY eu.enquiry_user_id`,enquiryIds);
+  const children=await query(`SELECT eu.enquiry_id,eu.enquiry_user_id AS id,eu.uuid,eu.company_id,eu.product_id,eu.product_name,eu.enquiry_status,eu.is_delete,eu.created_at,eu.updated_at,pr.product_id AS joined_product_id,pr.title AS joined_product_title,pr.slug AS joined_product_slug,cat.name AS joined_product_category,sub.name AS joined_product_sub_category FROM enquiry_users eu LEFT JOIN products pr ON pr.product_id=eu.product_id LEFT JOIN categories cat ON cat.category_id=pr.category LEFT JOIN sub_categories sub ON sub.sub_category_id=pr.sub_category WHERE eu.enquiry_id IN (${enquiryIds.map(()=>'?').join(',')}) ORDER BY eu.enquiry_user_id`,enquiryIds);
   const grouped=new Map<number,Record<string,unknown>[]>();
   for(const c of children){
-   const {joined_product_id,joined_product_title,joined_product_slug,...raw}=plain(c);
+   const {joined_product_id,joined_product_title,joined_product_slug,joined_product_category,joined_product_sub_category,...raw}=plain(c);
    delete raw.enquiry_id;
-   const product=joined_product_id===null?null:{id:joined_product_id,title:joined_product_title,slug:joined_product_slug};
+   const product=joined_product_id===null?null:{id:joined_product_id,title:joined_product_title,slug:joined_product_slug,
+    Categories:joined_product_category===null?null:{name:joined_product_category},
+    SubCategories:joined_product_sub_category===null?null:{name:joined_product_sub_category}};
    const id=Number(c.enquiry_id),record={...raw,Products:product};
    if(!grouped.has(id))grouped.set(id,[]);
    grouped.get(id)!.push(record);

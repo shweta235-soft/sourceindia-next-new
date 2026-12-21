@@ -1,4 +1,4 @@
-/** BULK223_PUBLIC_TRACKER — confidential, read-only public ticket tracking. No SQL writes or tokens. */
+/** BULK223_PUBLIC_TRACKER — confidential public ticket tracking and owner-authorized replies. */
 import 'server-only';
 import type {RowDataPacket} from 'mysql2/promise';
 import {localAccountDatabase} from '@/lib/localAccountDatabase';
@@ -10,9 +10,9 @@ export async function readPublicTicketDetails(number:string,email:string):Promis
   if (!/^SOURCE-INDIA-\d{8}-\d{3}$/.test(number) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length>254) return null;
   const pool=localAccountDatabase();
   if (!pool) throw Error('TICKET_DB_UNAVAILABLE');
-  // All user input is parameter-bound. Never SELECT t.token or return authentication material.
+  // The opaque reply token is returned only after matching both ticket number and email.
   const [tickets]=await pool.execute<TrackerRow[]>(
-    `SELECT t.tickets_id AS id,t.ticket_id,t.fname,t.lname,t.email,t.title,t.phone,t.created_at,
+    `SELECT t.tickets_id AS id,t.ticket_id,t.token,t.fname,t.lname,t.email,t.title,t.phone,t.created_at,
             tc.name AS category_name
       FROM tickets t LEFT JOIN ticket_categories tc
       ON t.category=CAST(tc.ticket_category_id AS CHAR)

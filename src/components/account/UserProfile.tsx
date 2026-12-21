@@ -89,6 +89,10 @@ export default function UserProfile() {
             {url && /^https?:\/\/|^\/[^/]/i.test(url) ? <a href={url} target="_blank" rel="noopener noreferrer">Download {label}</a> : <span>No {label.toLowerCase()} uploaded</span>}
           </div></div>;
         })}
+        {displayText(company.company_video_second) && <div className="col-sm-6"><div className="pt-3 border-bottom pb-3">
+          <h6>Company Video URL</h6>
+          <a href={displayText(company.company_video_second)} target="_blank" rel="noopener noreferrer">{displayText(company.company_video_second)}</a>
+        </div></div>}
         <div className="col-sm-6"><div className="pt-3 border-bottom pb-3">
           <h6>Company Logo</h6>
           <ProfileImage file={displayText(accountRecord(company.companyLogo).file)} fallback="/default.png" className={styles.companyLogo} />

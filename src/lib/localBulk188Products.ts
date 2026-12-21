@@ -10,6 +10,7 @@ import type {PoolConnection,ResultSetHeader,RowDataPacket} from 'mysql2/promise'
 import {randomUUID} from 'node:crypto';
 import {localAccountDatabase} from '@/lib/localAccountDatabase';
 import {adminSessionCookie,readAdminSession} from '@/lib/adminSession';
+import {ownBearer} from '@/lib/localBulk183UsersCore';
 import {rename,unlink,lstat} from 'node:fs/promises';
 import {resolve,relative,isAbsolute,dirname,sep} from 'node:path';
 
@@ -40,6 +41,15 @@ export function qaGuard(req:NextRequest,extra=false):Response|null{
  if(!existsSession(req))return json({message:'Admin session required'},401);
  if(extra&&process.env.BULK188_KEYWORD_SYNC_ACK!=='I_ACKNOWLEDGE_QA_KEYWORD_WRITES')
   return json({message:'Keyword synchronization not authorized'},403);
+ return null;
+}
+function reviewQaGuard(req:NextRequest):Response|null{
+ const name=(process.env.DB_NAME??'').trim();
+ if(process.env.NODE_ENV==='production'||productionWritesEnabled()||process.env.BULK188_REVIEW_WRITES_ENABLED!=='1'||
+   !hostOk()||!/(^|[-_])(qa|test|sandbox)([-_]|$)/i.test(name)||process.env.BULK188_REVIEW_QA_DB_ACK!==name)
+  return json({message:'Company reviews are available only in the isolated QA database'},403);
+ if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('sec-fetch-site')==='cross-site')
+  return json({message:'Same-origin request required'},403);
  return null;
 }
 async function body(req:NextRequest):Promise<Record<string,unknown>|null>{
@@ -275,11 +285,14 @@ export async function bulkDelete(req:NextRequest){
  }catch{await conn.rollback();return fail();}finally{conn.release();}
 }
 export async function companyReview(req:NextRequest){
- const denied=qaGuard(req);if(denied)return denied;
+ const denied=reviewQaGuard(req);if(denied)return denied;
+ let actor;try{actor=await ownBearer(req);}catch{return json({message:'Authentication temporarily unavailable'},503);}
+ if(!actor)return json({message:'Please sign in again.'},401);
  const b=await body(req),review=one(b?.review,20000),rating=Number(b?.rating),company=pos(b?.company_id),user=pos(b?.user_id),product=nil(b?.product_id)?null:pos(b?.product_id);
  if(!review)return json({success:0,message:'Review is required.'},400);
  if(!Number.isInteger(rating)||rating<1||rating>5)return json({success:0,message:'Rating must be between 1 and 5.'},400);
  if(!company||!user||(product===null&&!nil(b?.product_id)))return invalid('Invalid company_id/user_id/product_id');
+ if(user!==actor.id)return json({message:'Review account does not match signed-in user'},403);
  const pool=db();if(!pool)return unavailable();const conn=await pool.getConnection();
  try{
   await conn.beginTransaction();

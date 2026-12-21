@@ -2,10 +2,12 @@ import {nativeAccountRequest} from "@/lib/localBulk222NativeAccount";
 import { canManageSellerProducts } from "@/lib/sellerProducts";
 import { sourcingId as positiveId } from "@/lib/sourcingInterest";
 import { accountFlag, accountRecord as record, displayText as text } from "@/lib/userDashboard";
+import { createSellerProduct, updateSellerProduct } from "@/lib/localBulk189ProductWrites";
+import type { NextRequest } from "next/server";
 
 const listFields = ["id", "title", "slug", "category_name", "file_name", "created_at", "updated_at"];
 const detailFields = ["id", "title", "code", "article_number", "status", "short_description", "description",
-  "category", "sub_category", "item_category_id", "item_subcategory_id"];
+  "category", "sub_category", "item_category_id", "item_subcategory_id", "item_id"];
 const sortFields = ["id", "title", "category_name", "created_at", "updated_at"];
 
 function pick(row: Record<string, unknown>, fields: string[]) {
@@ -72,4 +74,12 @@ export async function GET(request: Request) {
   } catch {
     return reply({ message: "Products could not be loaded. Please try again." }, 502);
   }
+}
+
+export async function POST(request: NextRequest) {
+  return createSellerProduct(request);
+}
+
+export async function PUT(request: NextRequest) {
+  return updateSellerProduct(request, request.nextUrl.searchParams.get("id") ?? "");
 }

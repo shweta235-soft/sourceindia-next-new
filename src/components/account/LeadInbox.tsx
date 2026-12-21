@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { canReadLeadChat, readLeadInbox, type ChatThread, type InboxMessage } from "@/lib/accountLeadInbox";
+import { canReadLeadChat, readLeadInbox, sendLeadReply, type ChatThread, type InboxMessage } from "@/lib/accountLeadInbox";
 import { leadDate } from "@/lib/adminEnquiries";
 import { assetUrl } from "@/lib/asset";
 import styles from "./lead-inbox.module.css";
@@ -22,6 +22,10 @@ function Company({ thread }: { thread: ChatThread }) {
 export function LeadConversation({ thread, direction, showLink = true }: { thread: ChatThread; direction: string; showLink?: boolean }) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ attempt: number; messages?: InboxMessage[]; error?: string }>();
+  const [draft, setDraft] = useState("");
+  const [sendError, setSendError] = useState("");
+  const [sendStatus, setSendStatus] = useState("");
+  const [sending, setSending] = useState(false);
   const scroll = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -37,6 +41,25 @@ export function LeadConversation({ thread, direction, showLink = true }: { threa
     const content = scroll.current;
     if (content) content.scrollTop = content.scrollHeight;
   }, [current]);
+
+  async function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const message = draft.trim();
+    if (direction !== "incoming" || !message || sending) return;
+    setSending(true);
+    setSendError("");
+    setSendStatus("");
+    try {
+      await sendLeadReply(thread.number, message);
+      setDraft("");
+      setSendStatus("Reply sent.");
+      setAttempt((value) => value + 1);
+    } catch (error) {
+      setSendError(error instanceof Error ? error.message : "Could not send the reply.");
+    } finally {
+      setSending(false);
+    }
+  }
 
   return <section className={styles.conversation} aria-label={`Conversation ${thread.number}`}>
     <header className="d-flex align-items-center justify-content-between flex-wrap gap-2 border-bottom pb-3">
@@ -60,11 +83,20 @@ export function LeadConversation({ thread, direction, showLink = true }: { threa
         </div>
       </div>)}
     </div>
-    <div className="input-group mt-3">
+    {direction === "incoming" ? <form className="mt-3" onSubmit={(event) => { void send(event); }} aria-busy={sending}>
+      <div className="input-group">
+        <span className="input-group-text" aria-hidden="true"><i className="bx bx-envelope" /></span>
+        <input className="form-control" placeholder="Type a message" aria-label="Message" maxLength={5000}
+          value={draft} disabled={sending} onChange={(event) => setDraft(event.target.value)} />
+        <button className="btn btn-primary" type="submit" disabled={sending || !draft.trim()}>{sending ? "Sending…" : "Send"}</button>
+      </div>
+      {sendError && <p className="text-danger mb-0 mt-2" role="alert">{sendError}</p>}
+      {sendStatus && <p className="text-success mb-0 mt-2" role="status">{sendStatus}</p>}
+    </form> : <div className="input-group mt-3">
       <span className="input-group-text" aria-hidden="true"><i className="bx bx-envelope" /></span>
-      <input className="form-control" placeholder="Type a message" aria-label="Message" />
+      <input className="form-control" placeholder="Type a message" aria-label="Message" disabled />
       <button className="btn btn-primary" type="button" disabled>Send</button>
-    </div>
+    </div>}
   </section>;
 }
 

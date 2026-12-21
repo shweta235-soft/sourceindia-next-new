@@ -73,7 +73,7 @@ export async function multipart(req:NextRequest,allowed:string[],fileKey:string,
 export class MediaChanges {
   private created:string[]=[];
   private staged:{original:string,pending:string}[]=[];
-  async save(c:PoolConnection,kind:'items'|'item_sub_category'|'newsletters',image:{ext:string,bytes:Buffer}){
+  async save(c:PoolConnection,kind:'items'|'item_sub_category'|'category'|'newsletters',image:{ext:string,bytes:Buffer}){
     const dir=kind==='newsletters'?await folder('qa','newsletters'):await folder('public','upload',kind);
     if(kind==='newsletters'&&relative(dir,resolve(process.env.SOURCEINDIA_NEWSLETTERS_QA_STORAGE_ROOT??''))!=='')
       throw new Rejected('Newsletter storage mismatch.',403);

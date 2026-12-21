@@ -1,10 +1,14 @@
-/* BULK223_NATIVE_TICKET_TRACKING: bound read-only DB lookup. No tracker-token response. */
+/* BULK223_NATIVE_TICKET_TRACKING: email + number lookup; returns the owner capability only after verification. */
 import {readPublicTicketDetails} from '@/lib/localBulk223PublicTicketTracking';
 import { validTicketNumber, type TicketDetails } from "@/lib/publicSupport";
 import { accountRecord as record, displayText as text } from "@/lib/userDashboard";
 
 function reply(data: unknown, status = 200) {
   return Response.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
+}
+
+function dateText(value: unknown) {
+  return value instanceof Date ? value.toISOString() : text(value);
 }
 
 export async function POST(request: Request) {
@@ -29,13 +33,15 @@ export async function POST(request: Request) {
     const replies = raw.replies.map(record);
     const details: TicketDetails = {
       id: text(ticket.id), number: text(ticket.ticket_id), title: text(ticket.title), email: text(ticket.email),
-      name, phone: text(ticket.phone), category: text(ticket.category_name), created: text(ticket.created_at),
+      attachmentEmail: text(ticket.email),
+      replyToken: text(ticket.token),
+      name, phone: text(ticket.phone), category: text(ticket.category_name), created: dateText(ticket.created_at),
       previous: previous.filter((row) => text(row.email).toLowerCase() === email && validTicketNumber(text(row.ticket_id))
         && text(row.ticket_id) !== text(ticket.ticket_id))
         .map((row) => ({ number: text(row.ticket_id), title: text(row.title) })),
       replies: replies.map((row) => ({
         id: text(row.ticket_replies_id ?? row.ticket_reply_id ?? row.id), sender: text(row.sender_type ?? row.added_by), name,
-        date: text(row.createdAt ?? row.created_at), message: text(row.description ?? row.reply),
+        date: dateText(row.createdAt ?? row.created_at), message: text(row.description ?? row.reply),
         attachment: /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,254}$/.test(text(row.attachment)) ? text(row.attachment) : "",
       })),
     };

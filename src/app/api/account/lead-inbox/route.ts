@@ -3,6 +3,7 @@ import { enquiryCode } from "@/lib/accountEnquiries";
 import { canReadLeadChat, canReadLeads, type ChatThread } from "@/lib/accountLeadInbox";
 import { sourcingId as id } from "@/lib/sourcingInterest";
 import { accountFlag as flag, accountRecord as record, displayText as text } from "@/lib/userDashboard";
+import { createSellerLeadReply } from "@/lib/localBulk180EnquiriesWrites";
 
 const sorts = { id: "id", enquiry_number: "enquiry_number", product_name: "enquiry_product", quantity: "quantity", created_at: "created_at" };
 
@@ -22,8 +23,11 @@ function pick(row: Record<string, unknown>, fields: string[]) {
 function leadRow(row: Record<string, unknown>) {
   const sender = record(row.from_user);
   const item = record(Array.isArray(row.enquiry_users) ? row.enquiry_users[0] : row.enquiryUser);
+  const product = record(item.Products);
   return {
-    ...pick(row, ["id", "enquiry_number", "quantity", "created_at", "category_name", "sub_category_name"]),
+    ...pick(row, ["id", "enquiry_number", "quantity", "created_at"]),
+    category_name: text(record(product.Categories).name) || text(row.category_name),
+    sub_category_name: text(record(product.SubCategories).name) || text(row.sub_category_name),
     sender: pick(sender, ["full_name", "fname", "lname", "email", "mobile"]),
     company: pick(record(sender.company_info), ["organization_name", "organization_slug"]),
     item: pick(item, ["product_name", "enquiry_status"]),
@@ -165,5 +169,51 @@ export async function GET(request: Request) {
       filteredRecords: Number(result.filteredRecords) || data.length });
   } catch {
     return reply({ message: "Enquiries could not be loaded. Please try again." }, 502);
+  }
+}
+
+export async function POST(request: Request) {
+  const authorization = request.headers.get("authorization");
+  if (!authorization || !/^Bearer \S+$/i.test(authorization)) return reply({ message: "Please sign in again." }, 401);
+  if (!/^application\/json(?:\s*;|\s*$)/i.test(request.headers.get("content-type") ?? "")) {
+    return reply({ message: "Expected JSON request." }, 415);
+  }
+  const length = Number(request.headers.get("content-length") ?? 0);
+  if (!Number.isFinite(length) || length > 8192) return reply({ message: "Request body too large." }, 413);
+  let input: unknown;
+  try {
+    const raw = await request.text();
+    if (raw.length > 8192) return reply({ message: "Request body too large." }, 413);
+    input = JSON.parse(raw);
+  } catch {
+    return reply({ message: "Invalid JSON request." }, 400);
+  }
+  if (!input || typeof input !== "object" || Array.isArray(input)) return reply({ message: "Invalid request." }, 400);
+  const body = input as Record<string, unknown>;
+  const number = typeof body.number === "string" ? body.number.trim() : "";
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  if (Object.keys(body).length !== 2 || !enquiryCode(number) || !message || message.length > 5000 || /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(message)) {
+    return reply({ message: "Enter a valid enquiry number and a message of 1–5000 characters." }, 400);
+  }
+  if (request.headers.get("origin") !== new URL(request.url).origin || request.headers.get("sec-fetch-site") === "cross-site") {
+    return reply({ message: "Same-origin request required." }, 403);
+  }
+
+  try {
+    const profile = await nativeAccountRequest(request, "signup/profile", {
+      headers: { Authorization: authorization }, cache: "no-store", redirect: "error",
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(15000)]),
+    });
+    if ([401, 403].includes(profile.status)) return reply({ message: "Please sign in again." }, 401);
+    if (!profile.ok) return reply({ message: "Could not verify seller account." }, 502);
+    const user = record(record(await profile.json()).user);
+    const userId = id(user.id);
+    const companyId = id(user.company_id);
+    if (!userId) return reply({ message: "Please sign in again." }, 401);
+    if (!canReadLeadChat(user, false) || !companyId) return reply({ message: "Seller replies are unavailable for this account." }, 403);
+
+    return await createSellerLeadReply({ number, message, userId, companyId });
+  } catch {
+    return reply({ message: "Could not send the reply. Please refresh the conversation and try again." }, 502);
   }
 }

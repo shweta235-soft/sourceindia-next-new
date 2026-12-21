@@ -12,6 +12,7 @@ import {resolve,join,sep,extname,relative,isAbsolute} from 'node:path';
 import {lstat,mkdir,realpath,writeFile,unlink,rename} from 'node:fs/promises';
 import {localAccountDatabase} from '@/lib/localAccountDatabase';
 import {adminSessionCookie,readAdminSession} from '@/lib/adminSession';
+import {ownBearer} from '@/lib/localBulk183UsersCore';
 import {qaSmtpReady,deliverQaMail,emailTemplate,adminEmail} from '@/lib/localBulk181EnquiriesMail';
 
 type V=string|number|null;
@@ -32,6 +33,14 @@ export function guard(req:NextRequest,mail=false):Response|null{
  if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('sec-fetch-site')==='cross-site')return respond({message:'Same-origin request required'},403);
  if(!readAdminSession(req.cookies.get(adminSessionCookie)?.value))return respond({message:'Admin session required'},401);
  if(mail&&!qaSmtpReady())return respond({message:'Isolated local QA SMTP sink required'},503);
+ return null;
+}
+function sellerWriteGuard(req:NextRequest):Response|null{
+ const name=(process.env.DB_NAME??'').trim(),host=(process.env.DB_HOST??'').trim().toLowerCase();
+ if(process.env.NODE_ENV==='production'||productionWritesEnabled()||process.env.BULK189_WRITES_ENABLED!=='1'||
+   process.env.BULK189_QA_DB_ACK!==name||!/(?:^|[-_])(qa|test|sandbox)(?:[-_]|$)/i.test(name)||
+   !['127.0.0.1','localhost','::1'].includes(host))return respond({message:'Seller product writes are available only in the isolated QA database'},403);
+ if(req.headers.get('origin')!==new URL(req.url).origin||req.headers.get('sec-fetch-site')==='cross-site')return respond({message:'Same-origin request required'},403);
  return null;
 }
 async function json(req:NextRequest):Promise<Record<string,unknown>|null>{
@@ -105,9 +114,12 @@ function fields(input:Record<string,unknown>):{values:Record<string,V>,message?:
  return {values};
 }
 const baseSlug=(text:string)=>text.normalize('NFKD').toLowerCase().replace(/[^a-z0-9\s-]/g,'').trim().replace(/[\s-]+/g,'-').slice(0,160);
-async function uniqueSlug(c:PoolConnection,title:string){const slug=baseSlug(title);if(!slug)throw Error('Title cannot produce slug');
+async function uniqueSlug(c:PoolConnection,title:string,excludeId?:number){const slug=baseSlug(title);if(!slug)throw Error('Title cannot produce slug');
  for(let i=1;i<=100;i++){const value=i===1?slug:slug+'-'+i;
-  if(!(await rows(c,'SELECT product_id FROM products WHERE slug=? LIMIT 1',[value])).length)return value;}
+  const found=excludeId===undefined
+   ?await rows(c,'SELECT product_id FROM products WHERE slug=? LIMIT 1',[value])
+   :await rows(c,'SELECT product_id FROM products WHERE slug=? AND product_id<>? LIMIT 1',[value,excludeId]);
+  if(!found.length)return value;}
  throw Error('Unable to generate unique product slug');
 }
 async function dbProduct(c:PoolConnection,id:number){const [row]=await rows(c,'SELECT p.*,p.product_id AS id FROM products p WHERE p.product_id=? LIMIT 1',[id]);return row??null;}
@@ -139,16 +151,17 @@ async function sendProductNotifications(c:PoolConnection,uid:number,cid:number,p
   catch(err){console.warn('BULK189 optional QA template mail failed',msg.id,err instanceof Error?err.message:'Unknown');}
  }
 }
-export async function createProduct(req:NextRequest):Promise<Response>{
- const blocked=guard(req,true);if(blocked)return blocked;
+async function createProductRecord(req:NextRequest,sellerId?:number):Promise<Response>{
  let parsed;try{parsed=await input(req);}catch(err){return respond({message:err instanceof Error?err.message:'Invalid upload'},400);}
  if(!parsed)return respond({message:'JSON or multipart/form-data required'},415);
+ if(sellerId!==undefined)parsed.fields.user_id=sellerId;
  const checked=fields(parsed.fields);if(checked.message)return respond({message:checked.message},400);
  const pool=localAccountDatabase();if(!pool)return unavailable();let c:PoolConnection|undefined;let written:string[]=[];
  try{
   c=await pool.getConnection();await c.beginTransaction();
-  const uid=checked.values.user_id as number;const [user]=await rows(c,'SELECT user_id,company_id,is_product,is_complete,is_delete FROM users WHERE user_id=? LIMIT 1 FOR UPDATE',[uid]);
+  const uid=checked.values.user_id as number;const [user]=await rows(c,'SELECT user_id,company_id,is_product,is_complete,is_delete,is_seller,is_company,member_role,status FROM users WHERE user_id=? LIMIT 1 FOR UPDATE',[uid]);
   if(!user||Number(user.is_delete)!==0||!positive(user.company_id)){await c.rollback();return respond({message:'User/company not found'},404);}
+  if(sellerId!==undefined&&(Number(user.status)!==1||Number(user.is_seller)!==1||Number(user.is_company)!==1||![1,3].includes(Number(user.member_role)))){await c.rollback();return respond({message:'An eligible seller account is required'},403);}
   const cid=Number(user.company_id);const [company]=await rows(c,'SELECT company_id FROM company_info WHERE company_id=? AND is_delete=0 LIMIT 1',[cid]);
   if(!company){await c.rollback();return respond({message:'User company not found'},404);}
   const [count]=await rows(c,'SELECT COUNT(*) AS n FROM products WHERE company_id=?',[cid]);
@@ -165,6 +178,61 @@ export async function createProduct(req:NextRequest):Promise<Response>{
   // Optional emails are never sent outside a loopback QA SMTP sink.
   try{await sendProductNotifications(c,uid,cid,result.insertId,first,wasIncomplete);}catch(err){console.warn('BULK189 product QA notifications failed',err instanceof Error?err.message:'Unknown');}
   return respond({message:'Product created',products:product},201);
+ }catch(err){if(c)try{await c.rollback();}catch{}await cleanupFiles(written);return error(err);}finally{c?.release();}
+}
+export async function createProduct(req:NextRequest):Promise<Response>{
+ const blocked=guard(req,true);if(blocked)return blocked;
+ return createProductRecord(req);
+}
+export async function createSellerProduct(req:NextRequest):Promise<Response>{
+ const blocked=sellerWriteGuard(req);if(blocked)return blocked;
+ let actor:Awaited<ReturnType<typeof ownBearer>>;
+ try{actor=await ownBearer(req);}catch{return respond({message:'Seller authentication temporarily unavailable'},503);}
+ if(!actor)return respond({message:'Please sign in again.'},401);
+ if(Number(actor.user.is_seller)!==1)return respond({message:'Seller account required'},403);
+ return createProductRecord(req,actor.id);
+}
+export async function updateSellerProduct(req:NextRequest,rawId:string):Promise<Response>{
+ const blocked=sellerWriteGuard(req);if(blocked)return blocked;
+ let actor:Awaited<ReturnType<typeof ownBearer>>;
+ try{actor=await ownBearer(req);}catch{return respond({message:'Seller authentication temporarily unavailable'},503);}
+ if(!actor)return respond({message:'Please sign in again.'},401);
+ if(Number(actor.user.is_seller)!==1)return respond({message:'Seller account required'},403);
+ const productId=positive(rawId);if(!productId)return respond({message:'Invalid product id'},400);
+ let parsed;try{parsed=await input(req);}catch(err){return respond({message:err instanceof Error?err.message:'Invalid upload'},400);}
+ if(!parsed)return respond({message:'JSON or multipart/form-data required'},415);
+ parsed.fields.user_id=actor.id;
+ const checked=fields(parsed.fields);if(checked.message)return respond({message:checked.message},400);
+ const pool=localAccountDatabase();if(!pool)return unavailable();let c:PoolConnection|undefined;let written:string[]=[];
+ try{
+  c=await pool.getConnection();await c.beginTransaction();
+  const uid=actor.id;
+  const [user]=await rows(c,'SELECT user_id,company_id,is_seller,is_company,member_role,status,is_delete FROM users WHERE user_id=? LIMIT 1 FOR UPDATE',[uid]);
+  if(!user||Number(user.is_delete)!==0||Number(user.status)!==1||Number(user.is_seller)!==1||Number(user.is_company)!==1||![1,3].includes(Number(user.member_role))||!positive(user.company_id)){
+   await c.rollback();return respond({message:'An eligible seller account is required'},403);
+  }
+  const [existing]=await rows(c,'SELECT product_id,title,slug,file_id,file_ids FROM products WHERE product_id=? AND user_id=? AND is_delete=0 LIMIT 1 FOR UPDATE',[productId,uid]);
+  if(!existing){await c.rollback();return respond({message:'Product not found'},404);}
+  const values={...checked.values};delete values.user_id;
+  const keys=Object.keys(values);
+  if(!keys.length){await c.rollback();return respond({message:'No product changes provided'},400);}
+  const changes=keys.map(k=>`${k}=?`),args:V[]=keys.map(k=>values[k]);
+  if(typeof values.title==='string'&&values.title!==String(existing.title)){
+   changes.push('slug=?');args.push(await uniqueSlug(c,values.title,productId));
+  }
+  let nextFileId=positive(existing.file_id),nextFileIds=fileIds(existing.file_ids);
+  if(nextFileIds===null){await c.rollback();return respond({message:'Product image list is invalid'},409);}
+  if(parsed.uploads.length){
+   if(nextFileIds.length+parsed.uploads.length>10){await c.rollback();return respond({message:'A product can have up to 10 images'},400);}
+   written=await writeImages(parsed.uploads);
+   const added:number[]=[];
+   for(const file of parsed.uploads){const result=await exec(c,'INSERT INTO upload_images(uuid,file,created_at,updated_at) VALUES(?,?,NOW(),NOW())',[randomUUID(),file.filePath]);added.push(result.insertId);}
+   nextFileIds=[...nextFileIds,...added];nextFileId=nextFileId??added[0]??null;
+   changes.push('file_id=?','file_ids=?');args.push(nextFileId,nextFileIds.join(','));
+  }
+  await exec(c,`UPDATE products SET ${changes.join(',')},updated_at=NOW() WHERE product_id=? AND user_id=?`,[...args,productId,uid]);
+  const product=await dbProduct(c,productId);await c.commit();
+  return respond({message:'Product updated successfully',products:product});
  }catch(err){if(c)try{await c.rollback();}catch{}await cleanupFiles(written);return error(err);}finally{c?.release();}
 }
 async function statusChange(req:NextRequest,rawId:string,field:'status'|'is_approve'|'is_delete'):Promise<Response>{
@@ -245,5 +313,57 @@ export async function removeImage(req:NextRequest,rawId:string,rawImageId:string
   if(staged)try{await unlink(staged.to);}catch(err){console.error('BULK189 media quarantine cleanup required',err instanceof Error?err.message:'unknown');}
   return respond({success:true,message:'Image removed successfully'});
  }catch(err){if(!committed&&c)try{await c.rollback();}catch{}if(staged&&!committed)try{await rename(staged.to,staged.from);}catch(e){console.error('BULK189 media restore failed',e instanceof Error?e.message:'unknown');}return error(err);
+ }finally{c?.release();}
+}
+
+/** Seller-owned image removal for the QA-only account product editor. */
+export async function removeSellerImage(req:NextRequest,rawId:string,rawImageId:string):Promise<Response>{
+ const blocked=sellerWriteGuard(req);if(blocked)return blocked;
+ let actor:Awaited<ReturnType<typeof ownBearer>>;
+ try{actor=await ownBearer(req);}catch{return respond({message:'Seller authentication temporarily unavailable'},503);}
+ if(!actor||Number(actor.user.is_seller)!==1)return respond({message:'Seller account required'},403);
+ const id=positive(rawId),imageId=positive(rawImageId);if(!id||!imageId)return respond({message:'Invalid product/image ID'},400);
+ const root=qaRoot();if(!root)return respond({message:'Isolated QA upload root required'},403);
+ const pool=localAccountDatabase();if(!pool)return unavailable();let c:PoolConnection|undefined;let staged:{from:string;to:string}|null=null;let committed=false;
+ try{
+  c=await pool.getConnection();await c.beginTransaction();
+  const [product]=await rows(c,'SELECT product_id,user_id,file_id,file_ids FROM products WHERE product_id=? AND user_id=? AND is_delete=0 LIMIT 1 FOR UPDATE',[id,actor.id]);
+  if(!product){await c.rollback();return respond({message:'Product not found'},404);}
+  const current=fileIds(product.file_ids);if(!current){await c.rollback();return respond({message:'Product image list is invalid'},409);}
+  if(!current.includes(imageId)){await c.rollback();return respond({message:'Image not found in this product'},404);}
+  const [entry]=await rows(c,'SELECT upload_image_id,file FROM upload_images WHERE upload_image_id=? LIMIT 1 FOR UPDATE',[imageId]);
+  if(!entry){await c.rollback();return respond({message:'Image record not found'},404);}
+  const filename=String(entry.file??'');
+  if(!/^upload\/products\/si189-[0-9a-f]{32}\.(jpg|jpeg|png|webp)$/i.test(filename)){
+   await c.rollback();return respond({message:'Cannot remove media outside isolated QA storage'},409);
+  }
+  const [shared]=await rows(c,'SELECT product_id FROM products WHERE product_id<>? AND (file_id=? OR FIND_IN_SET(?,file_ids)>0) LIMIT 1',[id,imageId,imageId]);
+  if(shared){await c.rollback();return respond({message:'Image used by another product'},409);}
+  for(const [table,col] of productImageReferences){
+   const found=await rows(c,`SELECT 1 AS used FROM ${table} WHERE ${col}=? LIMIT 1`,[imageId]);
+   if(found.length){await c.rollback();return respond({message:'Image referenced outside product'},409);}
+  }
+  const absolute=resolve(root,filename),part=relative(root,absolute);
+  if(!part||part.startsWith('..'+sep)||part==='..'||isAbsolute(part)){
+   await c.rollback();return respond({message:'Invalid QA image path'},409);
+  }
+  try{
+   const stat=await lstat(absolute);
+   if(!stat.isFile()||stat.isSymbolicLink()){
+    await c.rollback();return respond({message:'Unsafe media file'},409);
+   }
+   const to=absolute+'.qa-delete-'+randomUUID();await rename(absolute,to);staged={from:absolute,to};
+  }catch(err){if((err as NodeJS.ErrnoException).code!=='ENOENT')throw err;}
+  const rest=current.filter((value)=>value!==imageId);
+  const main=positive(product.file_id);
+  await exec(c,'UPDATE products SET file_id=?,file_ids=?,updated_at=NOW() WHERE product_id=? AND user_id=?',[main===imageId?(rest[0]??null):main,rest.join(','),id,actor.id]);
+  await exec(c,'DELETE FROM upload_images WHERE upload_image_id=?',[imageId]);
+  await c.commit();committed=true;
+  if(staged)try{await unlink(staged.to);}catch(err){console.error('BULK189 seller media quarantine cleanup required',err instanceof Error?err.message:'unknown');}
+  return respond({success:true,message:'Product image removed successfully'});
+ }catch(err){
+  if(!committed&&c)try{await c.rollback();}catch{}
+  if(staged&&!committed)try{await rename(staged.to,staged.from);}catch(e){console.error('BULK189 seller media restore failed',e instanceof Error?e.message:'unknown');}
+  return error(err);
  }finally{c?.release();}
 }

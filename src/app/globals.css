@@ -81,6 +81,30 @@ body.si-site-body {
   overflow-x: clip;
   background-color: var(--si-page-background);
 }
+/* Make keyboard focus visible on native controls and custom links/buttons. */
+.si-site-body :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+/* Keep links and link-style buttons underline-free across all app pages.
+   Bootstrap's .btn-link declares an underline separately from anchor styles. */
+.si-site-body a,
+.si-site-body a:hover,
+.si-site-body a:focus,
+.si-site-body a:focus-visible,
+.si-site-body a:active,
+.si-site-body a:visited,
+.si-site-body .btn-link,
+.si-site-body .btn-link:hover,
+.si-site-body .btn-link:focus,
+.si-site-body .btn-link:focus-visible,
+.si-site-body .btn-link:active {
+  text-decoration: none !important;
+}
+/* Trending product titles are underlined on hover through their inner element. */
+.si-site-body .browseCategories .tren_iteam > a:hover .tren_title {
+  text-decoration: none !important;
+}
 /* Do not override font-family: public pages inherit Bootstrap/system font. */
 @supports not (overflow: clip) {
   body.si-site-body { overflow-x: hidden; }

@@ -117,7 +117,11 @@ const qaMailConfig=()=>{
  SOURCEINDIA_TICKET_QA_SMTP_PASSWORD:pass,SOURCEINDIA_TICKET_QA_MAIL_FROM:from,
  SOURCEINDIA_TICKET_QA_MAIL_ALLOWLIST:allow}=process.env;
  const recipients=(allow||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
- return host&&user&&pass&&email(from)&&recipients.length?{host,user,pass,from:from!,recipients}:null;
+ const port=Number(process.env.SOURCEINDIA_TICKET_QA_SMTP_PORT||587);
+ const localMailpit=['127.0.0.1','localhost','::1'].includes((host||'').trim().toLowerCase())&&port===1025;
+ const authenticated=Boolean(user&&pass);
+ return host&&email(from)&&recipients.length&&(authenticated||localMailpit)
+  ?{host,user:user||'',pass:pass||'',from:from!,recipients}:null;
 };
 async function sendQaMail(to:string,subject:string,html:string){
  if(productionWritesEnabled()){await deliverQaMail({to,subject,html});return;}
@@ -126,7 +130,8 @@ async function sendQaMail(to:string,subject:string,html:string){
  const port=Number(process.env.SOURCEINDIA_TICKET_QA_SMTP_PORT||587);
  if(!Number.isInteger(port)||port<1||port>65535)throw Error('QA_MAIL_PORT_INVALID');
  const transporter=nodemailer.createTransport({host:cfg.host,port,secure:port===465,
-  auth:{user:cfg.user,pass:cfg.pass},connectionTimeout:5000,greetingTimeout:5000,socketTimeout:10000});
+  ...(cfg.user&&cfg.pass?{auth:{user:cfg.user,pass:cfg.pass}}:{}),
+  connectionTimeout:5000,greetingTimeout:5000,socketTimeout:10000});
  try{await transporter.sendMail({from:{name:'SourceIndia QA Support',address:cfg.from},to,subject,html});}
  finally{transporter.close();}
 }

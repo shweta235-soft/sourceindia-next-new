@@ -124,8 +124,26 @@
 
     .add-product-actions {
         display: flex;
-        justify-content: flex-end;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
         padding: 4px 12px 0;
+        min-width: 0;
+    }
+
+    .add-product-submit-row {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .add-product-feedback {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        width: 100%;
+        margin: 0;
+        box-sizing: border-box;
     }
 
     .product-save-btn {
@@ -176,7 +194,11 @@
         }
 
         .add-product-actions {
-            justify-content: stretch;
+            align-items: stretch;
+        }
+
+        .add-product-submit-row {
+            width: 100%;
         }
 
         .product-save-btn {

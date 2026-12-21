@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type ClassicEditor from "@ckeditor/ckeditor5-build-classic";
+import { lifecycleFetch } from "@/lib/lifecycleFetch";
 
-/** UI-only ticket reply composer; never sends a network request. */
-export default function TicketReplyDraft() {
+/** Owner-authenticated guest reply composer for a ticket that was just tracked. */
+export default function TicketReplyDraft({ ticketNumber, replyToken, onPosted }: {
+  ticketNumber: string; replyToken?: string; onPosted: () => Promise<void>;
+}) {
   const host = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   type EditorWithModel = ClassicEditor & {
@@ -15,6 +18,9 @@ export default function TicketReplyDraft() {
   const [plain, setPlain] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "fallback">("loading");
+  const [posting, setPosting] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     if (!host.current) return;
@@ -66,9 +72,44 @@ export default function TicketReplyDraft() {
     if (input.current) input.current.value = "";
   };
 
+  async function postReply(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (posting || !replyToken || (!plain.trim() && !file)) return;
+    setPosting(true);
+    setError("");
+    setNotice("");
+    try {
+      const fields = { id: ticketNumber, token: replyToken, message: html.trim() || plain.trim() };
+      const payload: FormData | string = file
+        ? (() => {
+            const form = new FormData();
+            for (const [key, value] of Object.entries(fields)) form.append(key, value);
+            form.append("type", ["jpg", "jpeg", "png"].includes(file.name.split(".").pop()?.toLowerCase() || "") ? "image" : "file");
+            form.append("attachment", file);
+            return form;
+          })()
+        : JSON.stringify({ ...fields, type: "reply" });
+      const response = await lifecycleFetch("/v2/api/tickets/store-support-ticket-reply", {
+        method: "POST",
+        headers: payload instanceof FormData ? undefined : { "Content-Type": "application/json" },
+        body: payload,
+        cache: "no-store",
+      });
+      const result = await response.json().catch(() => null) as { message?: string } | null;
+      if (!response.ok) throw new Error(result?.message || `Reply failed (HTTP ${response.status}).`);
+      await onPosted();
+      clear();
+      setNotice(result?.message || "Reply posted successfully.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Reply could not be posted.");
+    } finally {
+      setPosting(false);
+    }
+  }
+
   return <div className="card mb-4"><div className="card-body">
     <h2 className="h5 headinginfo mb-3">Add Reply</h2>
-    <form onSubmit={(event) => event.preventDefault()}>
+    <form onSubmit={postReply}>
       <div className="mb-3">
         <label className="form-label" htmlFor="ticket-reply-editor">Message</label>
         <div id="ticket-reply-editor" ref={host} role="group" aria-label="Rich text reply editor" aria-busy={status === "loading"} />
@@ -83,10 +124,14 @@ export default function TicketReplyDraft() {
         {file && <p className="text-secondary small mt-2 mb-0">Selected: {file.name} ({Math.ceil(file.size / 1024)} KB)</p>}
       </div>
       <div className="d-flex flex-wrap gap-2 align-items-center">
-        <button type="submit" className="btn btn-primary" disabled title="Reply submission is not enabled yet">Post</button>
+        <button type="submit" className="btn btn-primary" disabled={posting || !replyToken || (!plain.trim() && !file)}>
+          {posting ? "Posting…" : "Post"}
+        </button>
         <button type="button" className="btn btn-outline-secondary" disabled={!html && !file} onClick={clear}>Clear draft</button>
       </div>
-      <p className="text-secondary small mt-3 mb-0" role="status">UI preview only — your reply and attachment have not been submitted.</p>
+      {!replyToken && <p className="text-secondary small mt-3 mb-0" role="status">Track this ticket with its email and number to enable replies.</p>}
+      {error && <p className="alert alert-danger mt-3 mb-0" role="alert">{error}</p>}
+      {notice && <p className="alert alert-success mt-3 mb-0" role="status">{notice}</p>}
     </form>
   </div></div>;
 }
