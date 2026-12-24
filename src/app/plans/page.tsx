@@ -1,4 +1,7 @@
 import PublicShell from "@/components/layout/PublicShell";
+import { getPageSeoMetadata } from "@/lib/publicMetadata";
+
+export function generateMetadata() { return getPageSeoMetadata("plans", "Plans"); }
 import SubscriptionPlans from "@/components/public/SubscriptionPlans";
 
 function localQaMockCheckoutEnabled(){

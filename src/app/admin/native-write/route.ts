@@ -45,6 +45,21 @@ async function forwardAdminWrite(request: NextRequest): Promise<Response> {
     "accept": request.headers.get("accept") || "application/json",
     "sec-fetch-site": "same-origin",
   });
+  // The QA-only settings gate requires a bearer token. Keep it server-side and
+  // attach it only when every isolated local QA condition is explicitly met.
+  if (match[1] === "settings") {
+    const env = process.env;
+    const dbName = env.DB_NAME ?? "";
+    const dbHost = (env.DB_HOST ?? "").toLowerCase();
+    const qaToken = env.SOURCEINDIA_SETTINGS_QA_TOKEN ?? "";
+    const isolatedQa = env.NODE_ENV !== "production"
+      && env.SOURCEINDIA_SETTINGS_QA_WRITES_ENABLED === "1"
+      && /(?:^|[-_])(qa|test|sandbox)(?:[-_]|$)/i.test(dbName)
+      && env.SOURCEINDIA_SETTINGS_QA_DB_NAME === dbName
+      && ["localhost", "127.0.0.1", "::1"].includes(dbHost)
+      && Buffer.byteLength(qaToken) >= 32;
+    if (isolatedQa) headers.set("authorization", `Bearer ${qaToken}`);
+  }
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("content-type", contentType);
   // The target route still validates the write gate, fields, permissions and DB.

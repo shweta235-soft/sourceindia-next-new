@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./globals.css";
 import Providers from "@/components/Providers";
 import BootstrapClient from "@/components/layout/BootstrapClient";
+import { getSiteMetadata } from "@/lib/publicMetadata";
 
-export const metadata: Metadata = {
-  title: "SourceIndia",
-  description: "B2B electronics marketplace",
-};
+export async function generateMetadata() {
+  return getSiteMetadata();
+}
 
 export default function RootLayout({
   children,
